@@ -1,7 +1,24 @@
+/* A point with its comments, which sit closer to it than the points under it do. */
+.node {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+}
+
+.main-point {
+    font-size: var(--subheading-size);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
 .comments > summary {
     display: inline-block;
     cursor: pointer;
     color: var(--text-quiet);
+}
+
+.comments[open] > summary {
+    padding-block-end: var(--field-gap);
 }
 
 .comments > summary:hover {

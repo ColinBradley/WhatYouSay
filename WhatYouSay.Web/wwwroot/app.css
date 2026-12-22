@@ -67,6 +67,9 @@
     --stack-gap: 0.75em;
     --section-gap: 2.5em;
 
+    /* Between the responses and the summary, which are both full of text. */
+    --split-gap: 4em;
+
     /* The two page widths. The narrow one is for a form or a single column of reading. */
     --page-width: 76em;
     --narrow-width: 46em;
@@ -80,6 +83,7 @@
     /* The recursive tree. Read at every depth, so nothing here may compound. */
     --tree-indent: 1.15em;
     --tree-node-gap: 0.9em;
+    --tree-root-gap: 1.75em;
 
     /* Chrome that has to be constant regardless of nesting. */
     --hairline: 1px;
@@ -641,7 +645,7 @@ p.prose {
 .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--section-gap);
+    gap: var(--section-gap) var(--split-gap);
     align-items: start;
 }
 
@@ -792,7 +796,7 @@ p.prose {
 .citations {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.5em;
+    gap: 0 0.75em;
 }
 
 /* ---- Checkboxes ---------------------------------------------------------- */
@@ -857,7 +861,10 @@ p.prose {
     display: none;
 }
 
+/* No space at the sides, so the first name lines up with the text above it. */
 .citations button.bare {
+    padding-inline: 0;
+    border-inline: 0;
     color: var(--text-quiet);
 }
 

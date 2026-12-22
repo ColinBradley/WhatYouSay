@@ -1,0 +1,4 @@
+/* Keeps the overview and the points under it apart. */
+.parts {
+    gap: var(--tree-root-gap);
+}
