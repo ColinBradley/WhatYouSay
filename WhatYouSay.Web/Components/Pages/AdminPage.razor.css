@@ -1,0 +1,16 @@
+.facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.35em 1em;
+}
+
+.facts dt {
+    color: var(--text-quiet);
+    font-size: var(--fine-size);
+}
+
+.facts dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

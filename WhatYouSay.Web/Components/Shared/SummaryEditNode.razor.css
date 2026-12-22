@@ -1,0 +1,14 @@
+/* The picked node, marked without shouting: the toolbar above acts on this one. */
+li.is-picked > input {
+    border-color: var(--accent);
+    background: var(--accent-quiet);
+}
+
+.is-ungrounded {
+    border-color: var(--warn);
+}
+
+.grow {
+    flex: 1;
+    min-width: 0;
+}

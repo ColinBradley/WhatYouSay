@@ -1,0 +1,5 @@
+/* Wide content scrolls inside its own box rather than widening the page. */
+.scroll-x {
+    overflow-x: auto;
+    max-width: 100%;
+}

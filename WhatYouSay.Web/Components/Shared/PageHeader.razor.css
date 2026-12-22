@@ -1,0 +1,23 @@
+.page-head {
+    --stack-gap: 0.5em;
+
+    grid-column: full;
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-block: 1em 1.75em;
+    border-block-end: var(--hairline) solid var(--line);
+    background: var(--panel-bg);
+}
+
+.page-head > * {
+    grid-column: content;
+}
+
+/* Keeps the title and subtitle together. The actions go below both when there is no room beside. */
+.spread {
+    align-items: start;
+}
+
+.spread > .stack {
+    flex: 1 1 24em;
+}

@@ -167,7 +167,7 @@ else
                     }
 
                     <div class="@(mResponses.Count > 0 ? "pane" : null)">
-                        <ul class="tree edit-tree">
+                        <ul class="tree">
                             @foreach (var root in mSummary.Roots)
                             {
                                 <SummaryEditNode @key="root.Id" Node="@root" Depth="0" />

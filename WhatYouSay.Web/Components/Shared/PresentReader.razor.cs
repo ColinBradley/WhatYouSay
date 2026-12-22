@@ -31,7 +31,7 @@ public partial class PresentReader
     [Parameter]
     public bool ShowsFallbackWarning { get; set; }
 
-    /// <summary>The CSS classes that lay out the parts on show. app.css describes each layout.</summary>
+    /// <summary>The CSS classes that lay out the parts on show. PresentReader.razor.css describes each layout.</summary>
     private static string LayoutFor(PresentationParts parts)
     {
         var hasSummary = parts.Overview || parts.NoteTree;

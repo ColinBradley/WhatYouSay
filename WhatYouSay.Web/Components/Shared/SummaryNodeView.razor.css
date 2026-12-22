@@ -1,0 +1,39 @@
+.comments > summary {
+    display: inline-block;
+    cursor: pointer;
+    color: var(--text-quiet);
+}
+
+.comments > summary:hover {
+    color: var(--accent);
+}
+
+.comments > .panel {
+    background: var(--sunken-bg);
+}
+
+.comment {
+    padding: 0.5em 0.65em;
+    border-radius: var(--control-radius);
+    background: var(--panel-bg);
+}
+
+/*
+ * A thread nobody has written in is not worth a line of its own. It stays out of the flow
+ * until someone opens it from the floating cluster, and once open it stays.
+ */
+details.comments.unasked:not([open]) {
+    display: none;
+}
+
+/* The box and its button are one act; the thread below is a separate thing. */
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--field-gap);
+}
+
+.comment-form textarea {
+    width: 100%;
+}
