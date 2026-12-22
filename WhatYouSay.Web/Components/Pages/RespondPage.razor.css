@@ -1,3 +1,27 @@
+/* Starts small, so Submit is in view on a phone, and grows with the answer. */
+#body {
+    field-sizing: content;
+    min-height: 7.5em;
+    max-height: 60vh;
+}
+
+@media (max-width: 40em) {
+    .page {
+        row-gap: 1.5em;
+    }
+
+    .controls > .primary {
+        flex: 1 0 100%;
+        justify-content: center;
+        padding-block: 0.65em;
+    }
+
+    /* The buttons stack here, so they all start at the same side. */
+    .controls > .push-end {
+        margin-inline-start: 0;
+    }
+}
+
 /* An outcome the reader must not miss: bigger than a notice, and it announces itself. */
 .banner {
     font-size: var(--subheading-size);

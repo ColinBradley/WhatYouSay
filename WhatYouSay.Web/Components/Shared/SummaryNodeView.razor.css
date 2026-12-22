@@ -11,6 +11,13 @@
     line-height: 1.35;
 }
 
+/* Keeps the hover controls off the comment count, by giving them a row where they don't fit beside the names. */
+@media (hover: hover) {
+    .node-head:has(+ .comments:is([open], :not(.unasked))) .node-actions {
+        margin-block-end: -0.2em;
+    }
+}
+
 .comments > summary {
     display: inline-block;
     cursor: pointer;

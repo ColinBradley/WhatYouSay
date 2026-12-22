@@ -175,8 +175,8 @@
 
         <p class="fine">
             Hover a node, or tab into it. Reaction counts above zero always render because they
-            are data; empty chips and the row&rsquo;s controls arrive on demand, floating clear of
-            the flow so nothing moves as the pointer arrives. The hover target is a node&rsquo;s
+            are data; empty chips and the row&rsquo;s controls arrive on demand, where a reaction
+            shows once it is used, and nothing moves as the pointer arrives. The hover target is a node&rsquo;s
             own text, never its subtree, so exactly one node lights up. On a touch screen, tap a
             node instead.
         </p>
@@ -184,18 +184,20 @@
         <div class="panel">
             <ul class="tree">
                 <li>
-                    <div class="node-head hoverable tap-to-open">
+                    <div class="node-head hoverable tap-to-open uncited">
                         <div class="node-text">The build feedback loop</div>
 
-                        <div class="node-actions">
-                            <button class="reaction" type="button">&#128078;</button>
-                            <button class="reaction" type="button">&#10067;</button>
-                            <button class="bare" type="button">Comment</button>
-                        </div>
+                        <div class="node-foot">
+                            <div class="reactions">
+                                <button class="reaction mine" type="button">&#128077; 4</button>
+                                <button class="reaction" type="button">&#10071; 2</button>
+                            </div>
 
-                        <div class="reactions">
-                            <button class="reaction mine" type="button">&#128077; 4</button>
-                            <button class="reaction" type="button">&#10071; 2</button>
+                            <div class="node-actions">
+                                <button class="reaction" type="button">&#128078;</button>
+                                <button class="reaction" type="button">&#10067;</button>
+                                <button class="bare" type="button">Comment</button>
+                            </div>
                         </div>
                     </div>
 
@@ -204,29 +206,33 @@
                             <div class="node-head hoverable tap-to-open">
                                 <div class="node-text">A full CI run takes 22 minutes.</div>
 
-                                <div class="fine citations">
-                                    <button class="bare" type="button">Anna</button>
-                                    <button class="bare" type="button">Marcus</button>
-                                </div>
+                                <div class="node-foot">
+                                    <div class="fine citations">
+                                        <button class="bare" type="button">Anna</button>
+                                        <button class="bare" type="button">Marcus</button>
+                                    </div>
 
-                                <div class="node-actions">
-                                    <button class="reaction" type="button">&#128077;</button>
-                                    <button class="bare" type="button">Comment</button>
-                                </div>
+                                    <div class="reactions"></div>
 
-                                <div class="reactions"></div>
+                                    <div class="node-actions">
+                                        <button class="reaction" type="button">&#128077;</button>
+                                        <button class="bare" type="button">Comment</button>
+                                    </div>
+                                </div>
                             </div>
 
                             <ul>
                                 <li>
-                                    <div class="node-head hoverable tap-to-open">
+                                    <div class="node-head hoverable tap-to-open uncited">
                                         <div class="node-text">People batch their commits to avoid it.</div>
 
-                                        <div class="node-actions">
-                                            <button class="bare" type="button">Comment</button>
-                                        </div>
+                                        <div class="node-foot">
+                                            <div class="reactions"></div>
 
-                                        <div class="reactions"></div>
+                                            <div class="node-actions">
+                                                <button class="bare" type="button">Comment</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </li>
                             </ul>
