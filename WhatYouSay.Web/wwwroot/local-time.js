@@ -1,6 +1,6 @@
 /**
- * <local-time datetime="…"> shows a moment in the reader's time zone, which the server doesn't
- * know. A time from today shows without its date.
+ * <local-time datetime="…"> shows a moment in the reader's time zone and regional format.
+ * The server doesn't know the time zone. A time from today shows without its date.
  *
  * The text goes in a shadow root, so the element's own content only shows without JavaScript.
  *
@@ -10,15 +10,9 @@
 customElements.define('local-time', class LocalTime extends HTMLElement {
     static observedAttributes = ['datetime'];
 
-    // The site is in English, so the month's name is too, whatever the browser's language.
-    static #format = new Intl.DateTimeFormat('en-US', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-    });
+    static #dateAndTime = new Intl.DateTimeFormat(navigator.languages, { dateStyle: 'medium', timeStyle: 'short' });
+
+    static #timeOnly = new Intl.DateTimeFormat(navigator.languages, { timeStyle: 'short' });
 
     /** Every element on the page. */
     static #onPage = new Set();
@@ -49,13 +43,13 @@ customElements.define('local-time', class LocalTime extends HTMLElement {
 
     #show() {
         const at = new Date(this.getAttribute('datetime'));
-        const parts = Object.fromEntries(
-            LocalTime.#format.formatToParts(at).map(part => [part.type, part.value]));
-        const time = `${parts.hour}:${parts.minute}`;
+        const isToday = at.toDateString() === new Date().toDateString();
+        const format = isToday ? LocalTime.#timeOnly : LocalTime.#dateAndTime;
 
         this.#time.dateTime = this.getAttribute('datetime');
-        this.#time.textContent = at.toDateString() === new Date().toDateString()
-            ? time
-            : `${parts.day} ${parts.month} ${parts.year} ${time}`;
+
+        // Tells a screen reader how to say the month, because the rest of the page is in English.
+        this.#time.lang = format.resolvedOptions().locale;
+        this.#time.textContent = format.format(at);
     }
 });

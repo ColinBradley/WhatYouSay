@@ -34,5 +34,5 @@ No framework. `wwwroot/app.css` holds role-named tokens (`--control-padding`, `-
 - Hairlines are `px`; a fractional `em` border rounds away at some zoom levels.
 - An author `display` outranks the user agent's `[hidden]` rule, so `app.css` forces it. Without that, `element.hidden = true` does nothing to anything styled here.
 - Light and dark come from `light-dark()` against `color-scheme: light dark`. One declaration per token, no media query, no second block.
-- Shared classes and tokens live in the global sheet. `.razor.css` is for genuinely component-private layout only, since scoped CSS cannot style a shared class without `::deep`.
+- **A component's own styles go beside it, in its `.razor.css`.** The global sheet is for tokens, base element styles, and classes that several components use. Try the shared classes first, because a component often needs no styles of its own. Scoped CSS can't reach into a child component without `::deep`, so give the child a parameter instead.
 - `App.razor` sets `<base href="/">`, so a bare `#fragment` href resolves against the base URL and navigates away.

@@ -4,13 +4,18 @@
         <AuthorName Name="@this.Author" />
     }
 
-    @if (this.At is { } at)
+    @if (this.At is not null || this.IsEdited)
     {
-        <LocalTime At="@at" />
-    }
+        <span class="fine details">
+            @if (this.At is { } at)
+            {
+                <LocalTime At="@at" />
+            }
 
-    @if (this.IsEdited)
-    {
-        <span>edited</span>
+            @if (this.IsEdited)
+            {
+                <span>edited</span>
+            }
+        </span>
     }
 </div>

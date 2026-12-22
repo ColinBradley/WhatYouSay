@@ -1,0 +1,7 @@
+.byline,
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6em;
+}
