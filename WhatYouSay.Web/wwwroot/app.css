@@ -310,6 +310,13 @@ textarea {
     resize: vertical;
 }
 
+/* As tall as what is in it. Its rows attribute still counts in a browser without field-sizing. */
+textarea.fits-text {
+    field-sizing: content;
+    outline-offset: -1px;
+    resize: none;
+}
+
 input[type="checkbox"], input[type="radio"] {
     width: auto;
     accent-color: var(--accent-bg);

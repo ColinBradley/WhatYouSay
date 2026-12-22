@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using WhatYouSay.Data;
 
 namespace WhatYouSay.Web.Components.Shared;
@@ -10,6 +11,11 @@ namespace WhatYouSay.Web.Components.Shared;
 /// </summary>
 public partial class SummaryEditNode
 {
+    private ElementReference mText;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
     [CascadingParameter]
     public SummaryEditor Editor { get; set; } = default!;
 
@@ -17,7 +23,15 @@ public partial class SummaryEditNode
     [EditorRequired]
     public SummaryNode Node { get; set; } = default!;
 
-    /// <summary>Zero at a root. Drives the indent, nothing else.</summary>
+    /// <summary>Zero at a root, which looks like a heading.</summary>
     [Parameter]
     public int Depth { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && this.Editor.TakeAdded(this.Node.Id))
+        {
+            await this.JS.TryInvokeVoidAsync("whatYouSayFocus", mText);
+        }
+    }
 }

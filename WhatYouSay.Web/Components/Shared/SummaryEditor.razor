@@ -1,12 +1,13 @@
 @using WhatYouSay.Data
 @using WhatYouSay.Services
+@using WhatYouSay.Web.Components.Pages
 
 @if (mMissing)
 {
     <div class="page narrow">
-        <PageHeader Title="Summary deleted" Subtitle="This version no longer exists." />
+        <PageHeader Title="Summary deleted" Subtitle="This summary no longer exists." />
 
-        <a href="@($"/topics/{Code}/admin/summaries")">Back to the versions</a>
+        <a href="@($"/topics/{Code}/admin/summaries")">Back to the summaries</a>
     </div>
 }
 else if (mSummary is null)
@@ -15,167 +16,168 @@ else if (mSummary is null)
 }
 else
 {
-    <div class="page">
+    <div class="page fills-window">
         <PageHeader Title="Edit summary" Subtitle="@mTopic?.Title">
             <Status>
-                @if (mSummary.IsLive)
-                {
-                    <span class="tag accent">Live</span>
-                }
-
-                <span class="tag @(mSummary.IsVisibleToPublic ? "good" : "warn")">
-                    @(mSummary.IsVisibleToPublic ? "Published" : "Draft")
+                <span class="tag @(mSummary.IsLive ? "accent" : mSummary.IsVisibleToPublic ? "good" : "warn")">
+                    @(mSummary.IsLive ? "Live" : mSummary.IsVisibleToPublic ? "Published" : "Draft")
                 </span>
             </Status>
 
             <Actions>
-                <a class="button" href="@($"/topics/{Code}/summary/{SummaryId}")">View</a>
-
-                <a class="button" href="@($"/topics/{Code}/admin/summaries/{SummaryId}/archived")">Archived</a>
-
                 <button @onclick="() => SetAgentEditableAsync(!mSummary.IsAgentEditable)"
                         disabled="@(this.AgentAccessReason is not null)" title="@this.AgentAccessReason">
                     @this.AgentAccessLabel
                 </button>
 
-                <button @onclick="() => SetPublishedAsync(true)" disabled="@mSummary.IsVisibleToPublic"
-                        title="@(mSummary.IsVisibleToPublic ? "Already published." : null)">
-                    Publish
-                </button>
-
-                <button @onclick="() => SetPublishedAsync(false)" disabled="@(this.UnpublishReason is not null)"
-                        title="@this.UnpublishReason">
-                    Unpublish
-                </button>
-
-                <button class="danger" @onclick="DeleteSummaryAsync">Delete version</button>
-            </Actions>
-        </PageHeader>
-
-        @if (mError is not null)
-        {
-            <div class="notice danger" role="alert">@mError</div>
-        }
-
-        @if (mNotice is not null)
-        {
-            <div class="notice good" role="status">@mNotice</div>
-        }
-
-        @if (this.IsLocked)
-        {
-            <div class="notice warn">
-                This version is published, so it is read-only. Unpublish it to make changes
-                &mdash; people are reading it, and reactions are attached to the nodes as they
-                stand.
-            </div>
-        }
-
-        @if (mSummary.IsLive)
-        {
-            <div class="notice accent">
-                This is the live summary, so readers see each change as soon as you make it.
-                @if (mSummary.IsAgentEditable)
+                @if (mSummary.IsVisibleToPublic)
                 {
-                    <text>
-                        The summariser keeps updating it as well. A summariser write based on a
-                        version from before your change is refused, but a later one may rework
-                        what you wrote, so pause the summariser while you make larger changes.
-                    </text>
+                    <button @onclick="() => SetPublishedAsync(false)" disabled="@(this.UnpublishReason is not null)"
+                            title="@this.UnpublishReason">
+                        Unpublish
+                    </button>
                 }
                 else
                 {
-                    <text>Summariser updates are paused.</text>
+                    <button @onclick="() => SetPublishedAsync(true)">Publish</button>
                 }
-            </div>
-        }
 
-        @if (mUngrounded.Count > 0)
-        {
-            <div class="notice warn">
-                @mUngrounded.Count
-                @(mUngrounded.Count == 1 ? "node ends a branch" : "nodes end branches")
-                with nothing anybody wrote, marked below. That is worth knowing rather than
-                worth fixing: a point you are making yourself is allowed to stand on its own.
-            </div>
-        }
+                <button class="danger" data-confirm="@AdminSummariesPage.DeleteQuestion(mSummary)"
+                        @onclick="DeleteSummaryAsync">Delete</button>
+            </Actions>
 
-        <section class="stack wide narrow">
-            <h2>Overview</h2>
-
-            <p class="fine">
-                Two or three paragraphs of markdown about what people said. Not a restatement of the
-                tree &mdash; that is what stops the two drifting apart.
-            </p>
-
-            @* Bound per keystroke, so a reload can tell an unsaved edit from what is stored. *@
-            <textarea rows="8" @bind="mBody" @bind:event="oninput" disabled="@this.IsLocked" title="@this.LockedReason"></textarea>
-
-            @if (mBodyChanged)
-            {
-                <div class="notice warn" role="status">
-                    Someone else saved the overview while you were editing it. Saving yours replaces theirs.
+            <ChildContent>
+                <div class="controls" style="--control-outer-gap: 1em">
+                    <a href="@($"/topics/{Code}/summary/{SummaryId}")">View</a>
+                    <a href="@($"/topics/{Code}/admin/summaries/{SummaryId}/archived")">Archived points</a>
                 </div>
-            }
+            </ChildContent>
+        </PageHeader>
 
-            <button class="primary" @onclick="SaveBodyAsync" disabled="@this.IsLocked" title="@this.LockedReason">
-                Save overview
-            </button>
-        </section>
-
-        <section class="stack wide">
-            <div class="spread">
-                <h2>Note Tree</h2>
-
-                <span class="fine">
-                    @mSummary.Nodes.Count nodes, @SummaryTree.Depth(mSummary.Roots) deep@(mComments.Count > 0 ? $",    {mComments.Count} {(mComments.Count == 1 ? "comment" : "comments")}" : null)
-                </span>
+        @if (mError is not null || mNotice is not null)
+        {
+            <div class="notice message @(mError is null ? "good" : "danger")" role="@(mError is null ? "status" : "alert")">
+                <span>@(mError ?? mNotice)</span>
+                <button class="bare" title="Dismiss" @onclick="DismissMessage">&times;</button>
             </div>
+        }
 
-            <CascadingValue Value="this" IsFixed="true">
-                <SummaryEditToolbar Selected="@this.Selected" />
+        <div class="split">
+            <div class="pane stack wide parts">
+                @if (this.IsLocked)
+                {
+                    <div class="notice warn">
+                        This summary is published, so you can&rsquo;t change it while people are
+                        reading and reacting to it. Unpublish it to make changes.
+                    </div>
+                }
 
-                @* Responses come first in reading order, so they take the inline start and come
-                   first when the columns stack. *@
-                <div class="@(mResponses.Count > 0 ? "split" : null)">
-                    @if (mResponses.Count > 0)
+                @if (mSummary.IsLive)
+                {
+                    <div class="notice accent">
+                        This is the live summary, so readers see each change as soon as you make it.
+                        @if (mSummary.IsAgentEditable)
+                        {
+                            <text>
+                                The summariser keeps updating it too, and may rework what you wrote.
+                                Pause the summariser while you make larger changes.
+                            </text>
+                        }
+                        else
+                        {
+                            <text>Summariser updates are paused.</text>
+                        }
+                    </div>
+                }
+
+                <section class="stack wide">
+                    <h2>Overview</h2>
+
+                    <p class="fine">
+                        Two or three paragraphs of markdown about what people said, without repeating
+                        the points below.
+                    </p>
+
+                    @* Bound per keystroke, so a reload can tell an unsaved edit from what is stored. *@
+                    <textarea class="fits-text overview" rows="8" aria-label="Overview" @bind="mBody" @bind:event="oninput"
+                              disabled="@this.IsLocked" title="@this.LockedReason"></textarea>
+
+                    @if (mBodyChanged)
                     {
-                        <div class="pane">
-                            <div class="pane-head spread">
-                                <h3>Responses</h3>
-
-                                <span class="fine">
-                                    @(this.Selected is null
-                                        ? "Pick a node to quote into"
-                                        : "Select text to quote it")
-                                </span>
-                            </div>
-
-                            <div class="panels">
-                                @foreach (var response in mResponses)
-                                {
-                                    <article @key="response.Id" class="panel stack wide">
-                                        <p class="verbatim" data-response="@response.Id">
-                                            <QuotedText Body="@response.Current.Body" References="@this.CurrentReferencesFor(response)" />
-                                        </p>
-
-                                        <Byline Author="@response.Author" />
-                                    </article>
-                                }
-                            </div>
+                        <div class="notice warn" role="status">
+                            Someone else saved the overview while you were editing it. Saving yours replaces theirs.
                         </div>
                     }
 
-                    <div class="@(mResponses.Count > 0 ? "pane" : null)">
+                    <button class="primary" @onclick="SaveBodyAsync" disabled="@this.IsLocked" title="@this.LockedReason">
+                        Save overview
+                    </button>
+                </section>
+
+                <section class="stack wide">
+                    <div class="spread">
+                        <h2>Points</h2>
+
+                        <span class="fine">
+                            @mSummary.Nodes.Count @(mSummary.Nodes.Count == 1 ? "point" : "points")@(mComments.Count > 0 ? $", {mComments.Count} {(mComments.Count == 1 ? "comment" : "comments")}" : null)
+                        </span>
+                    </div>
+
+                    <p class="fine">Pick a point to move it, delete it or add quotes to it.</p>
+
+                    @if (mUngrounded.Count > 0)
+                    {
+                        <p class="fine">
+                            @mUngrounded.Count
+                            @(mUngrounded.Count == 1 ? "point ends its branch" : "points end their branches")
+                            without quoting anyone, marked below. That&rsquo;s fine for a point of your own.
+                        </p>
+                    }
+
+                    <CascadingValue Value="this" IsFixed="true">
+                        <SummaryEditToolbar Selected="@this.Selected" IsLocked="@this.IsLocked" />
+
                         <ul class="tree">
                             @foreach (var root in mSummary.Roots)
                             {
                                 <SummaryEditNode @key="root.Id" Node="@root" Depth="0" />
                             }
                         </ul>
-                    </div>
+                    </CascadingValue>
+                </section>
+            </div>
+
+            <div class="pane stack wide">
+                <div class="pane-head spread">
+                    <h2>Responses</h2>
+
+                    <span class="fine">
+                        @(this.LockedReason is not null
+                            ? "Unpublish to quote from these"
+                            : this.Selected is null
+                                ? "Pick a point to quote into"
+                                : "Select text to quote it")
+                    </span>
                 </div>
-            </CascadingValue>
-        </section>
+
+                @if (mResponses.Count == 0)
+                {
+                    <p class="quiet">No responses yet.</p>
+                }
+
+                <div class="panels">
+                    @foreach (var response in mResponses)
+                    {
+                        <article @key="response.Id" class="panel stack wide">
+                            <p class="verbatim" data-response="@response.Id">
+                                <QuotedText Body="@response.Current.Body" References="@this.CurrentReferencesFor(response)" />
+                            </p>
+
+                            <Byline Author="@response.Author" />
+                        </article>
+                    }
+                </div>
+            </div>
+        </div>
     </div>
 }

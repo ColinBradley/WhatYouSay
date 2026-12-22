@@ -101,7 +101,7 @@ else
 
                             <button class="danger" type="submit" name="Action"
                                     value="@($"{summary.Id}:delete")"
-                                    onclick="@DeleteConfirmation(summary)">
+                                    data-confirm="@DeleteQuestion(summary)">
                                 Delete
                             </button>
                         </div>

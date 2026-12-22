@@ -284,6 +284,30 @@ window.whatYouSayCopy = async (source, button) => {
 })();
 
 /**
+ * @param {HTMLElement | null} element What to focus. Null when it has gone from the page.
+ */
+window.whatYouSayFocus = (element) => element?.focus();
+
+// Asks a button's data-confirm question before its click counts. Captured, so that saying no stops
+// the click before Blazor hears it.
+document.addEventListener('click', (event) => {
+    const question = event.target.closest('[data-confirm]')?.dataset.confirm;
+
+    if (question && !confirm(question)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}, { capture: true });
+
+// A text box for one line of text that wraps. Enter saves it, as in an input, by leaving the box.
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing && event.target.matches('textarea[data-one-line]')) {
+        event.preventDefault();
+        event.target.blur();
+    }
+});
+
+/**
  * Select text in the editor's response pane and offer to quote it onto the picked node.
  *
  * The selected string is sent as it reads, because the pane renders each body as plain text
@@ -316,9 +340,17 @@ window.whatYouSayQuoting = {
             button.hidden = true;
         };
 
-        // mouseup rather than selectionchange: the latter fires per character while dragging,
-        // and the button would chase the cursor across the pane.
-        document.addEventListener('mouseup', () => {
+        // Keeps the button under the selected text, and out of sight while that is scrolled away.
+        const place = () => {
+            const box = pending.range.getBoundingClientRect();
+            const pane = pending.pane.getBoundingClientRect();
+
+            button.hidden = box.bottom < pane.top || box.bottom > pane.bottom;
+            button.style.top = `${box.bottom + window.scrollY + 6}px`;
+            button.style.left = `${Math.max(8, box.left + window.scrollX)}px`;
+        };
+
+        const offer = () => {
             const selection = window.getSelection();
 
             if (!selection || selection.isCollapsed) {
@@ -344,14 +376,31 @@ window.whatYouSayQuoting = {
                 return;
             }
 
-            pending = { response: body.dataset.response, quote };
+            pending = {
+                response: body.dataset.response,
+                quote,
+                range: selection.getRangeAt(0),
+                pane: body.closest('.pane'),
+            };
+            place();
+        };
 
-            const box = selection.getRangeAt(0).getBoundingClientRect();
+        // mouseup rather than selectionchange: the latter fires per character while dragging,
+        // and the button would chase the cursor across the pane.
+        document.addEventListener('mouseup', offer);
 
-            button.hidden = false;
-            button.style.top = `${box.bottom + window.scrollY + 6}px`;
-            button.style.left = `${Math.max(8, box.left + window.scrollX)}px`;
+        // Selecting by touch ends without a mouseup, so wait for the selection to settle.
+        // The wait also lets a tap on the button arrive before the selection it clears is noticed.
+        let settling = 0;
+
+        document.addEventListener('selectionchange', () => {
+            if (matchMedia('(hover: none)').matches) {
+                clearTimeout(settling);
+                settling = setTimeout(offer, 300);
+            }
         });
+
+        document.addEventListener('scroll', () => pending && place(), { capture: true, passive: true });
 
         button.addEventListener('click', async () => {
             if (!pending) {

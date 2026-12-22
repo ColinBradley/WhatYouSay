@@ -6,12 +6,12 @@ namespace WhatYouSay.Web.Components.Shared;
 
 public partial class SummaryEditToolbar
 {
-    private static readonly (NodeMove Move, string Glyph)[] Directions =
+    private static readonly (NodeMove Move, string Glyph, string Label)[] Directions =
     [
-        (NodeMove.Up, "↑"),
-        (NodeMove.Down, "↓"),
-        (NodeMove.Indent, "→"),
-        (NodeMove.Outdent, "←"),
+        (NodeMove.Up, "↑", "Move up"),
+        (NodeMove.Down, "↓", "Move down"),
+        (NodeMove.Indent, "→", "Move under the point above"),
+        (NodeMove.Outdent, "←", "Move out one level"),
     ];
 
     [CascadingParameter]
@@ -24,6 +24,10 @@ public partial class SummaryEditToolbar
     /// </summary>
     [Parameter]
     public SummaryNode? Selected { get; set; }
+
+    /// <summary>Whether the summary is read-only, passed for the same reason as <see cref="Selected"/>.</summary>
+    [Parameter]
+    public bool IsLocked { get; set; }
 
     private Task Move(NodeMove move)
     {

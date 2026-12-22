@@ -55,8 +55,8 @@ public partial class SummaryEditor : IAsyncDisposable
     /// <summary>Handed to app.js so a selection in the response pane can reach this component.</summary>
     private DotNetObjectReference<SummaryEditor>? mSelf;
 
-    /// <summary>The node whose delete button is armed, so a subtree cannot go in one click.</summary>
-    private int? mConfirmingDelete;
+    /// <summary>The node just added here, until its text box has taken focus.</summary>
+    private int? mAdded;
 
     /// <summary>
     /// What the toolbar acts on. Set when a node's text box takes focus and never cleared on
@@ -105,7 +105,6 @@ public partial class SummaryEditor : IAsyncDisposable
         mSummary switch
         {
             { IsLive: true } => "The live summary stays published. Require review, or make another summary live, first.",
-            { IsVisibleToPublic: false } => "Not published, so there is nothing to take back.",
             _ => null,
         };
 
@@ -126,9 +125,6 @@ public partial class SummaryEditor : IAsyncDisposable
         mSummary is { IsAgentEditable: false, IsDraft: false, IsLive: false }
             ? "Published, so only the live summary can be open to the summariser."
             : null;
-
-    internal IReadOnlyList<Response> Responses =>
-        mResponses;
 
     /// <summary>
     /// References to this response's current wording, so the pane can mark the quoted runs.
@@ -161,7 +157,7 @@ public partial class SummaryEditor : IAsyncDisposable
 
     /// <summary>Every toolbar command needs a node, so they all read the same reason.</summary>
     internal string? SelectionReason =>
-        this.LockedReason ?? (this.Selected is null ? "Pick a node first." : null);
+        this.LockedReason ?? (this.Selected is null ? "Pick a point first." : null);
 
     internal void Select(int nodeId)
     {
@@ -217,8 +213,18 @@ public partial class SummaryEditor : IAsyncDisposable
             };
     }
 
-    internal bool IsConfirmingDelete(int nodeId) =>
-        mConfirmingDelete == nodeId;
+    /// <summary>Whether this node was just added here, so its text box takes focus. True only once.</summary>
+    internal bool TakeAdded(int nodeId)
+    {
+        if (mAdded != nodeId)
+        {
+            return false;
+        }
+
+        mAdded = null;
+
+        return true;
+    }
 
     /// <summary>This node's sibling group, so a move with nowhere to go renders disabled.</summary>
     internal IReadOnlyList<SummaryNode> SiblingsOf(SummaryNode node)
@@ -235,6 +241,12 @@ public partial class SummaryEditor : IAsyncDisposable
     internal void SetTextDraft(int nodeId, string text)
     {
         mTextDrafts[nodeId] = text;
+    }
+
+    /// <summary>A point is one line of text, but its text box accepts pasted line breaks.</summary>
+    private static string OneLine(string text)
+    {
+        return text.ReplaceLineEndings(" ");
     }
 
     protected override async Task OnInitializedAsync()
@@ -403,18 +415,13 @@ public partial class SummaryEditor : IAsyncDisposable
         {
             var exists = stored.TryGetValue(nodeId, out var text);
 
-            // The service trims what it saves, so a save from here comes back trimmed.
-            var savedHere = exists && text != mStoredTexts.GetValueOrDefault(nodeId) && draft.Trim() == text;
+            // Saving takes out line breaks and trims, so a save from here comes back without them.
+            var savedHere = exists && text != mStoredTexts.GetValueOrDefault(nodeId) && OneLine(draft).Trim() == text;
 
             if (!exists || draft == text || savedHere)
             {
                 mTextDrafts.Remove(nodeId);
             }
-        }
-
-        if (mConfirmingDelete is { } armed && !stored.ContainsKey(armed))
-        {
-            mConfirmingDelete = null;
         }
 
         mStoredTexts = stored;
@@ -444,14 +451,16 @@ public partial class SummaryEditor : IAsyncDisposable
     {
         return this.RunAsync((services, topic) =>
             services.GetRequiredService<SummaryEditService>()
-                .SetTextAsync(topic, this.SummaryId, nodeId, text));
+                .SetTextAsync(topic, this.SummaryId, nodeId, OneLine(text)));
     }
 
     internal Task AddNodeAsync(int? parentId)
     {
-        return this.RunAsync((services, topic) =>
-            services.GetRequiredService<SummaryEditService>()
-                .AddNodeAsync(topic, this.SummaryId, parentId, "New node"));
+        return this.RunAsync(async (services, topic) =>
+        {
+            mAdded = await services.GetRequiredService<SummaryEditService>()
+                .AddNodeAsync(topic, this.SummaryId, parentId, "New point");
+        });
     }
 
     internal Task MoveAsync(int nodeId, NodeMove move)
@@ -461,18 +470,24 @@ public partial class SummaryEditor : IAsyncDisposable
                 .MoveAsync(topic, this.SummaryId, nodeId, move));
     }
 
-    internal async Task DeleteNodeAsync(int nodeId)
+    /// <summary>What to ask before deleting a node. Names it, because it may be scrolled out of sight.</summary>
+    internal string? DeleteQuestion(SummaryNode? node)
     {
-        if (mConfirmingDelete != nodeId)
+        if (mSummary is null || node is null)
         {
-            mConfirmingDelete = nodeId;
-            this.StateHasChanged();
-
-            return;
+            return null;
         }
 
-        mConfirmingDelete = null;
+        var name = node.Text.Length <= 60 ? node.Text : node.Text[..60] + "…";
+        var under = SummaryTree.Subtree(mSummary, node).Count() - 1;
 
+        return under == 0
+            ? $"Delete “{name}”? Its quotes, reactions and comments go too, and you cannot undo it."
+            : $"Delete “{name}” and the {under} under it? Their quotes, reactions and comments go too, and you cannot undo it.";
+    }
+
+    internal async Task DeleteNodeAsync(int nodeId)
+    {
         await this.RunAsync((services, topic) =>
             services.GetRequiredService<SummaryEditService>()
                 .DeleteNodeAsync(topic, this.SummaryId, nodeId));
@@ -491,8 +506,16 @@ public partial class SummaryEditor : IAsyncDisposable
     [JSInvokable]
     public async Task QuoteSelectionAsync(string responseId, string quote)
     {
-        if (this.Selected is not { } node || !Guid.TryParse(responseId, out var response))
+        if (!Guid.TryParse(responseId, out var response))
         {
+            return;
+        }
+
+        if (this.Selected is not { } node)
+        {
+            mError = "Pick a point first, then select the text to quote.";
+            this.StateHasChanged();
+
             return;
         }
 
@@ -533,6 +556,12 @@ public partial class SummaryEditor : IAsyncDisposable
                 .SetAgentEditableAsync(topic, this.SummaryId, editable));
     }
 
+    private void DismissMessage()
+    {
+        mError = null;
+        mNotice = null;
+    }
+
     private async Task DeleteSummaryAsync()
     {
         await this.RunAsync((services, topic) =>
@@ -548,13 +577,5 @@ public partial class SummaryEditor : IAsyncDisposable
     internal IReadOnlyList<NodeCommentView> CommentsFor(int nodeId)
     {
         return [.. mComments.Where(comment => comment.NodeId == nodeId)];
-    }
-
-    internal static string Label(Response response)
-    {
-        var body = response.Current.Body.ReplaceLineEndings(" ");
-        var text = body.Length <= 60 ? body : body[..60] + "…";
-
-        return response.Author is { } author ? $"{author}: {text}" : text;
     }
 }
