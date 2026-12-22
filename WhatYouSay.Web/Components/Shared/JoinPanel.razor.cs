@@ -8,7 +8,7 @@ namespace WhatYouSay.Web.Components.Shared;
 public partial class JoinPanel
 {
     /// <summary>
-    /// The light margin round the code, in modules. Four is the quiet zone that the QR standard
+    /// The clear margin round the code, in modules. Four is the quiet zone that the QR standard
     /// asks for.
     /// </summary>
     private const int QuietZone = 4;
