@@ -22,14 +22,16 @@ Terms marked *planned* come from the [live feedback plan](plans/live-feedback-pl
 | Freeze | Prevent a response's responder from editing or withdrawing it. Only the admin freezes a topic's responses, and a freeze holds until the admin allows editing again. |
 | Grounding | The rule that every branch of a summary tree ends in something a responder actually wrote. Ungrounded means a branch that doesn't. |
 | Guidance | What an admin tells the summariser about a topic: the feedback to expect, how to summarise it and a length to aim for. All optional. |
+| Highlight | A response that the presentation page shows beside the QR code for a short while. Picked at random from the ones not on screen, favouring those not seen for longest. |
 | Identity | A topic's setting for how much it asks of responders: Required, Optional or Anonymous. Fixed once anyone has responded. |
 | Input revision | A per-topic counter that moves whenever anything the summariser reads changes: responses, edits, withdrawals, reactions, feedback on the live summary and guidance. Summary writes never move it. |
+| Join panel | The presentation page's QR code for the respond page, optionally with the highlight beside it. |
 | Live summary | The one summary a live topic keeps updating in place. It is always published, and each accepted summariser write to it is seen straight away. |
 | Pause | Close the live summary to the summariser for a while, without ending live updates. |
 | Node | One assertion in a summary tree: a few words to a sentence. Nodes are untyped. |
 | Note tree | The tree of nodes in a summary, as readers see it. |
 | Overview | A summary's markdown body: two or three paragraphs that complement the tree rather than restate it. |
-| Presentation page | The public page at `/topics/{code}/present`, to project for a whole session: a QR code for joining, the responses and the summary, all live. |
+| Presentation page | The public page at `/topics/{code}/present`, to project for a whole session, all live. The admin chooses which parts it shows: the join panel, the responses, the summary's overview and its note tree. |
 | Public address | The `PublicBaseUrl` setting: the address that phones in the room use to reach the site. The QR code and shared links are built on it. |
 | Publish | Make a summary readable by everyone with the link. Publishing ends its draft state. |
 | Quote | The exact span of a response revision that a reference cites. |

@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
 using WhatYouSay.Telemetry;
 using WhatYouSay.Web.Telemetry;
 
@@ -18,13 +20,35 @@ public static class JSInteropExtensions
     {
         using var activity = WebTelemetry.Source.Start();
 
+        return (await TryCallAsync<IJSVoidResult>(js, activity, identifier, args)).Succeeded;
+    }
+
+    /// <summary>
+    /// Calls a browser function that the page can work without, and returns its result.
+    /// Handles failures as <see cref="TryInvokeVoidAsync"/> does.
+    /// </summary>
+    /// <returns>
+    /// The default of <typeparamref name="T"/> when the call failed, which is null for a reference type.
+    /// </returns>
+    public static async Task<T?> TryInvokeAsync<T>(this IJSRuntime js, string identifier, params object?[] args)
+    {
+        using var activity = WebTelemetry.Source.Start();
+
+        return (await TryCallAsync<T>(js, activity, identifier, args)).Result;
+    }
+
+    private static async Task<(bool Succeeded, T? Result)> TryCallAsync<T>(
+        IJSRuntime js,
+        Activity? activity,
+        string identifier,
+        object?[] args
+    )
+    {
         activity?.SetTag("js.function", identifier);
 
         try
         {
-            await js.InvokeVoidAsync(identifier, args);
-
-            return true;
+            return (true, await js.InvokeAsync<T>(identifier, args));
         }
         catch (JSDisconnectedException)
         {
@@ -40,6 +64,6 @@ public static class JSInteropExtensions
             activity.RecordFailure("js_timeout")?.AddException(failure);
         }
 
-        return false;
+        return (false, default);
     }
 }

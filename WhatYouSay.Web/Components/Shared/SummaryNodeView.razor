@@ -16,7 +16,7 @@
             <div class="fine citations">
                 @foreach (var reference in this.Node.References)
                 {
-                    @if (this.View.ResponsesArePublic)
+                    @if (this.View.ResponsesArePublic && this.View.ListsResponses)
                     {
                         @* app.js scrolls the pane alone; an href moves the page with it. *@
                         <button type="button" class="bare" data-shows-quote="@reference.Id"

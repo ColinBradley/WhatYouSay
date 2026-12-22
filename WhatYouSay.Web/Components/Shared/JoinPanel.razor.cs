@@ -4,7 +4,7 @@ using Net.Codecrete.QrCodeGenerator;
 
 namespace WhatYouSay.Web.Components.Shared;
 
-/// <summary>How to join a topic from a phone: a QR code for the respond page, its URL and the topic code.</summary>
+/// <summary>A QR code that takes a phone to the respond page, with space beside it for other content.</summary>
 public partial class JoinPanel
 {
     /// <summary>
@@ -40,6 +40,10 @@ public partial class JoinPanel
     /// </summary>
     [Parameter]
     public bool ShowsFallbackWarning { get; set; }
+
+    /// <summary>Content for the space beside the QR code.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     protected override void OnParametersSet()
     {

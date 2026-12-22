@@ -15,6 +15,20 @@ public record CreatedTopic
     public required string SummariserToken { get; init; }
 }
 
+/// <summary>Which parts of a topic its presentation page shows.</summary>
+public record PresentationParts
+{
+    public required bool Overview { get; init; }
+
+    public required bool NoteTree { get; init; }
+
+    public required bool Responses { get; init; }
+
+    public required bool JoinPanel { get; init; }
+
+    public required bool Highlight { get; init; }
+}
+
 public class TopicAdminService
 {
     private readonly WhatYouSayContext mDb;
@@ -287,6 +301,24 @@ public class TopicAdminService
 
             topic.ResponseTiming = timing;
         }
+
+        await mDb.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Sets which parts the presentation page shows. Does not change who may read them on other pages.</summary>
+    public async Task UpdatePresentationAsync(
+        Topic topic,
+        PresentationParts parts,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
+
+        topic.PresentsOverview = parts.Overview;
+        topic.PresentsNoteTree = parts.NoteTree;
+        topic.PresentsResponses = parts.Responses;
+        topic.PresentsJoinPanel = parts.JoinPanel;
+        topic.PresentsHighlight = parts.Highlight;
 
         await mDb.SaveChangesAsync(cancellationToken);
     }

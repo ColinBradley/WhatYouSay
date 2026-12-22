@@ -177,6 +177,45 @@ public class TopicAdminServiceTests : DatabaseTest
         Assert.IsTrue(summary.IsVisibleToPublic);
     }
 
+    [TestMethod]
+    public async Task A_new_topic_presents_every_part_until_the_admin_chooses()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var service = this.Service();
+        var created = await service.CreateAsync(
+            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+
+        Assert.IsTrue(created.Topic.PresentsOverview);
+        Assert.IsTrue(created.Topic.PresentsNoteTree);
+        Assert.IsTrue(created.Topic.PresentsResponses);
+        Assert.IsTrue(created.Topic.PresentsJoinPanel);
+        Assert.IsTrue(created.Topic.PresentsHighlight);
+
+        await service.UpdatePresentationAsync(
+            created.Topic,
+            new PresentationParts()
+            {
+                Overview = false,
+                NoteTree = true,
+                Responses = false,
+                JoinPanel = true,
+                Highlight = false,
+            },
+            this.Cancellation);
+
+        mDb.ChangeTracker.Clear();
+
+        var stored = await mDb.Topics.SingleAsync(this.Cancellation);
+
+        Assert.IsFalse(stored.PresentsOverview);
+        Assert.IsTrue(stored.PresentsNoteTree);
+        Assert.IsFalse(stored.PresentsResponses);
+        Assert.IsTrue(stored.PresentsJoinPanel);
+        Assert.IsFalse(stored.PresentsHighlight);
+        Assert.AreEqual(1, stored.InputRevision, "The summariser reads none of these.");
+    }
+
     private TopicAdminService Service()
     {
         return new TopicAdminService(mDb);

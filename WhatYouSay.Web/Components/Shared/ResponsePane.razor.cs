@@ -26,10 +26,6 @@ public partial class ResponsePane
     [CascadingParameter]
     public TopicView View { get; set; } = default!;
 
-    /// <summary>Content at the pane's block start, above its heading and responses.</summary>
-    [Parameter]
-    public RenderFragment? Lead { get; set; }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)

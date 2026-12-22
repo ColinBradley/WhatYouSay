@@ -77,6 +77,28 @@ public partial class AdminPage
     [SupplyParameterFromForm(FormName = "admin-settings")]
     public bool IsAnonymous { get; set; }
 
+    /// <summary>
+    /// Whether the posted form let the admin choose about responses. The topic may have changed
+    /// since that form was loaded, so the topic's own setting cannot say.
+    /// </summary>
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool OffersResponses { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsJoinPanel { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsHighlight { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsResponses { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsOverview { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsNoteTree { get; set; }
+
     [SupplyParameterFromForm(FormName = "admin-guidance")]
     public string? ExpectedFeedback { get; set; }
 
@@ -99,6 +121,12 @@ public partial class AdminPage
     /// <summary>The site's address with no trailing slash, for the commands an admin copies.</summary>
     private string SiteUrl =>
         this.Address.Resolve(string.Empty, this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
+
+    /// <summary>Why the presentation page cannot show responses, or null when it can.</summary>
+    private string? PrivateReason =>
+        mTopic!.AreResponsesPublic
+            ? null
+            : "Responses are not public. Switch on \"Show the raw responses beside the summary\" first.";
 
     private string? FreezeReason =>
         mResponseCount switch
@@ -245,6 +273,22 @@ public partial class AdminPage
             this.AreResponsesPublic,
             fixedNow ? mTopic!.IsAnonymous : this.IsAnonymous,
             fixedNow ? mTopic!.RecordsTiming : this.RecordsTiming));
+    }
+
+    private async Task SavePresentationAsync()
+    {
+        // A disabled checkbox posts nothing, the same as one that is not ticked.
+        // So when the form had them disabled, the topic keeps its own choices about responses.
+        await this.GuardedAsync(() => this.Admin.UpdatePresentationAsync(
+            mTopic!,
+            new PresentationParts()
+            {
+                Overview = this.PresentsOverview,
+                NoteTree = this.PresentsNoteTree,
+                Responses = this.OffersResponses ? this.PresentsResponses : mTopic!.PresentsResponses,
+                JoinPanel = this.PresentsJoinPanel,
+                Highlight = this.OffersResponses ? this.PresentsHighlight : mTopic!.PresentsHighlight,
+            }));
     }
 
     private async Task SaveGuidanceAsync()

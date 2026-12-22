@@ -30,8 +30,14 @@ public sealed record TopicView
     /// The references in the summary on show, by response, so each response can find the ones
     /// citing it. Empty unless the topic's responses are public.
     /// </summary>
-    public ILookup<Guid, SummaryNodeReference> References { get; init; } =
+    public ILookup<Guid, SummaryNodeReference> References { get; init; } = NoReferences;
+
+    /// <summary>What <see cref="References"/> holds when no response is cited.</summary>
+    public static ILookup<Guid, SummaryNodeReference> NoReferences { get; } =
         Array.Empty<SummaryNodeReference>().ToLookup(r => r.ResponseId);
+
+    /// <summary>Whether the page lists the responses, so that a citation has a quote to scroll to.</summary>
+    public bool ListsResponses { get; init; } = true;
 
     /// <summary>The reactions on each response. A response nobody has reacted to has no entry.</summary>
     public IReadOnlyDictionary<Guid, ReactionTally> ResponseTallies { get; init; } =
@@ -47,6 +53,20 @@ public sealed record TopicView
 
     public bool ResponsesArePublic =>
         this.Topic.AreResponsesPublic;
+
+    /// <summary>
+    /// The parts of this topic that its presentation page shows.
+    /// Leaves out the ones that the public may not see.
+    /// </summary>
+    public PresentationParts Presented =>
+        new()
+        {
+            Overview = this.Topic.PresentsOverview,
+            NoteTree = this.Topic.PresentsNoteTree,
+            Responses = this.Topic.PresentsResponses && this.ResponsesArePublic,
+            JoinPanel = this.Topic.PresentsJoinPanel,
+            Highlight = this.Topic is { PresentsJoinPanel: true, PresentsHighlight: true } && this.ResponsesArePublic,
+        };
 
     public ReactionTally TallyFor(Response response)
     {
