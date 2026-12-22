@@ -520,10 +520,6 @@ fieldset {
         opacity: 1;
         pointer-events: auto;
     }
-
-    .node-actions {
-        position: static;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1147,6 +1143,21 @@ fieldset {
     border: var(--hairline) solid var(--line);
     border-radius: var(--control-radius);
     background: var(--panel-bg);
+}
+
+/*
+ * Without hover the controls always show, so they take a row of their own.
+ * Floating controls would cover the node's text.
+ * Keep this block after the .node-actions rule above, otherwise that rule makes them float again.
+ */
+@media (hover: none) {
+    .node-actions {
+        position: static;
+        flex-wrap: wrap;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
 }
 
 .node-head {
