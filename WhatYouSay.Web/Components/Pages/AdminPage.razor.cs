@@ -77,6 +77,13 @@ public partial class AdminPage
     [SupplyParameterFromForm(FormName = "admin-settings")]
     public bool IsAnonymous { get; set; }
 
+    /// <summary>
+    /// Whether the posted form let the admin choose about responses. The topic may have changed
+    /// since that form was loaded, so the topic's own setting cannot say.
+    /// </summary>
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool OffersResponses { get; set; }
+
     [SupplyParameterFromForm(FormName = "admin-presentation")]
     public bool PresentsJoinPanel { get; set; }
 
@@ -270,19 +277,17 @@ public partial class AdminPage
 
     private async Task SavePresentationAsync()
     {
-        // A disabled checkbox posts nothing.
-        // Keep the topic's own choices about responses, for when its responses become public.
-        var isPrivate = this.PrivateReason is not null;
-
+        // A disabled checkbox posts nothing, the same as one that is not ticked.
+        // So when the form had them disabled, the topic keeps its own choices about responses.
         await this.GuardedAsync(() => this.Admin.UpdatePresentationAsync(
             mTopic!,
             new PresentationParts()
             {
                 Overview = this.PresentsOverview,
                 NoteTree = this.PresentsNoteTree,
-                Responses = isPrivate ? mTopic!.PresentsResponses : this.PresentsResponses,
+                Responses = this.OffersResponses ? this.PresentsResponses : mTopic!.PresentsResponses,
                 JoinPanel = this.PresentsJoinPanel,
-                Highlight = isPrivate ? mTopic!.PresentsHighlight : this.PresentsHighlight,
+                Highlight = this.OffersResponses ? this.PresentsHighlight : mTopic!.PresentsHighlight,
             }));
     }
 

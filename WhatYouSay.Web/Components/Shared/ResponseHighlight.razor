@@ -3,7 +3,7 @@
     @if (this.Current is { } response)
     {
         @* Keyed, so each response is a new element and fades in. *@
-        <figure @key="response.Id" class="stack">
+        <figure @key="response.Id" class="stack wide">
             <blockquote class="verbatim">@response.Current.Body</blockquote>
 
             <figcaption class="controls">

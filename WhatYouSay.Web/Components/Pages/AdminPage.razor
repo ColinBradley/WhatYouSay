@@ -92,6 +92,7 @@ else
 
                 <form method="post" @formname="admin-presentation" @onsubmit="SavePresentationAsync" class="stack wide">
                     <AntiforgeryToken />
+                    <input type="hidden" name="OffersResponses" value="@(this.PrivateReason is null ? "true" : "false")" />
 
                     <label class="check">
                         <input type="checkbox" name="PresentsJoinPanel" value="true"

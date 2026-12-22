@@ -1,5 +1,3 @@
-@using WhatYouSay.Web.Presentation
-
 <section class="join">
     @if (!this.IsAcceptingResponses)
     {
@@ -12,10 +10,7 @@
     {
         <div class="join-note notice warn fine" role="alert">
             <strong>Phones may not reach this address.</strong>
-            No public address is configured, so the code points where this browser opened the
-            site. Set <code>@PublicAddress.SettingName</code> to an address that phones in the
-            room can reach, in <code>appsettings.json</code> or as an environment variable,
-            and restart the site. Only admins see this.
+            The topic's admin page says how to fix it. Only admins see this.
         </div>
     }
 

@@ -50,24 +50,15 @@ public partial class _20261222120648_PresentationParts : Migration
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropColumn(
-            name: "PresentsHighlight",
-            table: "Topics");
-
-        migrationBuilder.DropColumn(
-            name: "PresentsJoinPanel",
-            table: "Topics");
-
-        migrationBuilder.DropColumn(
-            name: "PresentsNoteTree",
-            table: "Topics");
-
-        migrationBuilder.DropColumn(
-            name: "PresentsOverview",
-            table: "Topics");
-
-        migrationBuilder.DropColumn(
-            name: "PresentsResponses",
-            table: "Topics");
+        // DropColumn would rebuild the table, which fails because triggers on other tables update it.
+        // SQLite drops a column in place without touching any trigger.
+        migrationBuilder.Sql(
+            """
+            ALTER TABLE "Topics" DROP COLUMN "PresentsHighlight";
+            ALTER TABLE "Topics" DROP COLUMN "PresentsJoinPanel";
+            ALTER TABLE "Topics" DROP COLUMN "PresentsNoteTree";
+            ALTER TABLE "Topics" DROP COLUMN "PresentsOverview";
+            ALTER TABLE "Topics" DROP COLUMN "PresentsResponses";
+            """);
     }
 }
