@@ -1,16 +1,130 @@
-.facts {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.35em 1em;
+.page-links {
+    gap: 0.5em 1em;
 }
 
-.facts dt {
-    color: var(--text-quiet);
+/* Signing out is a post, so it needs a button. It looks like the links beside it. */
+.page-links button {
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+/* A menu beside the sections it links to, or a row above them where there is no room beside. */
+.sectioned {
+    display: grid;
+    grid-template-columns: 11em minmax(0, var(--narrow-width));
+    gap: var(--section-gap);
+    align-items: start;
+}
+
+section-menu {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 1em);
+    display: flex;
+    flex-direction: column;
+}
+
+section-menu a {
+    padding: var(--control-padding);
+    border-radius: var(--control-radius);
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+section-menu a:hover {
+    background: var(--sunken-bg);
+}
+
+section-menu a[aria-current] {
+    background: var(--accent-quiet);
+    color: var(--accent);
+}
+
+.sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+/* Lines the section up with the menu. */
+.sections > section {
+    scroll-margin-block-start: calc(var(--header-height) + 1em);
+}
+
+.divided {
+    --divided-gap: 1em;
+}
+
+/* A setting's name and explanation, with its buttons at the far end or underneath. */
+.spread {
+    gap: 0.75em 1.5em;
+}
+
+.spread > .stack {
+    flex: 1 1 15em;
+}
+
+.stack:has(> h3) {
+    --stack-gap: 0.2em;
+}
+
+/* A link to copy gets a line of its own where it would otherwise be cut short. */
+.controls > input {
+    flex-basis: 13em;
+}
+
+/* Text to paste into a terminal or an assistant. */
+.script {
+    font-family: var(--mono-font);
     font-size: var(--fine-size);
 }
 
-.facts dd {
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
+summary {
+    cursor: pointer;
+}
+
+summary > h3 {
+    display: inline;
+}
+
+details[open] > summary {
+    padding-block-end: 0.75em;
+}
+
+@media (max-width: 60em) {
+    /* The menu continues the title band, unless an error comes between them. */
+    .page:has(> .sectioned):not(:has(> .notice)) {
+        row-gap: 0;
+    }
+
+    .sectioned {
+        grid-column: full;
+        grid-template-columns: subgrid;
+        gap: 1em 0;
+    }
+
+    section-menu {
+        grid-column: full;
+        inset-block-start: var(--header-height);
+        z-index: 5;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0.5em var(--page-edge);
+        border-block-end: var(--hairline) solid var(--line);
+        background: var(--panel-bg);
+    }
+
+    section-menu a {
+        --control-padding: 0.4em 0.6em;
+    }
+
+    .sections {
+        grid-column: content;
+    }
+
+    /* The menu is above the sections here, so clear it as well as the header. */
+    .sections > section {
+        scroll-margin-block-start: calc(var(--header-height) + 4.25em);
+    }
 }

@@ -295,9 +295,13 @@ public class TopicAdminService
         }
         else
         {
-            topic.ResponseIdentity = anonymous
-                ? ResponseIdentity.Anonymous
-                : ResponseIdentity.Required;
+            // The settings only offer anonymous or not, so leave optional names alone otherwise.
+            if (anonymous != topic.IsAnonymous)
+            {
+                topic.ResponseIdentity = anonymous
+                    ? ResponseIdentity.Anonymous
+                    : ResponseIdentity.Required;
+            }
 
             topic.ResponseTiming = timing;
         }
