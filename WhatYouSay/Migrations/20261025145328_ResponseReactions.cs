@@ -36,7 +36,7 @@ namespace WhatYouSay.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_ResponseReactions_ResponseId_ReactorTokenHash_Kind",
                 table: "ResponseReactions",
-                columns: new[] { "ResponseId", "ReactorTokenHash", "Kind" },
+                columns: ["ResponseId", "ReactorTokenHash", "Kind"],
                 unique: true);
         }
 

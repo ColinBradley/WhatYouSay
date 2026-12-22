@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -67,14 +66,14 @@ namespace WhatYouSay.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_References_ResponseId_RevisionNumber",
                 table: "References",
-                columns: new[] { "ResponseId", "RevisionNumber" });
+                columns: ["ResponseId", "RevisionNumber"]);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_References_ResponseRevisions_ResponseId_RevisionNumber",
                 table: "References",
-                columns: new[] { "ResponseId", "RevisionNumber" },
+                columns: ["ResponseId", "RevisionNumber"],
                 principalTable: "ResponseRevisions",
-                principalColumns: new[] { "ResponseId", "Number" },
+                principalColumns: ["ResponseId", "Number"],
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.DropColumn(

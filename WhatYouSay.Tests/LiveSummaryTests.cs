@@ -80,7 +80,7 @@ public class LiveSummaryTests : DatabaseTest
         Assert.IsTrue(reloaded.IsLive);
         Assert.IsTrue(reloaded.IsVisibleToPublic);
         Assert.IsTrue(reloaded.IsAgentEditable);
-        Assert.IsTrue(reloaded.Nodes.Any(n => n.Id == kept.Id));
+        Assert.Contains(n => n.Id == kept.Id, reloaded.Nodes);
     }
 
     [TestMethod]

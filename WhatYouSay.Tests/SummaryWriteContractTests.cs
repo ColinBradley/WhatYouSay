@@ -112,7 +112,7 @@ public class SummaryWriteContractTests : DatabaseTest
             summary.Id,
             this.Cancellation);
 
-        Assert.IsTrue(revised.Nodes.Any(n => n.Text == "Builds queue behind it"));
+        Assert.Contains(n => n.Text == "Builds queue behind it", revised.Nodes);
     }
 
     [TestMethod]
@@ -159,7 +159,7 @@ public class SummaryWriteContractTests : DatabaseTest
 
         var archived = await this.FreshAsync(leaf.Id);
 
-        Assert.AreEqual(1, revised.Nodes.Count);
+        Assert.HasCount(1, revised.Nodes);
         Assert.IsNotNull(archived.ArchivedAt);
         Assert.AreEqual("CI is slow", archived.Text);
     }

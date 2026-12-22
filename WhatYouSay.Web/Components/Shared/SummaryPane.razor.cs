@@ -25,7 +25,7 @@ public partial class SummaryPane
     {
         if (firstRender)
         {
-            await this.JS.InvokeVoidAsync("whatYouSayPanes.keep", mPane, "li, .prose");
+            await this.JS.TryInvokeVoidAsync("whatYouSayPanes.keep", mPane, "li, .prose");
         }
     }
 

@@ -34,7 +34,7 @@ public partial class ResponsePane
     {
         if (firstRender)
         {
-            await this.JS.InvokeVoidAsync("whatYouSayPanes.keep", mPane, "article");
+            await this.JS.TryInvokeVoidAsync("whatYouSayPanes.keep", mPane, "article");
         }
     }
 

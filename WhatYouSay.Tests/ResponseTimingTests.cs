@@ -59,7 +59,7 @@ public class ResponseTimingTests : DatabaseTest
         var (second, third, first) = (added[0], added[1], added[2]);
         var listed = await new ResponseService(mDb).ListAsync(topic, this.Cancellation);
 
-        Assert.AreSequenceEqual(new[] { third.Id, second.Id, first.Id }, listed.Select(r => r.Id).ToArray());
+        Assert.AreSequenceEqual([third.Id, second.Id, first.Id], listed.Select(r => r.Id).ToArray());
     }
 
     [TestMethod]
@@ -78,7 +78,7 @@ public class ResponseTimingTests : DatabaseTest
         var listed = await new ResponseService(fresh).ListAsync(topic, this.Cancellation);
 
         Assert.AreEqual(2, older.RevisionNumber);
-        Assert.AreSequenceEqual(new[] { newer.Id, older.Id }, listed.Select(r => r.Id).ToArray());
+        Assert.AreSequenceEqual([newer.Id, older.Id], listed.Select(r => r.Id).ToArray());
     }
 
     [TestMethod]

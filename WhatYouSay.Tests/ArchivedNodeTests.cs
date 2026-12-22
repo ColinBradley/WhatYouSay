@@ -36,8 +36,8 @@ public class ArchivedNodeTests : DatabaseTest
         var current = (await new SummaryService(fresh).FindAsync(live.Id, this.Cancellation))!;
         var archived = (await new SummaryService(fresh).ListArchivedAsync(topic, live.Id, this.Cancellation)).Single();
 
-        Assert.IsFalse(current.Nodes.Any(n => n.Id == dropped.Id));
-        Assert.IsFalse(SummaryTree.Flatten(current.Roots).Any(n => n.Id == dropped.Id));
+        Assert.DoesNotContain(n => n.Id == dropped.Id, current.Nodes);
+        Assert.DoesNotContain(n => n.Id == dropped.Id, SummaryTree.Flatten(current.Roots));
         Assert.AreEqual(dropped.Id, archived.Id);
         Assert.IsNotNull(archived.ArchivedAt);
         Assert.AreEqual("Tooling", archived.Parent!.Text);
@@ -98,7 +98,7 @@ public class ArchivedNodeTests : DatabaseTest
         var revised = await this.ReviseAsync(
             topic, live, Carry(heading.Id, Cites("On-call hurts", tom, "fourteen pages")));
 
-        Assert.IsFalse(revised.Nodes.Any(n => n.Id == dropped.Id));
+        Assert.DoesNotContain(n => n.Id == dropped.Id, revised.Nodes);
         Assert.HasCount(1, revised.Roots.Single().Children);
 
         await new SummaryEditService(mDb).SetBodyAsync(topic, live.Id, "Edited after", this.Cancellation);

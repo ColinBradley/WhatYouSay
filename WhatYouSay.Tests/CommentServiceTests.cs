@@ -145,7 +145,7 @@ public class CommentServiceTests : DatabaseTest
         foreach (var comment in comments)
         {
             Assert.AreSequenceEqual(
-                new[] { later.Id, first.Id },
+                [later.Id, first.Id],
                 comment.CommenterResponses.Select(r => r.ResponseId).ToArray());
 
             Assert.AreEqual("Reviews are slow too.", comment.CommenterResponses[0].Body);

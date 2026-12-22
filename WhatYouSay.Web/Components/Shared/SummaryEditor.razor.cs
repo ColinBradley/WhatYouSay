@@ -255,7 +255,11 @@ public partial class SummaryEditor : IAsyncDisposable
 
         mSelf = DotNetObjectReference.Create(this);
 
-        await this.JS.InvokeVoidAsync("whatYouSayQuoting.attach", mSelf);
+        if (!await this.JS.TryInvokeVoidAsync("whatYouSayQuoting.attach", mSelf))
+        {
+            mError = "Selecting text to quote it is not working. Reload the page to try again.";
+            this.StateHasChanged();
+        }
     }
 
     public async ValueTask DisposeAsync()
