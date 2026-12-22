@@ -20,10 +20,8 @@
     aspect-ratio: 1;
 }
 
-.qr rect {
-    fill: var(--qr-light);
-}
-
+/* The page shows through, so the code is light on dark in the dark scheme.
+   Some scanners only read dark on light. */
 .qr path {
-    fill: var(--qr-dark);
+    fill: var(--text-loud);
 }

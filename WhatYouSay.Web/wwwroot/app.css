@@ -38,11 +38,6 @@
 
     --focus-ring: var(--accent);
 
-    /* A QR code's modules and ground. Dark on light in either scheme, because that is what
-       scanners read most reliably. */
-    --qr-dark: hsl(0 0% 0%);
-    --qr-light: hsl(0 0% 100%);
-
     /* Type. One scale, ratio 1.2, anchored on the reader's own browser setting. */
     --body-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     --mono-font: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
