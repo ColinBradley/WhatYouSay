@@ -1,0 +1,31 @@
+/* The height is fixed, so nothing around the highlight moves between turns. Five lines and the
+   author line come to about the height of the smallest QR code. */
+.highlight {
+    flex: 1 1 12em;
+    min-width: 0;
+    block-size: calc(var(--highlight-lines) * var(--prose-line-height) * 1em + 2.5em);
+    overflow: hidden;
+}
+
+.highlight > figure {
+    --stack-gap: 0.35em;
+
+    animation: appear 0.6s ease-out;
+}
+
+.highlight blockquote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--highlight-lines);
+    overflow: hidden;
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .highlight > figure {
+        animation: none;
+    }
+}

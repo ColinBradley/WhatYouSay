@@ -1,0 +1,56 @@
+.app-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0 1em;
+    min-height: var(--header-height);
+    /* Lines the contents up with the page's content column. */
+    padding: 0.5em max(var(--page-edge), (100% - var(--page-width)) / 2);
+    border-block-end: var(--hairline) solid var(--line);
+    background: var(--panel-bg);
+}
+
+/* The header and the title band look like one block until the page scrolls.
+   The line then separates the header from what passes underneath. */
+@supports (animation-timeline: scroll()) {
+    .app-header:has(+ .app-main .page-head) {
+        border-color: transparent;
+        animation: header-line linear both;
+        animation-timeline: scroll();
+        animation-range: 0 1em;
+    }
+}
+
+@keyframes header-line {
+    to { border-color: var(--line); }
+}
+
+.brand {
+    color: var(--text-loud);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.brand:hover {
+    color: var(--accent);
+}
+
+.button {
+    flex: none;
+}
+
+/* The breadcrumb goes under the site's name, and the button spans both rows beside them. */
+@media (max-width: 40em) {
+    .app-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .button {
+        grid-area: 1 / 2 / span 2;
+    }
+}

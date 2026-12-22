@@ -1,0 +1,5 @@
+/* Selecting inside a body is the whole interaction, so nothing there may swallow a drag. */
+[data-response] {
+    user-select: text;
+    cursor: text;
+}

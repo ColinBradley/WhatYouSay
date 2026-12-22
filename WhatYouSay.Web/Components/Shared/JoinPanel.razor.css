@@ -1,0 +1,29 @@
+.join {
+    --qr-size: 11em;
+    --highlight-lines: 5;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: var(--panel-gap);
+}
+
+/* On a line of its own, so it takes no space from the highlight. */
+.join-note {
+    flex: 1 0 100%;
+}
+
+.qr {
+    flex: none;
+    inline-size: var(--qr-size);
+    aspect-ratio: 1;
+}
+
+.qr rect {
+    fill: var(--qr-light);
+}
+
+.qr path {
+    fill: var(--qr-dark);
+}

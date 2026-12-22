@@ -1,0 +1,23 @@
+.edit-toolbar {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 0.5em);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--control-outer-gap) 1.25em;
+    padding: 0.6em 0.8em;
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--panel-radius);
+    background: color-mix(in srgb, var(--panel-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+}
+
+.selection-name {
+    flex: 1 1 12em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: end;
+}

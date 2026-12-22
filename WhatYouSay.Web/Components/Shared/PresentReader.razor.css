@@ -1,0 +1,173 @@
+/*
+ * One screen to project for a whole session: the topic across the block start, then whichever
+ * parts the admin chose. Lists scroll inside the viewport. Below the breakpoint the parts stack
+ * and the page scrolls instead, as on the topic page.
+ *
+ * PresentReader picks the layout from the parts on show:
+ *
+ * - join-below: the join panel below the responses, beside the summary if that is on show.
+ * - join-beside: the summary, with the join panel in a column of its own after it.
+ * - join-alone: the join panel fills the screen.
+ * - side-by-side: the responses beside the summary.
+ * - single: one column, for one part or for join-below without the summary.
+ *
+ * The join panel always comes first in the markup, otherwise the stacked layout would put it below
+ * a long list of responses. Nothing in the join panel takes focus, so tab order still matches.
+ */
+
+.present {
+    --section-gap: 2em;
+
+    /* A deliberate anchor: large enough to read from the back of a room on a projector, and
+       never below the reader's own setting on a small screen. */
+    font-size: clamp(1rem, 0.5rem + 0.9vw, 1.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--panel-gap) var(--section-gap);
+    height: 100dvh;
+    padding: clamp(0.5em, 1.5vw, 1.25em);
+}
+
+.present > header {
+    grid-column: 1 / -1;
+}
+
+/* A long description uses the full width and is cut after three lines, so it leaves room for the
+   parts below. The topic page has all of it. */
+.present > header > .prose {
+    max-width: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+/* The grid sets the join panel's height in these layouts, so the contents can use cqb to fit it. */
+.present:is(.join-beside, .join-alone) ::deep > .join {
+    container-type: size;
+}
+
+.present ::deep > .pane {
+    min-height: 0;
+    grid-row: 2 / -1;
+}
+
+.present.join-below ::deep > .join {
+    grid-area: 3 / 1;
+}
+
+.present.join-below ::deep > .join + .pane {
+    grid-area: 2 / 1;
+}
+
+.present.join-below ::deep > .pane + .pane {
+    grid-column: 2;
+}
+
+.present.join-beside {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.present.join-beside ::deep > .pane {
+    grid-column: 1;
+}
+
+.present.join-beside ::deep > .join {
+    grid-area: 2 / 2 / -1;
+    min-height: 0;
+    overflow-y: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: end;
+    justify-content: safe end;
+}
+
+.present.join-beside ::deep > .join > :is(.highlight, .join-note) {
+    flex: none;
+    align-self: stretch;
+}
+
+/* The QR code gives way to the rest of the column, down to a size that still scans. */
+.present.join-beside ::deep > .join > .qr {
+    flex: 0 1 36dvh;
+    inline-size: auto;
+    max-inline-size: 100%;
+    min-block-size: 9em;
+}
+
+.present.single,
+.present.join-alone {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.present.join-alone ::deep > .join {
+    --qr-size: min(40%, 65dvh, 100cqb);
+    --highlight-lines: 9;
+
+    grid-row: 2 / -1;
+    align-content: center;
+    gap: var(--section-gap);
+}
+
+.present.join-alone ::deep > .join:not(:has(.highlight)) {
+    --qr-size: min(100%, 70dvh, 100cqb);
+
+    justify-content: center;
+}
+
+/* 10em is the room that the closed tag and the address warning take together, gaps included. */
+.present.join-alone ::deep > .join:has(.join-note) {
+    --qr-size: min(40%, 65dvh, 100cqb - 10em);
+    --highlight-lines: 6;
+}
+
+.present.join-alone ::deep .highlight {
+    font-size: var(--heading-size);
+}
+
+/* Fewer lines where the join panel is short, so that the QR code still fits. */
+@container (block-size < 30em) {
+    .present.join-beside ::deep > .join:has(.join-note) > .highlight {
+        --highlight-lines: 3;
+    }
+}
+
+@container (block-size < 24em) {
+    .present.join-beside ::deep > .join > .highlight {
+        --highlight-lines: 3;
+    }
+
+    .present.join-beside ::deep > .join:has(.join-note) > .highlight {
+        --highlight-lines: 1;
+    }
+
+    .present.join-alone ::deep > .join > .highlight {
+        --highlight-lines: 4;
+    }
+}
+
+@media (max-width: 60em) {
+    .present,
+    .present.join-beside {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        height: auto;
+    }
+
+    .present > header > .prose {
+        -webkit-line-clamp: none;
+    }
+
+    .present:is(.join-beside, .join-alone) ::deep > .join {
+        container-type: normal;
+    }
+
+    .present ::deep > .pane,
+    .present ::deep > .join,
+    .present.join-below ::deep > :is(.join, .join + .pane, .pane + .pane),
+    .present.join-beside ::deep > :is(.join, .pane),
+    .present.join-alone ::deep > .join {
+        grid-area: auto;
+    }
+}
