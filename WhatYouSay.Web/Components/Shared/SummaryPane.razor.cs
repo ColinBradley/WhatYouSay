@@ -35,16 +35,6 @@ public partial class SummaryPane
         }
     }
 
-    /// <summary>When a summary last changed, with its date only when that was not today.</summary>
-    private string WhenUpdated(Summary summary)
-    {
-        var updated = summary.UpdatedAt.ToLocalTime();
-
-        return updated.Date == DateTime.Today
-            ? updated.ToString("HH:mm")
-            : updated.ToString("d MMM yyyy HH:mm");
-    }
-
     /// <summary>Only ever non-zero for an admin, since only an admin's versions include drafts.</summary>
     private int Unpublished =>
         this.View.Versions.Count(v => !v.IsVisibleToPublic);

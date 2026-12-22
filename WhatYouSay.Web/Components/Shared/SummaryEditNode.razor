@@ -25,7 +25,7 @@
         <div class="controls fine" style="flex-wrap: nowrap; align-items: start">
             <blockquote class="grow">
                 &ldquo;@reference.Quote&rdquo;
-                <span class="quiet">&mdash; @(reference.Response.Author ?? "anonymous")</span>
+                <span class="quiet">&mdash; <AuthorName Name="@reference.Response.Author" /></span>
 
                 @if (!reference.IsOnCurrentRevision)
                 {
@@ -48,7 +48,7 @@
             <div>@comment.Body</div>
 
             <div class="controls fine">
-                <span>@(comment.Author ?? "anonymous")</span>
+                <Byline Author="@comment.Author" />
 
                 @if (comment.IsHidden)
                 {

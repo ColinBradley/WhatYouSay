@@ -201,7 +201,6 @@ blockquote {
 
 figcaption {
     color: var(--text-quiet);
-    font-size: var(--fine-size);
 }
 
 table {

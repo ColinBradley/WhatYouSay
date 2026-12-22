@@ -21,13 +21,13 @@
                         @* app.js scrolls the pane alone; an href moves the page with it. *@
                         <button type="button" class="bare" data-shows-quote="@reference.Id"
                                 title="@QuoteTitle(reference)">
-                            @(reference.Response.Author ?? "anonymous")
+                            <AuthorName Name="@reference.Response.Author" StandsOut="false" />
                         </button>
                     }
                     else
                     {
                         <span title="@QuoteTitle(reference)">
-                            @(reference.Response.Author ?? "anonymous")
+                            <AuthorName Name="@reference.Response.Author" StandsOut="false" />
                         </span>
                     }
                 }
@@ -76,8 +76,8 @@
                 <div @key="comment.Id" class="comment @(comment.IsHidden ? "is-hidden" : null)">
                     <div>@comment.Body</div>
 
-                    <div class="fine">
-                        @(comment.Author ?? "anonymous")
+                    <div class="controls fine">
+                        <Byline Author="@comment.Author" />
 
                         @if (comment.IsHidden)
                         {

@@ -159,7 +159,7 @@ else
                                             <QuotedText Body="@response.Current.Body" References="@this.CurrentReferencesFor(response)" />
                                         </p>
 
-                                        <p class="fine">@(response.Author ?? "anonymous")</p>
+                                        <Byline Author="@response.Author" />
                                     </article>
                                 }
                             </div>
