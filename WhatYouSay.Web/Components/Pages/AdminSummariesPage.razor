@@ -11,123 +11,103 @@
 }
 else
 {
-    <div class="page">
-        <PageHeader Title="Summaries" Subtitle="@mTopic.Title" />
+    <div class="page narrow">
+        <PageHeader Title="Summaries" Subtitle="@mTopic.Title">
+            <Actions>
+                <button type="submit" form="summary-actions" name="Action" value="new">New empty summary</button>
+            </Actions>
+
+            <ChildContent>
+                <p class="fine">
+                    Publishing shows a summary to everyone with the link, and stops the summariser
+                    changing it. Making a summary live publishes it too, but lets the summariser keep
+                    it up to date.
+                </p>
+            </ChildContent>
+        </PageHeader>
 
         @if (mError is not null)
         {
             <div class="notice danger" role="alert">@mError</div>
         }
 
-        <form method="post" @formname="summary-action" @onsubmit="ActAsync" class="stack wide">
+        <form id="summary-actions" method="post" @formname="summary-action" @onsubmit="ActAsync" class="panels">
             <AntiforgeryToken />
-
-            <button class="primary" type="submit" name="Action" value="new">New empty summary</button>
 
             @if (mSummaries.Count == 0)
             {
                 <div class="notice">
                     No summaries yet. Write one by hand, or hand an agent the prompt from the
-                    <a href="@($"/topics/{Code}/admin")">admin page</a>.
+                    <a href="@($"/topics/{Code}/admin#{AdminPage.ConnectSection}")">admin page</a>.
                 </div>
             }
-            else
+
+            @foreach (var summary in mSummaries)
             {
-                <div class="scroll-x">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Created</th>
-                                <th>By</th>
-                                <th>Size</th>
-                                <th>State</th>
-                                <th style="text-align: end">Actions</th>
-                            </tr>
-                        </thead>
+                <article class="panel stack wide">
+                    <div class="controls">
+                        <span class="loud"><LocalTime At="@summary.CreatedAt" /></span>
 
-                        <tbody>
-                            @foreach (var summary in mSummaries)
+                        @if (summary.IsLive)
+                        {
+                            <span class="tag accent">Live</span>
+                        }
+                        else
+                        {
+                            <span class="tag @(summary.IsVisibleToPublic ? "good" : "warn")">
+                                @(summary.IsVisibleToPublic ? "Published" : "Draft")
+                            </span>
+                        }
+
+                        @if (summary.IsAgentEditable)
+                        {
+                            <span class="tag" title="The summariser may write to this summary.">Open to the summariser</span>
+                        }
+                    </div>
+
+                    <p class="fine">
+                        @(summary.CreatedBy == "agent" ? "Written by the summariser" : "Written or edited by hand"),
+                        with @summary.Nodes.Count @(summary.Nodes.Count == 1 ? "point" : "points")@if (mArchived.GetValueOrDefault(summary.Id) is > 0 and var archived)
+                        {<text> and <a href="@($"/topics/{Code}/admin/summaries/{summary.Id}/archived")">@archived archived</a></text>}.
+                    </p>
+
+                    <div class="spread">
+                        <div class="controls" style="--control-outer-gap: 1em">
+                            <a href="@($"/topics/{Code}/summary/{summary.Id}")">View</a>
+                            <a href="@($"/topics/{Code}/admin/summaries/{summary.Id}")">Edit</a>
+                        </div>
+
+                        <div class="controls">
+                            <button type="submit" name="Action"
+                                    value="@($"{summary.Id}:live")"
+                                    disabled="@(this.MakeLiveReason(summary) is not null)"
+                                    title="@this.MakeLiveReason(summary)">
+                                Make live
+                            </button>
+
+                            @if (summary.IsVisibleToPublic)
                             {
-                                <tr>
-                                    <td><LocalTime At="@summary.CreatedAt" /></td>
-
-                                    <td>@summary.CreatedBy</td>
-
-                                    <td class="fine">
-                                        @summary.Nodes.Count nodes,
-                                        @SummaryTree.Depth(summary.Roots) deep
-
-                                        @if (mArchived.GetValueOrDefault(summary.Id) is > 0 and var archived)
-                                        {
-                                            <text>, </text>
-                                            <a href="@($"/topics/{Code}/admin/summaries/{summary.Id}/archived")">@archived archived</a>
-                                        }
-                                    </td>
-
-                                    <td>
-                                        <div class="controls">
-                                            @if (summary.IsLive)
-                                            {
-                                                <span class="tag accent">Live</span>
-                                            }
-
-                                            <span class="tag @(summary.IsVisibleToPublic ? "good" : "warn")">
-                                                @(summary.IsVisibleToPublic ? "Published" : "Draft")
-                                            </span>
-
-                                            @if (summary.IsAgentEditable)
-                                            {
-                                                <span class="tag" title="The summariser may write to this version.">Summariser</span>
-                                            }
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="controls" style="justify-content: end">
-                                            <a class="button" href="@($"/topics/{Code}/summary/{summary.Id}")">View</a>
-
-                                            <a class="button" href="@($"/topics/{Code}/admin/summaries/{summary.Id}")">Edit</a>
-
-                                            <button type="submit" name="Action"
-                                                    value="@($"{summary.Id}:live")"
-                                                    disabled="@(this.MakeLiveReason(summary) is not null)"
-                                                    title="@this.MakeLiveReason(summary)">
-                                                Make live
-                                            </button>
-
-                                            <button type="submit" name="Action"
-                                                    value="@($"{summary.Id}:publish")"
-                                                    disabled="@summary.IsVisibleToPublic"
-                                                    title="@(summary.IsVisibleToPublic ? "Already published." : null)">
-                                                Publish
-                                            </button>
-
-                                            <button type="submit" name="Action"
-                                                    value="@($"{summary.Id}:unpublish")"
-                                                    disabled="@(UnpublishReason(summary) is not null)"
-                                                    title="@UnpublishReason(summary)">
-                                                Unpublish
-                                            </button>
-
-                                            <button class="danger" type="submit" name="Action"
-                                                    value="@($"{summary.Id}:delete")">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                <button type="submit" name="Action"
+                                        value="@($"{summary.Id}:unpublish")"
+                                        disabled="@summary.IsLive"
+                                        title="@(summary.IsLive ? "The live summary stays published. Require review, or make another summary live, first." : null)">
+                                    Unpublish
+                                </button>
                             }
-                        </tbody>
-                    </table>
-                </div>
+                            else
+                            {
+                                <button type="submit" name="Action" value="@($"{summary.Id}:publish")">Publish</button>
+                            }
+
+                            <button class="danger" type="submit" name="Action"
+                                    value="@($"{summary.Id}:delete")"
+                                    onclick="@DeleteConfirmation(summary)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </article>
             }
         </form>
-
-        <p class="fine narrow">
-            Publishing makes a summary visible to everyone with the link and lets anyone react to it
-            and comment on it. It also takes the summariser off that version. Making a summary live
-            publishes it and keeps it open to the summariser, so readers see each update as soon as
-            it is accepted.
-        </p>
     </div>
 }

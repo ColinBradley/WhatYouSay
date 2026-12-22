@@ -17,7 +17,8 @@ public partial class AdminPage
 
     private const string SummarySection = "summary";
 
-    private const string ConnectSection = "connect";
+    /// <summary>The section with the summariser's token and prompt, which other pages link to.</summary>
+    internal const string ConnectSection = "connect";
 
     private Topic? mTopic;
 

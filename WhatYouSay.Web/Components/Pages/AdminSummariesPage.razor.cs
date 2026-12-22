@@ -15,8 +15,6 @@ public partial class AdminSummariesPage
 
     private IReadOnlyDictionary<Guid, int> mArchived = new Dictionary<Guid, int>();
 
-    private int mLiveResponses;
-
     private IReadOnlyList<Crumb> mCrumbs = [];
 
     private string? mError;
@@ -78,7 +76,6 @@ public partial class AdminSummariesPage
     {
         var versions = await this.Summaries.ListAllAsync(mTopic!.Id);
 
-        mLiveResponses = await this.Topics.CountResponsesAsync(mTopic.Id);
         mArchived = await this.Summaries.CountArchivedAsync(mTopic.Id);
         mSummaries = [];
 
@@ -100,24 +97,14 @@ public partial class AdminSummariesPage
             : "Review is on, so there is no live summary. Switch to live updates on the admin page first.";
     }
 
-    private static string? UnpublishReason(Summary summary)
+    /// <summary>Script for a delete button that asks first, and says so when readers would lose the summary.</summary>
+    private static string DeleteConfirmation(Summary summary)
     {
-        if (summary.IsLive)
-        {
-            return "The live summary stays published. Require review, or make another summary live, first.";
-        }
+        var question = summary.IsVisibleToPublic
+            ? "Delete this summary? Readers can see it now."
+            : "Delete this summary?";
 
-        return summary.IsVisibleToPublic ? null : "Not published, so there is nothing to take back.";
-    }
-
-    /// <summary>
-    /// A hint, not a state: nothing stores that a version is outdated, and a person who
-    /// worked the new responses in by hand will not clear it. Only the agent writes the
-    /// count, because only the agent reads every response.
-    /// </summary>
-    private bool IsOutdated(Summary summary)
-    {
-        return summary.CreatedBy == "agent" && summary.ResponseCountAtWrite != mLiveResponses;
+        return $"return confirm('{question} Its points, reactions and comments go too, and you cannot undo it.')";
     }
 
     private async Task ActAsync()

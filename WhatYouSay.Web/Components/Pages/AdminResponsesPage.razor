@@ -13,16 +13,12 @@ else
 {
     <div class="page narrow">
         <PageHeader Title="Responses" Subtitle="@mTopic.Title">
-            @if (!mTopic.RecordsTiming)
-            {
-                <p class="fine">
-                    This topic records no times, so the order below is meaningless by design.
-                </p>
-            }
-            else
-            {
-                <p class="fine">Newest first, by when each response was first posted.</p>
-            }
+            <p class="fine">
+                @(mTopic.RecordsTiming
+                    ? "Newest first, by when each response was first posted."
+                    : "In no particular order, because this topic records no times.")
+                You can delete a response, but not edit what someone wrote.
+            </p>
         </PageHeader>
 
         @if (mResponses.Count == 0)
@@ -45,18 +41,14 @@ else
                             <Byline Author="@response.Author" At="@response.SubmittedAt" IsEdited="@response.IsEdited" />
 
                             <button class="danger push-end on-demand" type="submit"
-                                    name="ResponseId" value="@response.Id">
+                                    name="ResponseId" value="@response.Id"
+                                    onclick="return confirm('Delete this response? Any summary that quotes it loses the quote, and you cannot undo it.')">
                                 Delete
                             </button>
                         </div>
                     </article>
                 }
             </form>
-
-            <p class="fine">
-                Deleting hides a response and drops it from any summary that quotes it. You cannot
-                edit what someone wrote &mdash; that is the one power an admin does not get.
-            </p>
         }
     </div>
 }

@@ -264,6 +264,10 @@ button.primary:hover:not(:disabled), .button.primary:hover {
     color: var(--accent-on);
 }
 
+button.danger {
+    color: var(--danger);
+}
+
 button.danger:hover:not(:disabled) {
     border-color: var(--danger);
     color: var(--danger);
@@ -968,6 +972,7 @@ mark.quoted {
     background: var(--warn-quiet);
     border-color: transparent;
     --panel-padding: 0.6em 0.75em;
+    --stack-gap: 0.35em;
 }
 
 .quote-selection {
