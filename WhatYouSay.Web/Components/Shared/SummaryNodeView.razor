@@ -9,47 +9,48 @@
     <div class="node">
         @* The hover target is this node's head alone. Widening it to the <li> would take in the
            gaps between children and the comment box, and both hold the controls open. *@
-        <div class="node-head hoverable tap-to-open">
+        <div class="node-head hoverable tap-to-open @(this.Node.References.Count == 0 ? "uncited" : null)">
             <div class="node-text @(this.Depth == 0 ? "main-point" : null)">@this.Node.Text</div>
 
-            @if (this.Node.References.Count > 0)
-            {
-                <div class="fine citations">
-                    @foreach (var reference in this.Node.References)
+            <div class="node-foot">
+                @if (this.Node.References.Count > 0)
+                {
+                    <div class="fine citations">
+                        @foreach (var reference in this.Node.References)
+                        {
+                            @if (this.View.ResponsesArePublic && this.View.ListsResponses)
+                            {
+                                @* app.js scrolls the pane alone; an href moves the page with it. *@
+                                <button type="button" class="bare" data-shows-quote="@reference.Id"
+                                        title="@QuoteTitle(reference)">
+                                    <AuthorName Name="@reference.Response.Author" StandsOut="false" />
+                                </button>
+                            }
+                            else
+                            {
+                                <span title="@QuoteTitle(reference)">
+                                    <AuthorName Name="@reference.Response.Author" StandsOut="false" />
+                                </span>
+                            }
+                        }
+                    </div>
+                }
+
+                <div class="reactions">
+                    <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" Lit="true" />
+                </div>
+
+                <div class="node-actions">
+                    <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" />
+
+                    @if (comments.Count == 0)
                     {
-                        @if (this.View.ResponsesArePublic && this.View.ListsResponses)
-                        {
-                            @* app.js scrolls the pane alone; an href moves the page with it. *@
-                            <button type="button" class="bare" data-shows-quote="@reference.Id"
-                                    title="@QuoteTitle(reference)">
-                                <AuthorName Name="@reference.Response.Author" StandsOut="false" />
-                            </button>
-                        }
-                        else
-                        {
-                            <span title="@QuoteTitle(reference)">
-                                <AuthorName Name="@reference.Response.Author" StandsOut="false" />
-                            </span>
-                        }
+                        @* Opens the thread below. *@
+                        <button type="button" class="bare" data-opens="@($"comments-{this.Node.Id}")">
+                            Comment
+                        </button>
                     }
                 </div>
-            }
-
-            <div class="node-actions">
-                <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" />
-
-                @if (comments.Count == 0)
-                {
-                    @* Opens the thread below. In the floating cluster, so nothing moves as the
-                       pointer arrives. *@
-                    <button type="button" class="bare" data-opens="@($"comments-{this.Node.Id}")">
-                        Comment
-                    </button>
-                }
-            </div>
-
-            <div class="reactions">
-                <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" Lit="true" />
             </div>
         </div>
 

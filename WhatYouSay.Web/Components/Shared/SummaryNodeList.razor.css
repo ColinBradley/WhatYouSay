@@ -1,3 +1,5 @@
 .tree {
     gap: var(--tree-root-gap);
+    /* Room for the last point's hover controls, otherwise a pane that fits its content would still scroll. */
+    padding-block-end: 1.75em;
 }

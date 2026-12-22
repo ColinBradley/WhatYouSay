@@ -506,7 +506,7 @@ p.prose {
 /*
  * Transparent rather than `display: none`, because a removed element leaves the tab order and
  * then :focus-within can never fire to bring it back — the keyboard would have no way in at
- * all. .node-actions is positioned out of the flow instead, so hiding it still costs no space.
+ * all. .node-actions cancels its own height instead, so hiding it still costs no space.
  */
 .on-demand,
 .node-actions {
@@ -548,6 +548,8 @@ p.prose {
 
     .tap-to-open:not(.is-open, :has(:focus-visible)) :is(.on-demand, .node-actions) {
         position: absolute;
+        /* Keeps them from reaching below the last item, otherwise app.js takes the pane for one that scrolls. */
+        inset-block-end: 0;
         clip-path: inset(50%);
     }
 
@@ -856,43 +858,57 @@ p.prose {
     opacity: 0.55;
 }
 
-/*
- * Out of the flow entirely: a control that appears on hover must not resize the row it
- * appears in, or the text under the pointer moves as you reach for it.
- */
-.node-actions {
-    position: absolute;
-    inset-block-start: -0.35em;
-    inset-inline-end: 0;
-    z-index: 2;
-    display: flex;
-    gap: 0.25em;
-    padding: 0.2em;
-    border: var(--hairline) solid var(--line);
-    border-radius: var(--control-radius);
-    background: var(--panel-bg);
-}
-
-/*
- * Without hover the controls always show, so they take a row of their own.
- * Floating controls would cover the node's text.
- * Keep this block after the .node-actions rule above, otherwise that rule makes them float again.
- */
-@media (hover: none) {
-    .node-actions {
-        position: static;
-        flex-wrap: wrap;
-        padding: 0;
-        border: 0;
-        background: none;
-    }
-}
-
 .node-head {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.2em;
+}
+
+/* With no names to sit beside, the row under the text goes at the end of the text if it fits. */
+.node-head.uncited {
+    flex-flow: row wrap;
+    align-items: start;
+    column-gap: 0.75em;
+}
+
+/* Who a point quotes, the reactions it has, and the controls for adding to them. */
+.node-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75em;
+}
+
+/*
+ * The controls sit where a reaction appears once it is used.
+ * The margins cancel the controls' height, so controls waiting for hover never leave an empty row.
+ * Where the controls don't fit beside the names, they show just below them, over the gap before the next point.
+ */
+.node-actions {
+    --actions-height: 1.9em;
+
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: 0.25em;
+    height: var(--actions-height);
+    margin-block: -0.2em calc(0.2em - var(--actions-height));
+    background: var(--page-bg);
+}
+
+/*
+ * Without hover there is nothing to wait for, so the controls take a row of their own.
+ * Keep this block after the .node-actions rule above, otherwise that rule wins.
+ */
+@media (hover: none) {
+    .node-actions {
+        flex: 1 0 100%;
+        flex-wrap: wrap;
+        height: auto;
+        margin-block: 0;
+        background: none;
+    }
 }
 
 /* Reaction rows collapse to nothing rather than leaving a gap under every quiet node. */

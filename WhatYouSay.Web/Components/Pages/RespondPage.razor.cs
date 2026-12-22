@@ -254,46 +254,19 @@ public partial class RespondPage
         };
     }
 
-    private string FormHeading()
+    /// <summary>The form's heading, or null for a first response, where the page's title is enough.</summary>
+    private string? FormHeading()
     {
         if (mEditing is not null)
         {
             return "Edit your response";
         }
 
-        return mOwn.Count == 0 ? "Your response" : "Add another response";
+        return mOwn.Count == 0 ? null : "Add another response";
     }
 
     private string NameLabel()
     {
         return mTopic!.ResponseIdentity == ResponseIdentity.Optional ? "Your name (optional)" : "Your name";
-    }
-
-    /// <summary>
-    /// Whether to show the storage notice in a box. An anonymous topic that records timing gets
-    /// one, because "anonymous" alone suggests the time is not kept either.
-    /// </summary>
-    private bool BoxesStorageNotice()
-    {
-        return mTopic!.IsAnonymous && mTopic.RecordsTiming;
-    }
-
-    private string StorageNotice()
-    {
-        var topic = mTopic!;
-
-        var identity = topic.ResponseIdentity switch
-        {
-            ResponseIdentity.Anonymous => "Anonymous: no name is asked for or stored.",
-            ResponseIdentity.Optional => "Your answer and the name you give, if any, are stored.",
-            _ => "Your answer and your name are stored.",
-        };
-
-        var timing = topic.RecordsTiming
-            ? "The time you post, and the time of each edit, is recorded. Wherever responses are "
-                + "shown, they are listed newest first, with when each was posted."
-            : "No time is recorded, not even hidden.";
-
-        return $"{identity} {timing} A cookie in this browser is the only link back to your responses.";
     }
 }
