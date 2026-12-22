@@ -9,18 +9,6 @@
     <div class="stack">
         <h2>Scan to respond</h2>
 
-        <p>
-            Or go to
-            <span class="join-url" dir="ltr">
-                @foreach (var part in mUrlParts)
-                {
-                    @part<wbr />
-                }
-            </span>
-        </p>
-
-        <p>Topic code <strong class="join-code" dir="ltr">@this.Code</strong></p>
-
         @if (!this.IsAcceptingResponses)
         {
             <p class="tag">Closed to new responses</p>
