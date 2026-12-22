@@ -6,96 +6,98 @@
 }
 
 <li id="@($"node-{this.Node.Id}")">
-    @* The hover target is this node's head alone. Widening it to the <li> would take in the
-       gaps between children and the comment box, and both hold the controls open. *@
-    <div class="node-head hoverable tap-to-open">
-        <div class="node-text">@this.Node.Text</div>
+    <div class="node">
+        @* The hover target is this node's head alone. Widening it to the <li> would take in the
+           gaps between children and the comment box, and both hold the controls open. *@
+        <div class="node-head hoverable tap-to-open">
+            <div class="node-text @(this.Depth == 0 ? "main-point" : null)">@this.Node.Text</div>
 
-        @if (this.Node.References.Count > 0)
-        {
-            <div class="fine citations">
-                @foreach (var reference in this.Node.References)
-                {
-                    @if (this.View.ResponsesArePublic && this.View.ListsResponses)
-                    {
-                        @* app.js scrolls the pane alone; an href moves the page with it. *@
-                        <button type="button" class="bare" data-shows-quote="@reference.Id"
-                                title="@QuoteTitle(reference)">
-                            <AuthorName Name="@reference.Response.Author" StandsOut="false" />
-                        </button>
-                    }
-                    else
-                    {
-                        <span title="@QuoteTitle(reference)">
-                            <AuthorName Name="@reference.Response.Author" StandsOut="false" />
-                        </span>
-                    }
-                }
-            </div>
-        }
-
-        <div class="node-actions">
-            <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" />
-
-            @if (comments.Count == 0)
+            @if (this.Node.References.Count > 0)
             {
-                @* Opens the thread below. In the floating cluster, so nothing moves as the
-                   pointer arrives. *@
-                <button type="button" class="bare" data-opens="@($"comments-{this.Node.Id}")">
-                    Comment
-                </button>
-            }
-        </div>
-
-        <div class="reactions">
-            <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" Lit="true" />
-        </div>
-    </div>
-
-    <details class="comments @(comments.Count == 0 ? "unasked" : null)"
-             id="@($"comments-{this.Node.Id}")">
-        <summary class="fine">
-            @(comments.Count == 0
-                ? "Comment"
-                : $"{comments.Count} {(comments.Count == 1 ? "comment" : "comments")}")
-        </summary>
-
-        <div class="panel stack wide">
-            <div class="comment-form">
-                <textarea rows="2" placeholder="Say something about this"
-                          value="@this.Feed.DraftFor(this.Node.Id)"
-                          @onchange="@(e => this.Feed.SetDraft(this.Node.Id, e.Value?.ToString() ?? string.Empty))"></textarea>
-
-                <button type="button" @onclick="() => this.Feed.AddCommentAsync(this.Node.Id)">
-                    Add comment
-                </button>
-            </div>
-
-            @foreach (var comment in comments)
-            {
-                <div @key="comment.Id" class="comment @(comment.IsHidden ? "is-hidden" : null)">
-                    <div>@comment.Body</div>
-
-                    <div class="controls fine">
-                        <Byline Author="@comment.Author" />
-
-                        @if (comment.IsHidden)
+                <div class="fine citations">
+                    @foreach (var reference in this.Node.References)
+                    {
+                        @if (this.View.ResponsesArePublic && this.View.ListsResponses)
                         {
-                            <span class="tag">Hidden</span>
-                        }
-
-                        @if (comment.IsMine || this.Feed.IsAdmin)
-                        {
-                            <button class="bare" type="button"
-                                    @onclick="() => this.Feed.SetCommentHiddenAsync(comment.Id, !comment.IsHidden)">
-                                @(comment.IsHidden ? "Show" : "Hide")
+                            @* app.js scrolls the pane alone; an href moves the page with it. *@
+                            <button type="button" class="bare" data-shows-quote="@reference.Id"
+                                    title="@QuoteTitle(reference)">
+                                <AuthorName Name="@reference.Response.Author" StandsOut="false" />
                             </button>
                         }
-                    </div>
+                        else
+                        {
+                            <span title="@QuoteTitle(reference)">
+                                <AuthorName Name="@reference.Response.Author" StandsOut="false" />
+                            </span>
+                        }
+                    }
                 </div>
             }
+
+            <div class="node-actions">
+                <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" />
+
+                @if (comments.Count == 0)
+                {
+                    @* Opens the thread below. In the floating cluster, so nothing moves as the
+                       pointer arrives. *@
+                    <button type="button" class="bare" data-opens="@($"comments-{this.Node.Id}")">
+                        Comment
+                    </button>
+                }
+            </div>
+
+            <div class="reactions">
+                <ReactionButtons Tally="@this.Tally" OnToggle="@this.ToggleAsync" Lit="true" />
+            </div>
         </div>
-    </details>
+
+        <details class="comments @(comments.Count == 0 ? "unasked" : null)"
+                 id="@($"comments-{this.Node.Id}")">
+            <summary class="fine">
+                @(comments.Count == 0
+                    ? "Comment"
+                    : $"{comments.Count} {(comments.Count == 1 ? "comment" : "comments")}")
+            </summary>
+
+            <div class="panel stack wide">
+                <div class="comment-form">
+                    <textarea rows="2" placeholder="Say something about this"
+                              value="@this.Feed.DraftFor(this.Node.Id)"
+                              @onchange="@(e => this.Feed.SetDraft(this.Node.Id, e.Value?.ToString() ?? string.Empty))"></textarea>
+
+                    <button type="button" @onclick="() => this.Feed.AddCommentAsync(this.Node.Id)">
+                        Add comment
+                    </button>
+                </div>
+
+                @foreach (var comment in comments)
+                {
+                    <div @key="comment.Id" class="comment @(comment.IsHidden ? "is-hidden" : null)">
+                        <div>@comment.Body</div>
+
+                        <div class="controls fine">
+                            <Byline Author="@comment.Author" />
+
+                            @if (comment.IsHidden)
+                            {
+                                <span class="tag">Hidden</span>
+                            }
+
+                            @if (comment.IsMine || this.Feed.IsAdmin)
+                            {
+                                <button class="bare" type="button"
+                                        @onclick="() => this.Feed.SetCommentHiddenAsync(comment.Id, !comment.IsHidden)">
+                                    @(comment.IsHidden ? "Show" : "Hide")
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </details>
+    </div>
 
     @if (this.Node.Children.Count > 0)
     {

@@ -80,6 +80,7 @@
     /* The recursive tree. Read at every depth, so nothing here may compound. */
     --tree-indent: 1.15em;
     --tree-node-gap: 0.9em;
+    --tree-root-gap: 1.75em;
 
     /* Chrome that has to be constant regardless of nesting. */
     --hairline: 1px;
@@ -649,6 +650,10 @@ p.prose {
 .split > .pane,
 .present > .pane {
     min-width: 0;
+    /* Keeps the scrollbar off the content. */
+    padding-inline-end: 1em;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
     overflow-y: auto;
     overscroll-behavior: contain;
     overflow-anchor: none;
@@ -676,12 +681,50 @@ p.prose {
 
     .split > .pane,
     .present > .pane {
+        padding-inline-end: 0;
         overflow-y: visible;
         overflow-anchor: auto;
     }
 
     .split > .pane {
         max-height: none;
+        position: static;
+    }
+}
+
+/*
+ * A .fills-window page is as tall as the window, so its split's panes scroll and the page does
+ * not. Where the columns stack, or the window is too short to give up the title band's height,
+ * the page scrolls as usual.
+ */
+@media (min-width: 60.01em) and (min-height: 40em) {
+    body:has(.fills-window) {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+    }
+
+    /* The first row is for an error that comes before the page. */
+    .app-main:has(> .fills-window) {
+        flex: 1;
+        min-height: 0;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    /* A title band tall enough to leave the split less than 20em makes the page scroll after all. */
+    .fills-window {
+        grid-row: 2;
+        grid-template-rows: auto minmax(20em, 1fr);
+        padding-block-end: 0;
+    }
+
+    .fills-window > .split {
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .fills-window > .split > .pane {
+        max-height: 100%;
+        padding-block-end: var(--section-gap);
         position: static;
     }
 }
@@ -792,7 +835,7 @@ p.prose {
 .citations {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.5em;
+    gap: 0 0.75em;
 }
 
 /* ---- Checkboxes ---------------------------------------------------------- */
@@ -857,7 +900,10 @@ p.prose {
     display: none;
 }
 
+/* No space at the sides, so the first name lines up with the text above it. */
 .citations button.bare {
+    padding-inline: 0;
+    border-inline: 0;
     color: var(--text-quiet);
 }
 

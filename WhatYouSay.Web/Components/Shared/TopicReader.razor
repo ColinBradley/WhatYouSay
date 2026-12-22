@@ -1,6 +1,7 @@
 <TopicFeed TopicId="@this.TopicId" Code="@this.Code" SummaryId="@this.SummaryId"
            ReactorToken="@this.ReactorToken" IsAdmin="@this.IsAdmin" Context="view">
-    <div class="page">
+    @* With two columns that scroll, the page itself does not need to. *@
+    <div class="page @(view.ResponsesArePublic ? "fills-window" : null)">
         <PageHeader Title="@view.Topic.Title" Subtitle="@view.Topic.Description">
             <Status>
                 <span class="tag @(view.Topic.IsAcceptingResponses ? "good" : null)">

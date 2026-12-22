@@ -35,7 +35,7 @@
         }
     </div>
 
-    <div class="stack wide">
+    <div class="stack wide parts">
         @if (this.View.Summary is not { } summary)
         {
             @if (this.Feed.SummaryId is not null)
@@ -96,12 +96,14 @@
 
             @if (this.ShowsNoteTree)
             {
-                @if (summary.IsVisibleToPublic && summary.Roots.Any())
-                {
-                    <p class="fine touch-only">Tap a point to react to it or comment on it.</p>
-                }
+                <div class="stack wide">
+                    @if (summary.IsVisibleToPublic && summary.Roots.Any())
+                    {
+                        <p class="fine touch-only">Tap a point to react to it or comment on it.</p>
+                    }
 
-                <SummaryNodeList Nodes="@summary.Roots.ToList()" />
+                    <SummaryNodeList Nodes="@summary.Roots.ToList()" />
+                </div>
             }
         }
     </div>
