@@ -1,0 +1,12 @@
+<div class="page narrow">
+    <PageHeader Title="Topic not found"
+                Subtitle="@($"No topic has the code “{this.Code}”. Codes are case-sensitive.")" />
+
+    <a href="/">Back to the list</a>
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Code { get; set; } = string.Empty;
+}

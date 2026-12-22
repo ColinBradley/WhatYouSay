@@ -7,25 +7,17 @@
 
 @if (mTopic is null)
 {
-    <div class="stack">
-        <h1>Topic not found</h1>
-
-        <a href="/">Back to the list</a>
-    </div>
+    <TopicNotFound Code="@Code" />
 }
 else
 {
-    <div class="sections" style="max-width: 52em">
-        <section class="stack">
-            <h1>Archived nodes</h1>
-
-            <p class="quiet">@mTopic.Title</p>
-
+    <div class="page narrow">
+        <PageHeader Title="Archived nodes" Subtitle="@mTopic.Title">
             <p class="fine">
                 Nodes the summariser took out of this summary. Readers no longer see them, but
                 the reactions and comments people left on them are kept here.
             </p>
-        </section>
+        </PageHeader>
 
         @if (mNodes.Count == 0)
         {

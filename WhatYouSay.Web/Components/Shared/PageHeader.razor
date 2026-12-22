@@ -1,0 +1,26 @@
+@* Goes directly inside .page, because the page's grid is what lets the band span the window. *@
+<header class="page-head">
+    <div class="stack wide">
+        <div class="spread">
+            <div class="stack">
+                <div class="controls">
+                    <h1>@this.Title</h1>
+
+                    @this.Status
+                </div>
+
+                @if (!string.IsNullOrEmpty(this.Subtitle))
+                {
+                    <p class="prose quiet">@this.Subtitle</p>
+                }
+            </div>
+
+            @if (this.Actions is not null)
+            {
+                <div class="controls">@this.Actions</div>
+            }
+        </div>
+
+        @this.ChildContent
+    </div>
+</header>

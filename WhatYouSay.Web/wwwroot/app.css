@@ -70,7 +70,12 @@
 
     /* Generic vertical rhythm. */
     --stack-gap: 0.75em;
-    --section-gap: 2em;
+    --section-gap: 2.5em;
+
+    /* The two page widths. The narrow one is for a form or a single column of reading. */
+    --page-width: 76em;
+    --narrow-width: 46em;
+    --page-edge: clamp(1em, 4vw, 2em);
 
     /* Reading. */
     --prose-measure: 68ch;
@@ -348,23 +353,6 @@ fieldset {
     align-items: start;
 }
 
-/*
- * A page's own rhythm. Sets gap directly rather than redefining --stack-gap, which a page
- * wrapper would then inherit into every nested stack — a comment box three levels down had
- * section spacing inside it for exactly that reason.
- */
-.sections {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: var(--section-gap);
-    width: 100%;
-}
-
-.sections > *:not(button):not(.button) {
-    width: 100%;
-}
-
 /* A button keeps its natural width; everything else fills the column. */
 .stack.wide > *:not(button):not(.button) {
     width: 100%;
@@ -396,6 +384,20 @@ fieldset {
     background: var(--panel-bg);
 }
 
+/* Sections that share a panel, with a line between them. */
+.divided {
+    --divided-gap: 1.5em;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--divided-gap);
+}
+
+.divided > * + * {
+    padding-block-start: var(--divided-gap);
+    border-block-start: var(--hairline) solid var(--line);
+}
+
 .panels {
     display: flex;
     flex-direction: column;
@@ -411,6 +413,11 @@ fieldset {
     display: flex;
     flex-direction: column;
     gap: var(--prose-para-gap);
+}
+
+/* A flex container would put each inline element in a paragraph, such as code, on its own line. */
+p.prose {
+    display: block;
 }
 
 /* Someone's own words, rendered exactly as typed. */
@@ -536,14 +543,62 @@ fieldset {
     inset-block-start: 0;
     z-index: 10;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--control-outer-gap) 1em;
+    gap: 0 1em;
     min-height: var(--header-height);
-    padding: 0.5em clamp(1em, 4vw, 2em);
+    /* Lines the contents up with the page's content column. */
+    padding: 0.5em max(var(--page-edge), (100% - var(--page-width)) / 2);
     border-block-end: var(--hairline) solid var(--line);
-    background: color-mix(in srgb, var(--page-bg) 85%, transparent);
-    backdrop-filter: blur(8px);
+    background: var(--panel-bg);
+}
+
+/* The header and the title band look like one block until the page scrolls.
+   The line then separates the header from what passes underneath. */
+@supports (animation-timeline: scroll()) {
+    .app-header:has(+ .app-main .page-head) {
+        border-color: transparent;
+        animation: header-line linear both;
+        animation-timeline: scroll();
+        animation-range: 0 1em;
+    }
+}
+
+@keyframes header-line {
+    to { border-color: var(--line); }
+}
+
+.app-header nav {
+    flex: 1;
+    min-width: 0;
+}
+
+.app-header .button {
+    flex: none;
+}
+
+/* The breadcrumb goes under the site's name, and the button spans both rows beside them. */
+@media (max-width: 40em) {
+    :root {
+        --header-height: 4em;
+    }
+
+    .app-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .app-header .button {
+        grid-area: 1 / 2 / span 2;
+    }
+
+    /* A narrow screen has room for the last three links.
+       Home is always left out, because the site's name links there too. */
+    .crumbs li:first-child,
+    .crumbs li:not(:nth-last-child(-n + 3)),
+    .crumbs li:nth-child(2)::before,
+    .crumbs li:nth-last-child(3)::before {
+        display: none;
+    }
 }
 
 .app-header .brand {
@@ -558,14 +613,91 @@ fieldset {
     color: var(--accent);
 }
 
-.app-main {
-    padding: clamp(1em, 4vw, 2em);
+/* ---- Pages ----------------------------------------------------------------
+ *
+ * A .page is a content column with an equal margin on either side.
+ * Everything in the page goes in that column, except the title band, which spans the window.
+ * .narrow makes the column narrower.
+ *
+ * .app-main has the same column, for an error that a component shows above its page.
+ */
+
+.app-main,
+.page {
+    display: grid;
+    grid-template-columns:
+        [full-start] minmax(var(--page-edge), 1fr)
+        [content-start] minmax(0, var(--page-width)) [content-end]
+        minmax(var(--page-edge), 1fr) [full-end];
 }
 
-/* Breadcrumb sits in the header, so it must degrade rather than wrap forever. */
+.app-main > *,
+.page > * {
+    grid-column: content;
+}
+
+.app-main > .page,
+.page > .page-head {
+    grid-column: full;
+}
+
+/* Sets the gap directly, because every stack in the page would inherit a new --stack-gap. */
+.page {
+    row-gap: var(--section-gap);
+    padding-block-end: var(--section-gap);
+}
+
+.page.narrow {
+    --page-width: var(--narrow-width);
+}
+
+/* A link or button keeps its natural width; everything else fills the column. */
+.page > :is(a, button) {
+    justify-self: start;
+}
+
+/* Part of a wide page that is no wider than a narrow page. */
+.narrow:not(.page) {
+    max-width: var(--narrow-width);
+}
+
+/* A page without a title band starts clear of the header. */
+.page:not(:has(> .page-head)) {
+    padding-block-start: var(--section-gap);
+}
+
+/* Space around an error that comes before the page. */
+.app-main:has(> .notice) {
+    row-gap: 1em;
+    padding-block-start: 1em;
+}
+
+.page-head {
+    --stack-gap: 0.5em;
+
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-block: 1em 1.75em;
+    border-block-end: var(--hairline) solid var(--line);
+    background: var(--panel-bg);
+}
+
+.page-head > * {
+    grid-column: content;
+}
+
+/* Keeps the title and subtitle together. The actions go below both when there is no room beside. */
+.page-head .spread {
+    align-items: start;
+}
+
+.page-head .spread > .stack {
+    flex: 1 1 24em;
+}
+
+/* Cut short rather than wrapped, so the header keeps its height. */
 .crumbs {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 0.4em;
     min-width: 0;
@@ -583,17 +715,26 @@ fieldset {
     min-width: 0;
 }
 
+/* Only the second link shrinks. It is usually the topic's title, and the others are short. */
+.crumbs li:not(:nth-child(2)) {
+    flex: none;
+}
+
 .crumbs li + li::before {
     content: "/";
     color: var(--line-strong);
 }
 
-.crumbs a {
-    color: var(--text-quiet);
-    text-decoration: none;
+.crumbs a,
+.crumbs span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.crumbs a {
+    color: var(--text-quiet);
+    text-decoration: none;
 }
 
 .crumbs a:hover {
@@ -603,9 +744,6 @@ fieldset {
 
 .crumbs [aria-current="page"] {
     color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* ---- The split: the responses beside the summary drawn from them ----------
@@ -622,7 +760,7 @@ fieldset {
 .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--stack-gap);
+    gap: var(--section-gap);
     align-items: start;
 }
 
@@ -686,6 +824,8 @@ fieldset {
  */
 
 .present {
+    --section-gap: 2em;
+
     /* A deliberate anchor: large enough to read from the back of a room on a projector, and
        never below the reader's own setting on a small screen. */
     font-size: clamp(1rem, 0.5rem + 0.9vw, 1.75rem);

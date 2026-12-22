@@ -3,12 +3,9 @@
 
 <PageTitle>Error</PageTitle>
 
-<div class="stack" style="max-width: 40em">
-    <h1>Something went wrong</h1>
-
-    <p class="quiet">
-        The request didn&rsquo;t complete. Nothing you had already saved is affected.
-    </p>
+<div class="page narrow">
+    <PageHeader Title="Something went wrong"
+                Subtitle="The request didn’t complete. Nothing you had already saved is affected." />
 
     @if (ShowRequestId)
     {

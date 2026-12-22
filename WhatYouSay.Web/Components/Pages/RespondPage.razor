@@ -6,28 +6,18 @@
 
 @if (mTopic is null)
 {
-    <div class="stack">
-        <h1>Topic not found</h1>
-
-        <p class="prose quiet">No topic has the code &ldquo;@Code&rdquo;. Codes are case-sensitive.</p>
-
-        <a href="/">Back to the list</a>
-    </div>
+    <TopicNotFound Code="@Code" />
 }
 else
 {
-    <div class="sections" style="max-width: 44em">
-        <section class="stack wide">
-            <div class="controls">
-                <h1>@mTopic.Title</h1>
-
+    <div class="page narrow">
+        <PageHeader Title="@mTopic.Title" Subtitle="@mTopic.Description">
+            <Status>
                 <span class="tag @(mTopic.IsAcceptingResponses ? "good" : null)">
                     @(mTopic.IsAcceptingResponses ? "Open" : "Closed")
                 </span>
-            </div>
-
-            <p class="prose quiet">@mTopic.Description</p>
-        </section>
+            </Status>
+        </PageHeader>
 
         @if (this.SavedMessage() is { } saved)
         {
@@ -68,7 +58,7 @@ else
 
             @if (mError is not null)
             {
-                <p style="color: var(--danger)">@mError</p>
+                <div class="notice danger" role="alert">@mError</div>
             }
 
             <p class="@(this.BoxesStorageNotice() ? "notice" : "fine")">@this.StorageNotice()</p>

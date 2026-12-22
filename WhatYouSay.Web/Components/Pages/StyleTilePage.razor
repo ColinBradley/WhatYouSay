@@ -6,15 +6,65 @@
 
 <Breadcrumb Items="@mCrumbs" />
 
-<div class="sections">
+<div class="page">
+
+    <PageHeader Title="Style">
+        <Status>
+            <span class="tag">Status</span>
+        </Status>
+
+        <Actions>
+            <button type="button">Action</button>
+        </Actions>
+
+        <ChildContent>
+            <p class="prose quiet">
+                Every size below is an <code>em</code> off a role-named token. Nothing here names
+                a hue or a t-shirt size. Switch your OS between light and dark &mdash; there is no
+                toggle and no second token block, just <code>light-dark()</code>.
+            </p>
+        </ChildContent>
+    </PageHeader>
 
     <section class="stack wide">
-        <h1>Style</h1>
+        <h2>Pages</h2>
 
-        <p class="prose quiet">
-            Every size below is an <code>em</code> off a role-named token. Nothing here names
-            a hue or a t-shirt size. Switch your OS between light and dark &mdash; there is no
-            toggle and no second token block, just <code>light-dark()</code>.
+        <p class="prose">
+            A page is a <code>.page</code> that starts with a <code>PageHeader</code>, the band
+            above. It has one of two widths, and is centred in the window.
+        </p>
+
+        <div class="panel stack wide">
+            @foreach (var width in Widths)
+            {
+                <div class="field">
+                    <div class="fine"><code>@width.Token</code> @width.Use</div>
+                    <div class="swatch" style="@($"height: 1em; background: var(--accent-quiet); max-width: var({width.Token})")"></div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="stack wide">
+        <h2>Spacing</h2>
+
+        <p class="prose">
+            Each gap is wider than the ones inside it, so a heading sits closer to its own content
+            than to the section above. The parent sets the gap, never the child.
+        </p>
+
+        <div class="panel divided">
+            @foreach (var gap in Gaps)
+            {
+                <div class="field">
+                    <div class="fine"><code>@gap.Token</code> @gap.Use</div>
+                    <div style="@($"height: var({gap.Token}); background: var(--accent-quiet)")"></div>
+                </div>
+            }
+        </div>
+
+        <p class="fine">
+            The panel above is <code>.panel.divided</code>, for sections that share one panel.
         </p>
     </section>
 

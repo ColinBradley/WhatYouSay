@@ -26,7 +26,9 @@ No framework. `wwwroot/app.css` holds role-named tokens (`--control-padding`, `-
 
 - **A parent spaces its children.** `gap` on the container, never `margin` on the child to push the next one away — the only margins left are `margin: 0` resets and `margin-inline-start: auto`, which is alignment rather than spacing.
 - Directions are logical (`inline-start`, `block-end`), never left, right, top or bottom, so a page mirrors under `dir="rtl"`. Markup order is reading order: put what comes first in the DOM first rather than reordering it visually.
-- Redefining a token on a page wrapper inherits it into every nested scope. Where only the page's own rhythm is meant, set `gap` directly: that is what `.sections` is for.
+- **A page is a `.page` that starts with a `PageHeader`.** Only the presentation page lays itself out. The page's grid centres the content and lets the header's band span the window. Add `.narrow` for a form or a single column of reading. Those are the only two page widths, so never set one inline.
+- Put a heading and its content in one `.stack`, and let the page or a `.panel.divided` space the stacks. A heading then sits closer to its own content than to the section above it.
+- Redefining a token on a page wrapper inherits it into every nested scope. Where only the page's own rhythm is meant, set `gap` directly, as `.page` does.
 - Sizes are `em`, so a scope that sets `font-size` rescales everything inside it. Set `font-size` only at deliberate anchors — never on a container that can contain itself, or it compounds through the recursion.
 - Hairlines are `px`; a fractional `em` border rounds away at some zoom levels.
 - An author `display` outranks the user agent's `[hidden]` rule, so `app.css` forces it. Without that, `element.hidden = true` does nothing to anything styled here.

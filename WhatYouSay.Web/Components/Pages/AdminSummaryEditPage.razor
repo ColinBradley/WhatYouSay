@@ -6,16 +6,12 @@
 
 @if (mTopic is null)
 {
-    <div class="stack">
-        <h1>Topic not found</h1>
-
-        <a href="/">Back to the list</a>
-    </div>
+    <TopicNotFound Code="@Code" />
 }
 else if (mMissing)
 {
-    <div class="stack">
-        <h1>Summary not found</h1>
+    <div class="page narrow">
+        <PageHeader Title="Summary not found" />
 
         <a href="@($"/topics/{Code}/admin/summaries")">Back to the versions</a>
     </div>

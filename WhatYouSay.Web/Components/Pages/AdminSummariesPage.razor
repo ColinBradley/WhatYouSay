@@ -7,20 +7,12 @@
 
 @if (mTopic is null)
 {
-    <div class="stack">
-        <h1>Topic not found</h1>
-
-        <a href="/">Back to the list</a>
-    </div>
+    <TopicNotFound Code="@Code" />
 }
 else
 {
-    <div class="sections">
-        <section class="stack">
-            <h1>Summaries</h1>
-
-            <p class="quiet">@mTopic.Title</p>
-        </section>
+    <div class="page">
+        <PageHeader Title="Summaries" Subtitle="@mTopic.Title" />
 
         @if (mError is not null)
         {
@@ -131,7 +123,7 @@ else
             }
         </form>
 
-        <p class="fine" style="max-width: 52em">
+        <p class="fine narrow">
             Publishing makes a summary visible to everyone with the link and lets anyone react to it
             and comment on it. It also takes the summariser off that version. Making a summary live
             publishes it and keeps it open to the summariser, so readers see each update as soon as

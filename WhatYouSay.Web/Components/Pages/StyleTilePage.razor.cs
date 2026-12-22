@@ -21,6 +21,34 @@ public partial class StyleTilePage
         new Swatch { Name = "Accent", Token = "--accent" },
     ];
 
+    private static readonly IReadOnlyList<PageWidth> Widths =
+    [
+        new PageWidth() { Token = "--page-width", Use = "anything with columns or a table" },
+        new PageWidth() { Token = "--narrow-width", Use = "one column of reading, or a form" },
+    ];
+
+    private static readonly IReadOnlyList<Gap> Gaps =
+    [
+        new Gap() { Token = "--section-gap", Use = "between a page's sections, and between columns" },
+        new Gap() { Token = "--panel-gap", Use = "between panels in a list" },
+        new Gap() { Token = "--stack-gap", Use = "between a heading and what follows it" },
+        new Gap() { Token = "--field-gap", Use = "between a label and its input" },
+    ];
+
+    private sealed record PageWidth
+    {
+        public required string Token { get; init; }
+
+        public required string Use { get; init; }
+    }
+
+    private sealed record Gap
+    {
+        public required string Token { get; init; }
+
+        public required string Use { get; init; }
+    }
+
     private sealed record Swatch
     {
         public required string Name { get; init; }

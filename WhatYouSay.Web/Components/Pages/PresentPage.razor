@@ -5,12 +5,8 @@
 
 @if (mTopic is null)
 {
-    <div class="app-main stack">
-        <h1>Topic not found</h1>
-
-        <p class="quiet">No topic has the code &ldquo;@Code&rdquo;. Codes are case-sensitive.</p>
-
-        <a href="/">Back to the list</a>
+    <div class="app-main">
+        <TopicNotFound Code="@Code" />
     </div>
 }
 else
