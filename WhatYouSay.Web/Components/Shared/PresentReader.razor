@@ -20,9 +20,7 @@
         <CascadingValue Value="@Linking(view, parts)">
             @if (parts.JoinPanel)
             {
-                <JoinPanel Url="@this.JoinUrl" Code="@view.Topic.Code"
-                           IsAcceptingResponses="@view.Topic.IsAcceptingResponses"
-                           ShowsFallbackWarning="@this.ShowsFallbackWarning">
+                <JoinPanel Url="@this.JoinUrl" ShowsFallbackWarning="@this.ShowsFallbackWarning">
                     @if (parts.Highlight)
                     {
                         <ResponseHighlight />

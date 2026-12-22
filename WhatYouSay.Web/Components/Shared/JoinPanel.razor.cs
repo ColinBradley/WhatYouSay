@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Net.Codecrete.QrCodeGenerator;
 
@@ -19,20 +18,10 @@ public partial class JoinPanel
 
     private int mSide;
 
-    /// <summary>The URL split after each path slash, so a narrow column wraps it between segments.</summary>
-    private IReadOnlyList<string> mUrlParts = [];
-
     /// <summary>The respond page's absolute URL.</summary>
     [Parameter]
     [EditorRequired]
     public string Url { get; set; } = string.Empty;
-
-    [Parameter]
-    [EditorRequired]
-    public string Code { get; set; } = string.Empty;
-
-    [Parameter]
-    public bool IsAcceptingResponses { get; set; } = true;
 
     /// <summary>
     /// Whether to warn that no public address is configured, so <see cref="Url"/> is built on the
@@ -57,11 +46,6 @@ public partial class JoinPanel
 
         mPath = code.ToGraphicsPath(QuietZone);
         mSide = code.Size + (2 * QuietZone);
-        mUrlParts = AfterPathSlash().Split(this.Url);
         mEncodedUrl = this.Url;
     }
-
-    /// <summary>The point after each slash that no other slash follows, so the scheme's double slash stays whole.</summary>
-    [GeneratedRegex("(?<=/)(?=[^/])")]
-    private static partial Regex AfterPathSlash();
 }

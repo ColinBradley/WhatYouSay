@@ -6,10 +6,11 @@
  * PresentReader picks the layout from the parts on show:
  *
  * - join-below: the join panel below the responses, beside the summary if that is on show.
- * - join-beside: the summary, with the join panel in a column of its own after it.
+ * - join-beside: the summary, with the join panel in a narrower column after it.
  * - join-alone: the join panel fills the screen.
  * - side-by-side: the responses beside the summary.
  * - single: one column, for one part or for join-below without the summary.
+ * - large: larger text, for a summary with no responses beside it.
  *
  * The join panel always comes first in the markup, otherwise the stacked layout would put it below
  * a long list of responses. Nothing in the join panel takes focus, so tab order still matches.
@@ -66,7 +67,7 @@
 }
 
 .present.join-beside {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) 19em;
 }
 
 .present.join-beside ::deep > .pane {
@@ -74,26 +75,32 @@
 }
 
 .present.join-beside ::deep > .join {
+    --highlight-lines: 7;
+
     grid-area: 2 / 2 / -1;
     min-height: 0;
     overflow-y: auto;
     flex-direction: column;
     flex-wrap: nowrap;
-    align-items: end;
-    justify-content: safe end;
+    align-items: stretch;
+    justify-content: start;
 }
 
 .present.join-beside ::deep > .join > :is(.highlight, .join-note) {
     flex: none;
-    align-self: stretch;
 }
 
 /* The QR code gives way to the rest of the column, down to a size that still scans. */
 .present.join-beside ::deep > .join > .qr {
-    flex: 0 1 36dvh;
+    order: -1;
+    flex: 0 1 19em;
     inline-size: auto;
     max-inline-size: 100%;
     min-block-size: 9em;
+}
+
+.present.large ::deep > .pane {
+    font-size: 1.25em;
 }
 
 .present.single,
@@ -116,7 +123,7 @@
     justify-content: center;
 }
 
-/* 10em is the room that the closed tag and the address warning take together, gaps included. */
+/* 10em is the room that the address warning takes, gaps included. */
 .present.join-alone ::deep > .join:has(.join-note) {
     --qr-size: min(40%, 65dvh, 100cqb - 10em);
     --highlight-lines: 6;
@@ -127,6 +134,12 @@
 }
 
 /* Fewer lines where the join panel is short, so that the QR code still fits. */
+@container (block-size < 32em) {
+    .present.join-beside ::deep > .join > .highlight {
+        --highlight-lines: 5;
+    }
+}
+
 @container (block-size < 30em) {
     .present.join-beside ::deep > .join:has(.join-note) > .highlight {
         --highlight-lines: 3;
@@ -161,6 +174,10 @@
 
     .present:is(.join-beside, .join-alone) ::deep > .join {
         container-type: normal;
+    }
+
+    .present.large ::deep > .pane {
+        font-size: inherit;
     }
 
     .present ::deep > .pane,
