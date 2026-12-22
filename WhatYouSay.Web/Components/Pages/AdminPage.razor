@@ -85,21 +85,58 @@ else
                 <h2>Presenting</h2>
 
                 <p class="fine">
-                    The presentation page is one page to project for the whole session. It shows a
-                    QR code that takes phones to the respond page, the responses, and the summary,
-                    all updating live. It shows only what the public can see.
+                    The presentation page is one page to project for the whole session. It updates
+                    live, and shows only what the public can see. Saving here changes a page that is
+                    already open.
                 </p>
+
+                <form method="post" @formname="admin-presentation" @onsubmit="SavePresentationAsync" class="stack wide">
+                    <AntiforgeryToken />
+
+                    <label class="check">
+                        <input type="checkbox" name="PresentsJoinPanel" value="true"
+                               checked="@mTopic.PresentsJoinPanel" />
+                        QR code for joining
+                    </label>
+
+                    @* Indented, because it only applies while the QR code is shown. *@
+                    <div style="padding-inline-start: var(--tree-indent)">
+                        <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
+                            <input type="checkbox" name="PresentsHighlight" value="true"
+                                   checked="@(mTopic.PresentsHighlight && this.PrivateReason is null)"
+                                   disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
+                            Random response beside it
+                        </label>
+                    </div>
+
+                    <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
+                        <input type="checkbox" name="PresentsResponses" value="true"
+                               checked="@(mTopic.PresentsResponses && this.PrivateReason is null)"
+                               disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
+                        <span>
+                            Responses
+                            <span class="fine">@(mTopic.RecordsTiming ? "newest first" : "in no particular order")</span>
+                        </span>
+                    </label>
+
+                    <label class="check">
+                        <input type="checkbox" name="PresentsOverview" value="true"
+                               checked="@mTopic.PresentsOverview" />
+                        Summary overview
+                    </label>
+
+                    <label class="check">
+                        <input type="checkbox" name="PresentsNoteTree" value="true"
+                               checked="@mTopic.PresentsNoteTree" />
+                        Summary points
+                    </label>
+
+                    <button class="primary" type="submit">Save presentation</button>
+                </form>
 
                 <dl class="facts">
                     <dt>Join link</dt>
                     <dd><code>@mJoinLink</code></dd>
-
-                    <dt>Responses</dt>
-                    <dd>
-                        @(mTopic.AreResponsesPublic
-                            ? "Shown beside the summary"
-                            : "Not shown, because they are not public. The summary is shown alone.")
-                    </dd>
                 </dl>
 
                 @if (!this.Address.IsConfigured)

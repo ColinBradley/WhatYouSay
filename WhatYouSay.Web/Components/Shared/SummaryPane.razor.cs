@@ -21,6 +21,12 @@ public partial class SummaryPane
     [CascadingParameter]
     public TopicView View { get; set; } = default!;
 
+    [Parameter]
+    public bool ShowsOverview { get; set; } = true;
+
+    [Parameter]
+    public bool ShowsNoteTree { get; set; } = true;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)

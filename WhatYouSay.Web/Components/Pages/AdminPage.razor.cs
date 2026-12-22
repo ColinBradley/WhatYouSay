@@ -77,6 +77,21 @@ public partial class AdminPage
     [SupplyParameterFromForm(FormName = "admin-settings")]
     public bool IsAnonymous { get; set; }
 
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsJoinPanel { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsHighlight { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsResponses { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsOverview { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-presentation")]
+    public bool PresentsNoteTree { get; set; }
+
     [SupplyParameterFromForm(FormName = "admin-guidance")]
     public string? ExpectedFeedback { get; set; }
 
@@ -99,6 +114,12 @@ public partial class AdminPage
     /// <summary>The site's address with no trailing slash, for the commands an admin copies.</summary>
     private string SiteUrl =>
         this.Address.Resolve(string.Empty, this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
+
+    /// <summary>Why the presentation page cannot show responses, or null when it can.</summary>
+    private string? PrivateReason =>
+        mTopic!.AreResponsesPublic
+            ? null
+            : "Responses are not public. Switch on \"Show the raw responses beside the summary\" first.";
 
     private string? FreezeReason =>
         mResponseCount switch
@@ -245,6 +266,24 @@ public partial class AdminPage
             this.AreResponsesPublic,
             fixedNow ? mTopic!.IsAnonymous : this.IsAnonymous,
             fixedNow ? mTopic!.RecordsTiming : this.RecordsTiming));
+    }
+
+    private async Task SavePresentationAsync()
+    {
+        // A disabled checkbox posts nothing.
+        // Keep the topic's own choices about responses, for when its responses become public.
+        var isPrivate = this.PrivateReason is not null;
+
+        await this.GuardedAsync(() => this.Admin.UpdatePresentationAsync(
+            mTopic!,
+            new PresentationParts()
+            {
+                Overview = this.PresentsOverview,
+                NoteTree = this.PresentsNoteTree,
+                Responses = isPrivate ? mTopic!.PresentsResponses : this.PresentsResponses,
+                JoinPanel = this.PresentsJoinPanel,
+                Highlight = isPrivate ? mTopic!.PresentsHighlight : this.PresentsHighlight,
+            }));
     }
 
     private async Task SaveGuidanceAsync()

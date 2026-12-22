@@ -1,0 +1,21 @@
+@* The box is there even while empty, so the page around it does not move when a response appears. *@
+<div class="highlight">
+    @if (this.Current is { } response)
+    {
+        @* Keyed, so each response is a new element and fades in. *@
+        <figure @key="response.Id" class="stack">
+            <blockquote class="verbatim">@response.Current.Body</blockquote>
+
+            <figcaption class="controls">
+                <span>@(response.Author ?? "anonymous")</span>
+
+                @if (response.SubmittedAt is { } created)
+                {
+                    <span>@created.ToLocalTime().ToString("d MMM yyyy HH:mm")</span>
+                }
+
+                <ReactionCounts Tally="@this.View.TallyFor(response)" />
+            </figcaption>
+        </figure>
+    }
+</div>

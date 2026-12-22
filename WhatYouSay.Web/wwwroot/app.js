@@ -136,6 +136,23 @@ window.whatYouSayCopy = async (source, button) => {
      */
     window.whatYouSayPanes = {
         /**
+         * The ids of the responses that a list on the page is showing, even in part.
+         * One scrolled out of its pane or out of the window does not count.
+         *
+         * @returns {string[]}
+         */
+        listedResponses: () =>
+            [...document.querySelectorAll('[data-listed-response]')]
+                .filter(card => {
+                    const box = card.getBoundingClientRect();
+                    const pane = card.closest('.pane')?.getBoundingClientRect();
+
+                    return box.bottom > Math.max(0, pane?.top ?? 0)
+                        && box.top < Math.min(window.innerHeight, pane?.bottom ?? Infinity);
+                })
+                .map(card => card.dataset.listedResponse),
+
+        /**
          * @param {HTMLElement} pane The pane. Where the page scrolls instead of the pane, the
          *     page's own scroll anchoring keeps the place.
          * @param {string} items A selector for the items to keep in place.

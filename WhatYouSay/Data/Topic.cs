@@ -34,6 +34,24 @@ public class Topic
 
     public ResponseTiming ResponseTiming { get; set; } = ResponseTiming.Recorded;
 
+    /// <summary>Whether the presentation page shows the summary's overview.</summary>
+    public bool PresentsOverview { get; set; } = true;
+
+    /// <summary>Whether the presentation page shows the summary's note tree.</summary>
+    public bool PresentsNoteTree { get; set; } = true;
+
+    /// <summary>Whether the presentation page lists the responses. Has no effect unless they are public.</summary>
+    public bool PresentsResponses { get; set; } = true;
+
+    /// <summary>Whether the presentation page shows the QR code for joining.</summary>
+    public bool PresentsJoinPanel { get; set; } = true;
+
+    /// <summary>
+    /// Whether highlighted responses appear beside the QR code. Has no effect unless the QR code is
+    /// shown and the responses are public.
+    /// </summary>
+    public bool PresentsHighlight { get; set; } = true;
+
     /// <summary>
     /// Counts changes to what the summariser reads, starting at 1.
     /// Database triggers move it in the same statement as each change, so nothing in code sets it.

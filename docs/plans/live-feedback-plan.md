@@ -94,7 +94,7 @@ Committing a response or reaction must not wait for every observer to query and 
 
 Add `/topics/{code}/present` as a public presentation view that applies the same visibility rules as the normal topic page. Its QR code points directly to `/topics/{code}/respond`, never to an admin page or a URL containing the summariser token. Generate the QR locally from a configured public base URL; a remote QR service must not receive topic URLs. Include the readable join URL and topic code.
 
-At wide sizes, the response pane occupies the inline start and the summary pane the inline end. The QR/join block stays at the block start of the response pane. The response pane follows newest arrivals while already at its start; a viewer who scrolls back keeps their position and gets a new-response indicator. Keep focus, typed drafts, expanded branches and selected citations stable across updates. Projection uses readable text and restrained motion rather than animating every arrival.
+At wide sizes, the response pane occupies the inline start and the summary pane the inline end. The QR/join block sits below the response pane. The admin chooses which of these parts a topic's presentation page shows (LF-10). The response pane follows newest arrivals while already at its start; a viewer who scrolls back keeps their position and gets a new-response indicator. Keep focus, typed drafts, expanded branches and selected citations stable across updates. Projection uses readable text and restrained motion rather than animating every arrival.
 
 Put responses first in the DOM on existing paired reader/editor views too. Use CSS grid and logical properties such as `padding-inline-start`, `border-inline-start` and `inset-block-start`; avoid visual reversal that makes keyboard or screen-reader order disagree. Check `dir="rtl"` as well as LTR, narrow layouts, zoom and reduced motion. Full translation is outside this work.
 
@@ -113,6 +113,7 @@ Each work item is independently reviewable and leaves the current application us
 | LF-7 | ✅ Presentation page and QR join flow | LF-6 |
 | LF-8 | ✅ Local Claude Code runner and ready-to-use setup | LF-5 to LF-7 |
 | LF-9 | ❌ Codex runner adapter (dropped) | LF-8 |
+| LF-10 | ✅ Choosing what the presentation page shows | LF-7 |
 
 LF-1 to LF-8 provide the complete initial workflow for the Claude users at work. LF-9 would have added Codex as a second provider. The user dropped it on 2026-10-25, so the runner supports Claude Code only.
 
@@ -370,6 +371,20 @@ Include preflight, cancellation/end time, checkpoint/resume, bounded retries, pr
 
 **Finish when:** Presenter choice of installed client changes setup only, not the audience or website workflow.
 
+### LF-10 — Choosing what the presentation page shows
+
+**Change:** Let the admin choose which parts of the topic the presentation page shows, because people can already read and react to every response on their own phones. Use the empty space beside the QR code for a random response. Show times as well as dates on responses.
+
+**Implementation notes:**
+
+- A topic has five settings, all on by default for new and existing topics: the QR code, the random response beside it, the responses, the summary's overview and its note tree. They are on the admin page, under Presenting. Saving them changes a presentation page that is already open.
+- There is no general widget system. `PresentReader` picks one of a few CSS grid layouts from the parts on show, and `app.css` describes each one. With everything on, the responses sit at the inline start with the join panel below them, and the summary has the inline end to itself.
+- Private responses override the settings: neither the list nor the random response appears, and the admin page disables both checkboxes. The stored choices are kept for when the responses become public.
+- `HighlightRotation` picks the random response, and the browser reports which responses the list is showing. A response that the list is showing is never picked. Ones not yet seen come first, then ones from the half seen longest ago. What has been seen is remembered per open page, so a reload starts again.
+- A random response stays for 12 to 20 seconds, depending on its length. Its box has a fixed height, and longer text is trimmed.
+- Quotes and notes link to each other only when both the responses and the note tree are shown.
+- This replaces the `Lead` slot on `ResponsePane` from LF-7, and the heading beside the QR code.
+
 ## Decisions to resolve within the relevant work item
 
 These do not block the plan. Resolve them before their work item starts and record the selected values here.
@@ -409,6 +424,7 @@ Provider eligibility and limits still come from the presenter's plan and workpla
 | 2026-10-25 19:57 | LF-7 implemented on top of LF-6, pending review. Build clean, all domain tests pass. In the running app at 1920×1080: responses followed at the pane's start, a scrolled-back pane kept its place and counted a new response, the summary kept its place through a `PUT /live` that inserted a node, the live label and pending state changed with input, and turning responses private cleared them live. Also checked at 375px, at 960×540 as a stand-in for zoom, in RTL, with reduced motion simulated, on a new live topic with no responses or summary, and with `PublicBaseUrl` set and malformed. The QR was not decoded or scanned with a phone. |
 | 2026-10-25 20:41 | LF-8 implemented on top of LF-7, pending review, and LF-9 dropped by the user's decision. Build clean and all domain tests pass. `runner.cs` built and ran in the repo, and from a copy downloaded from the site. Against a stub model: idle polls, sustained arrivals, generations slower than the interval, a withdrawal mid-generation, reaction-only changes, invalid output and its repair, a competing write, token rotation, the server stopping mid-write, pause and resume, a crash, a timeout, a usage limit, Ctrl+C, the end time, a restart from the checkpoint and `--wait`. With real Claude Code and Haiku: two preflights of about 3 s each, and three generation calls of 18 to 43 s. A rehearsal of 50 responses and 50 reactions over 100 s, with 20 s stub generations and three open views: the feed showed each response within 10 ms of its post returning, the summary cited it after 31 s median and 39 s at worst, posts took under 50 ms, and SQLite reported no errors. |
 | 2026-10-25 20:45 | LF-2 to LF-8 reviewed and merged to main. Haiku repeated a node id twice in a row during the LF-8 run, so the briefing now says each id appears at most once, and the `duplicate_node_id` message says how to fix it. Smoke-tested main: topic, present, respond and `/runner.cs` pages load, and `GET /live` answers 200 then 304. |
+| 2026-12-22 12:18 | LF-10 implemented, and approved by the owner in a running demo. Build clean, all domain tests pass. The migration was checked on fresh databases and on a development database. In Chrome at 1920×1080: every layout, saving the settings with the page open, and private responses. The all-parts layout was also checked at 1366×768, at 800px wide and in RTL. In a 40 s sample, the random response was never one that the list was showing. Not checked in Safari or Firefox. |
 
 ## Provider guidance checked during planning
 

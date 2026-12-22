@@ -4,8 +4,6 @@
    whichever pane the other end lives in. *@
 
 <div class="pane stack wide" @ref="mPane">
-    @this.Lead
-
     <div class="pane-head spread">
         <h2>Responses</h2>
 
@@ -38,7 +36,7 @@
                 @* Keyed by response, so a response arriving at the top adds a card instead of
                    shifting every card's contents down one. Focus and open details stay with
                    their response. *@
-                <article @key="response.Id" class="panel stack wide hoverable">
+                <article @key="response.Id" class="panel stack wide hoverable" data-listed-response="@response.Id">
                     <p class="verbatim">
                         <QuotedText Body="@response.Current.Body" References="@this.CurrentReferencesFor(response)" Linked="true" />
                     </p>
@@ -48,7 +46,7 @@
 
                         @if (response.SubmittedAt is { } created)
                         {
-                            <span class="fine">@created.ToLocalTime().ToString("d MMM yyyy")</span>
+                            <span class="fine">@created.ToLocalTime().ToString("d MMM yyyy HH:mm")</span>
                         }
 
                         @if (response.IsEdited)

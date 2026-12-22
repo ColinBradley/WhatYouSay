@@ -1,28 +1,28 @@
 @using WhatYouSay.Web.Presentation
 
 <section class="join">
+    @if (!this.IsAcceptingResponses)
+    {
+        <div class="join-note">
+            <span class="tag">Closed to new responses</span>
+        </div>
+    }
+
+    @if (this.ShowsFallbackWarning)
+    {
+        <div class="join-note notice warn fine" role="alert">
+            <strong>Phones may not reach this address.</strong>
+            No public address is configured, so the code points where this browser opened the
+            site. Set <code>@PublicAddress.SettingName</code> to an address that phones in the
+            room can reach, in <code>appsettings.json</code> or as an environment variable,
+            and restart the site. Only admins see this.
+        </div>
+    }
+
+    @this.ChildContent
+
     <svg class="qr" viewBox="@($"0 0 {mSide} {mSide}")" role="img" aria-label="@($"QR code for {this.Url}")">
         <rect width="@mSide" height="@mSide" />
         <path d="@mPath" />
     </svg>
-
-    <div class="stack">
-        <h2>Scan to respond</h2>
-
-        @if (!this.IsAcceptingResponses)
-        {
-            <p class="tag">Closed to new responses</p>
-        }
-
-        @if (this.ShowsFallbackWarning)
-        {
-            <div class="notice warn fine" role="alert">
-                <strong>Phones may not reach this address.</strong>
-                No public address is configured, so the code points where this browser opened the
-                site. Set <code>@PublicAddress.SettingName</code> to an address that phones in the
-                room can reach, in <code>appsettings.json</code> or as an environment variable,
-                and restart the site. Only admins see this.
-            </div>
-        }
-    </div>
 </section>
