@@ -41,8 +41,9 @@ public partial class PresentReader
             (true, true, true) => "join-below",
             (true, true, false) => "join-below single",
             (true, false, false) => "join-alone",
-            (true, false, true) => "join-beside",
+            (true, false, true) => "join-beside large",
             (false, true, true) => "side-by-side",
+            (false, false, true) => "single large",
             _ => "single",
         };
     }

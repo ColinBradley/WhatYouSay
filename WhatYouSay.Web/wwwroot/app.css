@@ -889,6 +889,7 @@ p.prose {
 
     z-index: 2;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     align-self: start;
     gap: 0.25em;
