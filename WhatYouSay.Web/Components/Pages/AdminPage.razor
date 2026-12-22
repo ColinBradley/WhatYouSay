@@ -9,20 +9,12 @@
 
 @if (mTopic is null)
 {
-    <div class="stack">
-        <h1>Topic not found</h1>
-
-        <p class="quiet">No topic has the code &ldquo;@Code&rdquo;.</p>
-
-        <a href="/">Back to the list</a>
-    </div>
+    <TopicNotFound Code="@Code" />
 }
 else if (!mIsAdmin)
 {
-    <div class="stack wide" style="max-width: 24em">
-        <h1>Admin</h1>
-
-        <p class="quiet">@mTopic.Title</p>
+    <div class="page narrow">
+        <PageHeader Title="Admin" Subtitle="@mTopic.Title" />
 
         <form method="post" @formname="admin-signin" @onsubmit="SignInAsync" class="fields">
             <AntiforgeryToken />
@@ -34,7 +26,7 @@ else if (!mIsAdmin)
 
             @if (mError is not null)
             {
-                <p style="color: var(--danger)">@mError</p>
+                <div class="notice danger" role="alert">@mError</div>
             }
 
             <button class="primary" type="submit">Sign in</button>
@@ -43,12 +35,8 @@ else if (!mIsAdmin)
 }
 else
 {
-    <div class="sections">
-        <section class="stack">
-            <h1>Admin</h1>
-
-            <p class="quiet">@mTopic.Title</p>
-        </section>
+    <div class="page">
+        <PageHeader Title="Admin" Subtitle="@mTopic.Title" />
 
         @if (mError is not null)
         {
@@ -56,334 +44,350 @@ else
         }
 
         <div class="columns">
-            <section class="stack wide">
-                <h2>This topic</h2>
+            <div class="panel divided">
+                <section class="stack wide">
+                    <h2>This topic</h2>
 
-                <dl class="facts">
-                    <dt>Share link</dt>
-                    <dd><code>@mShareLink</code></dd>
+                    <dl class="facts">
+                        <dt>Share link</dt>
+                        <dd><code>@mShareLink</code></dd>
 
-                    <dt>Responses</dt>
-                    <dd>@mResponseCount</dd>
+                        <dt>Responses</dt>
+                        <dd>@mResponseCount</dd>
 
-                    <dt>Summaries</dt>
-                    <dd>@mSummaryCount</dd>
+                        <dt>Summaries</dt>
+                        <dd>@mSummaryCount</dd>
 
-                    <dt>Identity</dt>
-                    <dd>@mTopic.ResponseIdentity</dd>
+                        <dt>Identity</dt>
+                        <dd>@mTopic.ResponseIdentity</dd>
 
-                    <dt>Timing</dt>
-                    <dd>@(mTopic.RecordsTiming ? "Recorded, newest first" : "Not recorded")</dd>
-                </dl>
+                        <dt>Timing</dt>
+                        <dd>@(mTopic.RecordsTiming ? "Recorded, newest first" : "Not recorded")</dd>
+                    </dl>
 
-                <div class="controls">
-                    <a class="button" href="@($"/topics/{Code}/admin/responses")">Responses</a>
-                    <a class="button" href="@($"/topics/{Code}/admin/summaries")">Summaries</a>
-                    <a class="button" href="@($"/topics/{Code}")">View as responder</a>
-                </div>
+                    <div class="controls">
+                        <a class="button" href="@($"/topics/{Code}/admin/responses")">Responses</a>
+                        <a class="button" href="@($"/topics/{Code}/admin/summaries")">Summaries</a>
+                        <a class="button" href="@($"/topics/{Code}")">View as responder</a>
+                    </div>
+                </section>
 
-                <h2>Presenting</h2>
+                <section class="stack wide">
+                    <h2>Presenting</h2>
 
-                <p class="fine">
-                    The presentation page is one page to project for the whole session. It updates
-                    live, and shows only what the public can see. Saving here changes a page that is
-                    already open.
-                </p>
+                    <p class="fine">
+                        The presentation page is one page to project for the whole session. It updates
+                        live, and shows only what the public can see. Saving here changes a page that is
+                        already open.
+                    </p>
 
-                <form method="post" @formname="admin-presentation" @onsubmit="SavePresentationAsync" class="stack wide">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="OffersResponses" value="@(this.PrivateReason is null ? "true" : "false")" />
+                    <form method="post" @formname="admin-presentation" @onsubmit="SavePresentationAsync" class="stack wide">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="OffersResponses" value="@(this.PrivateReason is null ? "true" : "false")" />
 
-                    <label class="check">
-                        <input type="checkbox" name="PresentsJoinPanel" value="true"
-                               checked="@mTopic.PresentsJoinPanel" />
-                        QR code for joining
-                    </label>
-
-                    @* Indented, because it only applies while the QR code is shown. *@
-                    <div style="padding-inline-start: var(--tree-indent)">
-                        <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
-                            <input type="checkbox" name="PresentsHighlight" value="true"
-                                   checked="@(mTopic.PresentsHighlight && this.PrivateReason is null)"
-                                   disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
-                            Random response beside it
+                        <label class="check">
+                            <input type="checkbox" name="PresentsJoinPanel" value="true"
+                                   checked="@mTopic.PresentsJoinPanel" />
+                            QR code for joining
                         </label>
-                    </div>
 
-                    <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
-                        <input type="checkbox" name="PresentsResponses" value="true"
-                               checked="@(mTopic.PresentsResponses && this.PrivateReason is null)"
-                               disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
-                        <span>
-                            Responses
-                            <span class="fine">@(mTopic.RecordsTiming ? "newest first" : "in no particular order")</span>
-                        </span>
-                    </label>
+                        @* Indented, because it only applies while the QR code is shown. *@
+                        <div style="padding-inline-start: var(--tree-indent)">
+                            <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
+                                <input type="checkbox" name="PresentsHighlight" value="true"
+                                       checked="@(mTopic.PresentsHighlight && this.PrivateReason is null)"
+                                       disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
+                                Random response beside it
+                            </label>
+                        </div>
 
-                    <label class="check">
-                        <input type="checkbox" name="PresentsOverview" value="true"
-                               checked="@mTopic.PresentsOverview" />
-                        Summary overview
-                    </label>
+                        <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
+                            <input type="checkbox" name="PresentsResponses" value="true"
+                                   checked="@(mTopic.PresentsResponses && this.PrivateReason is null)"
+                                   disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
+                            <span>
+                                Responses
+                                <span class="fine">@(mTopic.RecordsTiming ? "newest first" : "in no particular order")</span>
+                            </span>
+                        </label>
 
-                    <label class="check">
-                        <input type="checkbox" name="PresentsNoteTree" value="true"
-                               checked="@mTopic.PresentsNoteTree" />
-                        Summary points
-                    </label>
+                        <label class="check">
+                            <input type="checkbox" name="PresentsOverview" value="true"
+                                   checked="@mTopic.PresentsOverview" />
+                            Summary overview
+                        </label>
 
-                    <button class="primary" type="submit">Save presentation</button>
-                </form>
+                        <label class="check">
+                            <input type="checkbox" name="PresentsNoteTree" value="true"
+                                   checked="@mTopic.PresentsNoteTree" />
+                            Summary points
+                        </label>
 
-                <dl class="facts">
-                    <dt>Join link</dt>
-                    <dd><code>@mJoinLink</code></dd>
-                </dl>
-
-                @if (!this.Address.IsConfigured)
-                {
-                    <div class="notice warn fine">
-                        No public address is configured, so links and the QR code use the address
-                        this browser opened the site at. Phones in the room cannot reach
-                        <code>localhost</code>. Set <code>@PublicAddress.SettingName</code> to the
-                        address they use, such as <code>https://feedback.example.com</code>, in
-                        <code>appsettings.json</code> or as an environment variable, and restart
-                        the site.
-                    </div>
-                }
-
-                <a class="button" href="@($"/topics/{Code}/present")">Open the presentation page</a>
-
-                <p class="fine">
-                    To keep the live summary updating through the session, start the summary
-                    runner before it begins. Its setup steps are below.
-                </p>
-
-                <h2>Collecting</h2>
-
-                @if (mTopic.IsAcceptingResponses)
-                {
-                    <p class="fine">
-                        Closing stops new responses arriving. It freezes nothing, so people can
-                        still edit or withdraw what they wrote. You can reopen whenever you like.
-                    </p>
-
-                    <form method="post" @formname="admin-close" @onsubmit="CloseAsync">
-                        <AntiforgeryToken />
-                        <button type="submit">Close to new responses</button>
+                        <button class="primary" type="submit">Save presentation</button>
                     </form>
-                }
-                else
-                {
+
+                    <dl class="facts">
+                        <dt>Join link</dt>
+                        <dd><code>@mJoinLink</code></dd>
+                    </dl>
+
+                    @if (!this.Address.IsConfigured)
+                    {
+                        <div class="notice warn fine">
+                            No public address is configured, so links and the QR code use the address
+                            this browser opened the site at. Phones in the room cannot reach
+                            <code>localhost</code>. Set <code>@PublicAddress.SettingName</code> to the
+                            address they use, such as <code>https://feedback.example.com</code>, in
+                            <code>appsettings.json</code> or as an environment variable, and restart
+                            the site.
+                        </div>
+                    }
+
+                    <a class="button" href="@($"/topics/{Code}/present")">Open the presentation page</a>
+
                     <p class="fine">
-                        This topic is closed to new responses. People can still edit or withdraw
-                        what they wrote, unless you freeze it.
+                        To keep the live summary updating through the session, start the summary
+                        runner before it begins. Its setup steps are below.
                     </p>
+                </section>
 
-                    <form method="post" @formname="admin-reopen" @onsubmit="ReopenAsync">
-                        <AntiforgeryToken />
-                        <button type="submit">Reopen</button>
-                    </form>
-                }
+                <section class="stack wide">
+                    <h2>Collecting</h2>
 
-                <h2>Editing</h2>
-
-                <p class="fine">
-                    @mFrozenCount of @mResponseCount @(mResponseCount == 1 ? "response is" : "responses are")
-                    frozen. A frozen response cannot be edited or withdrawn by the person who wrote
-                    it until you allow editing again. Responses that arrive after a freeze start
-                    editable.
-                </p>
-
-                <form method="post" @formname="admin-freeze" @onsubmit="SetFrozenAsync" class="controls">
-                    <AntiforgeryToken />
-
-                    <button type="submit" name="FreezeResponses" value="true"
-                            disabled="@(this.FreezeReason is not null)" title="@this.FreezeReason">
-                        Freeze responses
-                    </button>
-
-                    <button type="submit" name="FreezeResponses" value="false"
-                            disabled="@(this.ThawReason is not null)" title="@this.ThawReason">
-                        Allow editing
-                    </button>
-                </form>
-
-                <h2>Summary updates</h2>
-
-                @if (this.IsLive)
-                {
-                    <p class="fine">
-                        Live: the summariser keeps one live summary up to date, and readers see
-                        each update as soon as it is accepted. You can edit the live summary too.
-                    </p>
-
-                    @if (mLiveSummary is null)
+                    @if (mTopic.IsAcceptingResponses)
                     {
                         <p class="fine">
-                            There is no live summary yet. The summariser&rsquo;s first new summary
-                            becomes it, or you can make one live from
-                            <a href="@($"/topics/{Code}/admin/summaries")">Summaries</a>.
+                            Closing stops new responses arriving. It freezes nothing, so people can
+                            still edit or withdraw what they wrote. You can reopen whenever you like.
                         </p>
+
+                        <form method="post" @formname="admin-close" @onsubmit="CloseAsync">
+                            <AntiforgeryToken />
+                            <button type="submit">Close to new responses</button>
+                        </form>
                     }
                     else
                     {
                         <p class="fine">
-                            The live summary is
-                            <a href="@($"/topics/{Code}/summary/{mLiveSummary.Id}")">here</a>
-                            (<a href="@($"/topics/{Code}/admin/summaries/{mLiveSummary.Id}")">edit</a>).
-                            @(mLiveSummary.IsAgentEditable
-                                ? "The summariser is updating it."
-                                : "Summariser updates are paused.")
+                            This topic is closed to new responses. People can still edit or withdraw
+                            what they wrote, unless you freeze it.
                         </p>
+
+                        <form method="post" @formname="admin-reopen" @onsubmit="ReopenAsync">
+                            <AntiforgeryToken />
+                            <button type="submit">Reopen</button>
+                        </form>
                     }
-                }
-                else
-                {
+                </section>
+
+                <section class="stack wide">
+                    <h2>Editing</h2>
+
                     <p class="fine">
-                        Reviewed: the summariser writes drafts, and nothing it writes is seen until
-                        you publish it.
+                        @mFrozenCount of @mResponseCount @(mResponseCount == 1 ? "response is" : "responses are")
+                        frozen. A frozen response cannot be edited or withdrawn by the person who wrote
+                        it until you allow editing again. Responses that arrive after a freeze start
+                        editable.
                     </p>
-                }
 
-                <form method="post" @formname="admin-summary-updates" @onsubmit="SetSummaryUpdatesAsync" class="controls">
-                    <AntiforgeryToken />
+                    <form method="post" @formname="admin-freeze" @onsubmit="SetFrozenAsync" class="controls">
+                        <AntiforgeryToken />
 
-                    <button type="submit" name="SummaryUpdates" value="pause"
-                            disabled="@(this.PauseReason is not null)" title="@this.PauseReason">
-                        Pause summariser
-                    </button>
+                        <button type="submit" name="FreezeResponses" value="true"
+                                disabled="@(this.FreezeReason is not null)" title="@this.FreezeReason">
+                            Freeze responses
+                        </button>
 
-                    <button type="submit" name="SummaryUpdates" value="resume"
-                            disabled="@(this.ResumeReason is not null)" title="@this.ResumeReason">
-                        Resume summariser
-                    </button>
+                        <button type="submit" name="FreezeResponses" value="false"
+                                disabled="@(this.ThawReason is not null)" title="@this.ThawReason">
+                            Allow editing
+                        </button>
+                    </form>
+                </section>
+
+                <section class="stack wide">
+                    <h2>Summary updates</h2>
 
                     @if (this.IsLive)
                     {
-                        <button type="submit" name="SummaryUpdates" value="review"
-                                title="The live summary stays published as an ordinary version, and the summariser writes drafts from then on.">
-                            Require review
-                        </button>
+                        <p class="fine">
+                            Live: the summariser keeps one live summary up to date, and readers see
+                            each update as soon as it is accepted. You can edit the live summary too.
+                        </p>
+
+                        @if (mLiveSummary is null)
+                        {
+                            <p class="fine">
+                                There is no live summary yet. The summariser&rsquo;s first new summary
+                                becomes it, or you can make one live from
+                                <a href="@($"/topics/{Code}/admin/summaries")">Summaries</a>.
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="fine">
+                                The live summary is
+                                <a href="@($"/topics/{Code}/summary/{mLiveSummary.Id}")">here</a>
+                                (<a href="@($"/topics/{Code}/admin/summaries/{mLiveSummary.Id}")">edit</a>).
+                                @(mLiveSummary.IsAgentEditable
+                                    ? "The summariser is updating it."
+                                    : "Summariser updates are paused.")
+                            </p>
+                        }
                     }
                     else
                     {
-                        <button type="submit" name="SummaryUpdates" value="live"
-                                title="The summariser's next new summary, or one you choose, becomes the live summary.">
-                            Publish updates live
-                        </button>
+                        <p class="fine">
+                            Reviewed: the summariser writes drafts, and nothing it writes is seen until
+                            you publish it.
+                        </p>
                     }
-                </form>
-            </section>
 
-            <section class="stack wide">
-                <h2>Settings</h2>
+                    <form method="post" @formname="admin-summary-updates" @onsubmit="SetSummaryUpdatesAsync" class="controls">
+                        <AntiforgeryToken />
 
-                <form method="post" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide">
-                    <AntiforgeryToken />
-
-                    <label class="check">
-                        <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
-                               checked="@mTopic.IsPubliclyListed" />
-                        Show on the home page
-                    </label>
-
-                    <label class="check">
-                        <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
-                               checked="@mTopic.AreResponsesPublic" />
-                        Show the raw responses beside the summary
-                    </label>
-
-                    <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
-                        <input type="checkbox" id="identity" name="IsAnonymous" value="true"
-                               checked="@mTopic.IsAnonymous" disabled="@(!mCanChangeIdentityAndTiming)"
-                               title="@mFixedReason" />
-                        Anonymous
-                    </label>
-
-                    <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
-                        <input type="checkbox" id="timing" name="RecordsTiming" value="true"
-                               checked="@mTopic.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
-                               title="@mFixedReason" />
-                        Record when responses arrive, and list them newest first
-                    </label>
-
-                    <button class="primary" type="submit">Save settings</button>
-                </form>
-
-                <h2>Summarising guidance</h2>
-
-                <p class="fine">
-                    The summariser reads this alongside the responses every time it writes. All
-                    of it is optional. Changing it counts as new feedback, so the next summariser
-                    pass takes it into account.
-                </p>
-
-                <form method="post" @formname="admin-guidance" @onsubmit="SaveGuidanceAsync" class="stack wide">
-                    <AntiforgeryToken />
-
-                    <div class="field">
-                        <label for="expected-feedback">Feedback you expect</label>
-                        <textarea id="expected-feedback" name="ExpectedFeedback" rows="3"
-                                  maxlength="@TopicAdminService.MaxGuidanceLength"
-                                  placeholder="Questions for the panel, mostly about the roadmap">@mTopic.ExpectedFeedback</textarea>
-                    </div>
-
-                    <div class="field">
-                        <label for="summarising-instructions">How to summarise it</label>
-                        <textarea id="summarising-instructions" name="SummarisingInstructions" rows="4"
-                                  maxlength="@TopicAdminService.MaxGuidanceLength"
-                                  placeholder="Group questions by team, and keep any that nobody else asked">@mTopic.SummarisingInstructions</textarea>
-                    </div>
-
-                    <div class="field">
-                        <label for="length-target">Length to aim for</label>
-                        <input id="length-target" name="SummaryLengthTarget" type="text"
-                               maxlength="@TopicAdminService.MaxGuidanceLength"
-                               placeholder="One screen, five or six main points"
-                               value="@mTopic.SummaryLengthTarget" />
-                    </div>
-
-                    <button class="primary" type="submit">Save guidance</button>
-                </form>
-
-                <h2>Summariser token</h2>
-
-                @if (mNewToken is not null)
-                {
-                    <div class="notice warn stack wide">
-                        <div class="loud">Copy this now &mdash; it is not shown again.</div>
-
-                        <textarea id="new-token" rows="2" readonly>@mNewToken</textarea>
-
-                        <button type="button"
-                                onclick="whatYouSayCopy(document.getElementById('new-token'), this)">
-                            Copy token
+                        <button type="submit" name="SummaryUpdates" value="pause"
+                                disabled="@(this.PauseReason is not null)" title="@this.PauseReason">
+                            Pause summariser
                         </button>
-                    </div>
-                }
-                else
-                {
-                    <p class="fine">
-                        Only its hash is stored, so it cannot be shown again. Regenerating gives you
-                        a fresh token and a ready-made prompt, and stops the old token working
-                        immediately.
-                    </p>
-                }
 
-                <form method="post" @formname="admin-token" @onsubmit="RegenerateTokenAsync">
-                    <AntiforgeryToken />
-                    <button type="submit">Regenerate token</button>
-                </form>
+                        <button type="submit" name="SummaryUpdates" value="resume"
+                                disabled="@(this.ResumeReason is not null)" title="@this.ResumeReason">
+                            Resume summariser
+                        </button>
+
+                        @if (this.IsLive)
+                        {
+                            <button type="submit" name="SummaryUpdates" value="review"
+                                    title="The live summary stays published as an ordinary version, and the summariser writes drafts from then on.">
+                                Require review
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit" name="SummaryUpdates" value="live"
+                                    title="The summariser's next new summary, or one you choose, becomes the live summary.">
+                                Publish updates live
+                            </button>
+                        }
+                    </form>
+                </section>
+            </div>
+
+            <div class="panel divided">
+                <section class="stack wide">
+                    <h2>Settings</h2>
+
+                    <form method="post" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide">
+                        <AntiforgeryToken />
+
+                        <label class="check">
+                            <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
+                                   checked="@mTopic.IsPubliclyListed" />
+                            Show on the home page
+                        </label>
+
+                        <label class="check">
+                            <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
+                                   checked="@mTopic.AreResponsesPublic" />
+                            Show the raw responses beside the summary
+                        </label>
+
+                        <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
+                            <input type="checkbox" id="identity" name="IsAnonymous" value="true"
+                                   checked="@mTopic.IsAnonymous" disabled="@(!mCanChangeIdentityAndTiming)"
+                                   title="@mFixedReason" />
+                            Anonymous
+                        </label>
+
+                        <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
+                            <input type="checkbox" id="timing" name="RecordsTiming" value="true"
+                                   checked="@mTopic.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
+                                   title="@mFixedReason" />
+                            Record when responses arrive, and list them newest first
+                        </label>
+
+                        <button class="primary" type="submit">Save settings</button>
+                    </form>
+                </section>
+
+                <section class="stack wide">
+                    <h2>Summarising guidance</h2>
+
+                    <p class="fine">
+                        The summariser reads this alongside the responses every time it writes. All
+                        of it is optional. Changing it counts as new feedback, so the next summariser
+                        pass takes it into account.
+                    </p>
+
+                    <form method="post" @formname="admin-guidance" @onsubmit="SaveGuidanceAsync" class="stack wide">
+                        <AntiforgeryToken />
+
+                        <div class="field">
+                            <label for="expected-feedback">Feedback you expect</label>
+                            <textarea id="expected-feedback" name="ExpectedFeedback" rows="3"
+                                      maxlength="@TopicAdminService.MaxGuidanceLength"
+                                      placeholder="Questions for the panel, mostly about the roadmap">@mTopic.ExpectedFeedback</textarea>
+                        </div>
+
+                        <div class="field">
+                            <label for="summarising-instructions">How to summarise it</label>
+                            <textarea id="summarising-instructions" name="SummarisingInstructions" rows="4"
+                                      maxlength="@TopicAdminService.MaxGuidanceLength"
+                                      placeholder="Group questions by team, and keep any that nobody else asked">@mTopic.SummarisingInstructions</textarea>
+                        </div>
+
+                        <div class="field">
+                            <label for="length-target">Length to aim for</label>
+                            <input id="length-target" name="SummaryLengthTarget" type="text"
+                                   maxlength="@TopicAdminService.MaxGuidanceLength"
+                                   placeholder="One screen, five or six main points"
+                                   value="@mTopic.SummaryLengthTarget" />
+                        </div>
+
+                        <button class="primary" type="submit">Save guidance</button>
+                    </form>
+                </section>
+
+                <section class="stack wide">
+                    <h2>Summariser token</h2>
+
+                    @if (mNewToken is not null)
+                    {
+                        <div class="notice warn stack wide">
+                            <div class="loud">Copy this now &mdash; it is not shown again.</div>
+
+                            <textarea id="new-token" rows="2" readonly>@mNewToken</textarea>
+
+                            <button type="button"
+                                    onclick="whatYouSayCopy(document.getElementById('new-token'), this)">
+                                Copy token
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="fine">
+                            Only its hash is stored, so it cannot be shown again. Regenerating gives you
+                            a fresh token and a ready-made prompt, and stops the old token working
+                            immediately.
+                        </p>
+                    }
+
+                    <form method="post" @formname="admin-token" @onsubmit="RegenerateTokenAsync">
+                        <AntiforgeryToken />
+                        <button type="submit">Regenerate token</button>
+                    </form>
+                </section>
 
                 <form method="post" @formname="admin-signout" @onsubmit="SignOut">
                     <AntiforgeryToken />
                     <button class="bare" type="submit">Sign out of admin</button>
                 </form>
-            </section>
+            </div>
         </div>
 
-        <section class="stack wide" style="max-width: 52em">
+        <section class="panel stack wide narrow">
             <h2>Summary runner</h2>
 
             <p class="fine">
@@ -404,7 +408,7 @@ else
 
         @if (mPrompt is not null)
         {
-            <section class="stack wide" style="max-width: 52em">
+            <section class="panel stack wide narrow">
                 <h2>Prompt to hand to an assistant</h2>
 
                 <p class="fine">

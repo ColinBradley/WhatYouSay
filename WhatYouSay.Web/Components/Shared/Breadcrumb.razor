@@ -12,7 +12,7 @@
                     <li aria-current="@(last ? "page" : null)">
                         @if (last || item.Href is null)
                         {
-                            @item.Text
+                            <span>@item.Text</span>
                         }
                         else
                         {

@@ -7,12 +7,8 @@
 
 @if (mCreated is not null)
 {
-    <div class="sections" style="max-width: 40em">
-        <section class="stack">
-            <h1>Topic created</h1>
-
-            <p class="quiet">@mCreated.Topic.Title</p>
-        </section>
+    <div class="page narrow">
+        <PageHeader Title="Topic created" Subtitle="@mCreated.Topic.Title" />
 
         <section class="stack wide">
             <h2>Share this link</h2>
@@ -29,10 +25,8 @@
 }
 else
 {
-    <div class="stack wide" style="max-width: 40em">
-        <h1>New topic</h1>
-
-        <p class="quiet">One open question. Everything else is a setting.</p>
+    <div class="page narrow">
+        <PageHeader Title="New topic" Subtitle="One open question. Everything else is a setting." />
 
         <form method="post" @formname="create-topic" @onsubmit="CreateAsync" class="fields">
             <AntiforgeryToken />
@@ -94,7 +88,7 @@ else
 
             @if (mError is not null)
             {
-                <p style="color: var(--danger)">@mError</p>
+                <div class="notice danger" role="alert">@mError</div>
             }
 
             <button class="primary" type="submit">Create topic</button>
