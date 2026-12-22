@@ -90,7 +90,54 @@ window.whatYouSayCopy = async (source, button) => {
         target.classList.add('is-hit');
     };
 
+    const isTouch = matchMedia('(hover: none)');
+
+    /** The quote under the last tap that opened or closed a response, if there was one. */
+    let tappedQuote = null;
+
+    /**
+     * Opens one item's options and closes any others.
+     *
+     * @param {Element | null} item The .tap-to-open item, or null to close them all.
+     */
+    const openOptions = (item) => {
+        for (const open of document.querySelectorAll('.tap-to-open.is-open')) {
+            open.classList.remove('is-open');
+        }
+
+        item?.classList.add('is-open');
+
+        // Opening and closing moves what is below. The pane then has to remember its place
+        // again, otherwise the next live update would scroll it by that much.
+        for (const pane of document.querySelectorAll('.pane')) {
+            pane.dispatchEvent(new Event('scroll'));
+        }
+    };
+
     document.addEventListener('click', (event) => {
+        const item = isTouch.matches ? event.target.closest('.tap-to-open') : null;
+
+        if (item && !event.target.closest('a, button, summary')) {
+            tappedQuote = event.target.closest('[data-shows-node]');
+            openOptions(item.classList.contains('is-open') ? null : item);
+
+            return;
+        }
+
+        // Choosing an option is the end of it.
+        if (item && event.target.closest('.on-demand, .node-actions')) {
+            openOptions(null);
+        }
+
+        if (event.target.closest('[data-shows-quoted]')) {
+            // A response can be quoted in several places. The tapped quote says which one is meant.
+            const quote = item?.contains(tappedQuote) ? tappedQuote : item?.querySelector('[data-shows-node]');
+
+            show(document.getElementById(quote?.dataset.showsNode));
+
+            return;
+        }
+
         const opener = event.target.closest('[data-opens]');
 
         if (opener) {

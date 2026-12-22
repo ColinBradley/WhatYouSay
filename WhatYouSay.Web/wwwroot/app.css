@@ -491,8 +491,9 @@ p.prose {
  *
  * The exception to disable-don't-hide: where a control repeats per item across a
  * long list, showing every one at rest buries the content it acts on. Revealed by
- * hover and by focus-within, so the keyboard reaches everything the mouse does,
- * and unconditionally visible where hover does not exist.
+ * hover and by focus-within, so the keyboard reaches everything the mouse does.
+ * Where hover does not exist they are always visible, unless the item is also a
+ * .tap-to-open.
  */
 
 /*
@@ -527,6 +528,37 @@ p.prose {
     .node-actions {
         opacity: 1;
         pointer-events: auto;
+    }
+}
+
+/*
+ * A touch screen opens a .tap-to-open item's controls with a tap, which app.js handles.
+ * Until then they are clipped rather than removed, so a screen reader or a keyboard still
+ * reaches them.
+ */
+@media (hover: none) {
+    .tap-to-open {
+        /* Keeps the clipped controls inside a scrolling pane, otherwise they stretch the page. */
+        position: relative;
+
+        /* Safari on a phone only sends a tap to the page's script from something that looks clickable. */
+        cursor: pointer;
+    }
+
+    .tap-to-open:not(.is-open, :has(:focus-visible)) :is(.on-demand, .node-actions) {
+        position: absolute;
+        clip-path: inset(50%);
+    }
+
+    /* Big enough for a finger. */
+    .tap-to-open .reaction {
+        padding: 0.4em 0.7em;
+    }
+}
+
+@media (hover: hover) {
+    .touch-only {
+        display: none;
     }
 }
 

@@ -177,13 +177,14 @@
             Hover a node, or tab into it. Reaction counts above zero always render because they
             are data; empty chips and the row&rsquo;s controls arrive on demand, floating clear of
             the flow so nothing moves as the pointer arrives. The hover target is a node&rsquo;s
-            own text, never its subtree, so exactly one node lights up.
+            own text, never its subtree, so exactly one node lights up. On a touch screen, tap a
+            node instead.
         </p>
 
         <div class="panel">
             <ul class="tree">
                 <li>
-                    <div class="node-head hoverable">
+                    <div class="node-head hoverable tap-to-open">
                         <div class="node-text">The build feedback loop</div>
 
                         <div class="node-actions">
@@ -200,7 +201,7 @@
 
                     <ul>
                         <li>
-                            <div class="node-head hoverable">
+                            <div class="node-head hoverable tap-to-open">
                                 <div class="node-text">A full CI run takes 22 minutes.</div>
 
                                 <div class="fine citations">
@@ -218,7 +219,7 @@
 
                             <ul>
                                 <li>
-                                    <div class="node-head hoverable">
+                                    <div class="node-head hoverable tap-to-open">
                                         <div class="node-text">People batch their commits to avoid it.</div>
 
                                         <div class="node-actions">
