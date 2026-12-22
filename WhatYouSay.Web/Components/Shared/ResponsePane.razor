@@ -28,6 +28,8 @@
     }
     else
     {
+        <p class="fine touch-only">Tap a response to react to it.</p>
+
         <div class="panels">
             @foreach (var response in this.View.Responses)
             {
@@ -36,7 +38,7 @@
                 @* Keyed by response, so a response arriving at the top adds a card instead of
                    shifting every card's contents down one. Focus and open details stay with
                    their response. *@
-                <article @key="response.Id" class="panel stack wide hoverable" data-listed-response="@response.Id">
+                <article @key="response.Id" class="panel stack wide hoverable tap-to-open" data-listed-response="@response.Id">
                     <p class="verbatim">
                         <QuotedText Body="@response.Current.Body" References="@this.CurrentReferencesFor(response)" Linked="true" />
                     </p>
@@ -44,7 +46,7 @@
                     <div class="controls">
                         <Byline Author="@response.Author" At="@response.SubmittedAt" IsEdited="@response.IsEdited" />
 
-                        @* The unused kinds wait for hover or focus in the row the author line
+                        @* The unused kinds wait for hover, focus or a tap in the row the author line
                            already takes up, so hiding them costs no space. *@
                         <div class="reactions" role="group" aria-label="Reactions">
                             <ReactionButtons Tally="@tally" Lit="true"
@@ -53,6 +55,14 @@
                             <ReactionButtons Tally="@tally" Class="on-demand"
                                              OnToggle="@(kind => this.Feed.ToggleOnResponseAsync(response.Id, kind))" />
                         </div>
+
+                        @if (this.View.References[response.Id].Any())
+                        {
+                            @* With a mouse, clicking the quote itself does this. *@
+                            <button type="button" class="bare on-demand touch-only" data-shows-quoted>
+                                Show in summary
+                            </button>
+                        }
                     </div>
 
                     @foreach (var earlier in this.EarlierRevisionsFor(response))

@@ -8,7 +8,7 @@
 <li id="@($"node-{this.Node.Id}")">
     @* The hover target is this node's head alone. Widening it to the <li> would take in the
        gaps between children and the comment box, and both hold the controls open. *@
-    <div class="node-head hoverable">
+    <div class="node-head hoverable tap-to-open">
         <div class="node-text">@this.Node.Text</div>
 
         @if (this.Node.References.Count > 0)

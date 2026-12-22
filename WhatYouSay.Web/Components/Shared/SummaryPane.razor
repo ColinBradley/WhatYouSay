@@ -96,6 +96,11 @@
 
             @if (this.ShowsNoteTree)
             {
+                @if (summary.IsVisibleToPublic && summary.Roots.Any())
+                {
+                    <p class="fine touch-only">Tap a point to react to it or comment on it.</p>
+                }
+
                 <SummaryNodeList Nodes="@summary.Roots.ToList()" />
             }
         }
