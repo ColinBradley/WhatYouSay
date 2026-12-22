@@ -6,6 +6,7 @@ Blazor Server front end and the summariser REST API. General rules are in the ro
 
 - **Disable, don't hide.** A control someone cannot use stays on the page, disabled, with a `title` on the control itself saying why. Hiding it leaves people wondering whether the feature exists.
 - **The exception is a dense set of repeated controls**, where one control per item across a long list buries the content it acts on. Those get `.on-demand` inside a `.hoverable`, which reveals on hover *and* on focus-within, and unconditionally where hover does not exist. Hidden means transparent, never `display: none` — a removed control leaves the tab order, and then focus-within can never fire to reveal it. Keep it out of the flow by position instead, so hiding still costs no space. `.hoverable` wraps the item's own head and never its children or its comment box, or crossing the gap between two children lights the parent up and a caret in a box holds it open. Anything the group produced — a reaction count above zero — is data rather than a control, and stays visible.
+- **Show who wrote something with `Byline`, and a date or time with `LocalTime`.** The server doesn't know the reader's time zone, so never format a date for the page yourself. `AuthorName` is for a name inside a sentence or a list.
 - Component code lives in a `.razor.cs` partial class, not an `@code` block. Only leave code inline when it is a line or two.
 - Static SSR and form posts by default. `InteractiveServer` when refreshing the page is a bad idea.
 

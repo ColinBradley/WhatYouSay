@@ -201,7 +201,6 @@ blockquote {
 
 figcaption {
     color: var(--text-quiet);
-    font-size: var(--fine-size);
 }
 
 table {
@@ -439,6 +438,32 @@ p.prose {
 .loud {
     color: var(--text-loud);
     font-weight: 600;
+}
+
+.author:not(.unnamed) {
+    color: var(--text-loud);
+    font-weight: 600;
+}
+
+/* Who wrote something and when. The name stands out, and the rest is fine print. */
+.byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6em;
+}
+
+.byline > :not(.author) {
+    font-size: var(--fine-size);
+}
+
+.byline > :not(.author),
+.author.unnamed {
+    color: var(--text-quiet);
+}
+
+time {
+    white-space: nowrap;
 }
 
 .spread {
@@ -1310,6 +1335,12 @@ p.prose {
 /* Reaction rows collapse to nothing rather than leaving a gap under every quiet node. */
 .reactions:empty {
     display: none;
+}
+
+/* A point can name many sources, so the names stay quieter than the point's own text. */
+.citations .author {
+    color: inherit;
+    font-weight: inherit;
 }
 
 .citations button.bare {

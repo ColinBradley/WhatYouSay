@@ -42,17 +42,7 @@
                     </p>
 
                     <div class="controls">
-                        <span class="fine">@(response.Author ?? "anonymous")</span>
-
-                        @if (response.SubmittedAt is { } created)
-                        {
-                            <span class="fine">@created.ToLocalTime().ToString("d MMM yyyy HH:mm")</span>
-                        }
-
-                        @if (response.IsEdited)
-                        {
-                            <span class="fine">edited</span>
-                        }
+                        <Byline Author="@response.Author" At="@response.SubmittedAt" IsEdited="@response.IsEdited" />
 
                         @* The unused kinds wait for hover or focus in the row the author line
                            already takes up, so hiding them costs no space. *@

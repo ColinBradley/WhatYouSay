@@ -1,0 +1,8 @@
+<span class="author @(this.Name is null ? "unnamed" : null)">@(this.Name ?? "anonymous")</span>
+
+@code {
+    /// <summary>Null when the author gave no name, which shows as "anonymous".</summary>
+    [Parameter]
+    [EditorRequired]
+    public string? Name { get; set; }
+}

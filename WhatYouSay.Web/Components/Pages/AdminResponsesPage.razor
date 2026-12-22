@@ -41,18 +41,8 @@ else
 
                         <ReactionCounts Tally="@mTallies.GetValueOrDefault(response.Id, ReactionTally.None)" />
 
-                        <div class="controls fine">
-                            <span>@(response.Author ?? "anonymous")</span>
-
-                            @if (response.SubmittedAt is { } created)
-                            {
-                                <span>@created.ToLocalTime().ToString("d MMM yyyy HH:mm")</span>
-                            }
-
-                            @if (response.IsEdited)
-                            {
-                                <span>edited</span>
-                            }
+                        <div class="controls">
+                            <Byline Author="@response.Author" At="@response.SubmittedAt" IsEdited="@response.IsEdited" />
 
                             <button class="danger push-end on-demand" type="submit"
                                     name="ResponseId" value="@response.Id">

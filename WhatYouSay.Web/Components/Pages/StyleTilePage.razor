@@ -239,10 +239,19 @@
     <section class="stack wide">
         <h2>A response, and the quote taken from it</h2>
 
-        <div class="panel">
+        <div class="panel stack wide">
             <p class="verbatim">Standing up<mark class="quoted">, a full CI run takes 22 minutes and fails often enough that a green build is not a reliable gate</mark>. So I batch commits, which makes my pull requests larger than they should be.</p>
 
-            <p class="fine">Anna &middot; 3 Sep 2026</p>
+            <Byline Author="Anna" At="@SampleTime" IsEdited="true" />
+        </div>
+
+        <p class="prose">
+            <code>Byline</code> says who wrote something and when. The name stands out and the rest
+            is quiet. A missing name is quiet too:
+        </p>
+
+        <div class="panel">
+            <Byline At="@SampleTime" />
         </div>
     </section>
 

@@ -21,6 +21,8 @@ public partial class StyleTilePage
         new Swatch { Name = "Accent", Token = "--accent" },
     ];
 
+    private static readonly DateTimeOffset SampleTime = new(2026, 9, 3, 14, 20, 0, TimeSpan.Zero);
+
     private static readonly IReadOnlyList<PageWidth> Widths =
     [
         new PageWidth() { Token = "--page-width", Use = "anything with columns or a table" },

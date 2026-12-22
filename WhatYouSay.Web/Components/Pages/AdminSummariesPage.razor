@@ -49,7 +49,7 @@ else
                             @foreach (var summary in mSummaries)
                             {
                                 <tr>
-                                    <td>@summary.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm")</td>
+                                    <td><LocalTime At="@summary.CreatedAt" /></td>
 
                                     <td>@summary.CreatedBy</td>
 

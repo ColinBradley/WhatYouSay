@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="@Assets["WhatYouSay.Web.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/svg+xml" href="@Assets["favicon.svg"]" />
+    @* Not deferred, because it must run before the browser draws any times. *@
+    <script src="@Assets["local-times.js"]"></script>
     <HeadOutlet />
 </head>
 

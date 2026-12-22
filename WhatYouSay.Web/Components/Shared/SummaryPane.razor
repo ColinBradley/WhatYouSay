@@ -18,7 +18,7 @@
         @if (this.View.Summary is { IsLive: true } live)
         {
             <p class="fine">
-                Last updated @this.WhenUpdated(live).
+                Last updated <LocalTime At="@live.UpdatedAt" />.
                 @if (!live.IsAgentEditable)
                 {
                     <text> AI updates are paused.</text>
@@ -74,7 +74,7 @@
                     @foreach (var version in this.View.Versions.Where(v => v.Id != summary.Id))
                     {
                         <text> &middot; </text>
-                        <a href="@($"/topics/{this.View.Topic.Code}/summary/{version.Id}")">@version.CreatedAt.ToString("d MMM yyyy")</a>
+                        <a href="@($"/topics/{this.View.Topic.Code}/summary/{version.Id}")"><LocalTime At="@version.CreatedAt" /></a>
                         @(version.IsVisibleToPublic ? null : " (unpublished)")
                     }
                 </p>
