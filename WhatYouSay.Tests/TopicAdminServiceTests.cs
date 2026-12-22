@@ -74,6 +74,27 @@ public class TopicAdminServiceTests : DatabaseTest
     }
 
     [TestMethod]
+    public async Task Saving_settings_keeps_names_optional_until_anonymous_changes()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var service = this.Service();
+        var created = await service.CreateAsync(
+            "Retro", "Prompt", "pw", ResponseIdentity.Optional, false, false, this.Cancellation);
+
+        var topic = created.Topic;
+
+        await service.UpdateSettingsAsync(topic, true, false, false, true, this.Cancellation);
+        Assert.AreEqual(ResponseIdentity.Optional, topic.ResponseIdentity);
+
+        await service.UpdateSettingsAsync(topic, true, false, true, true, this.Cancellation);
+        Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
+
+        await service.UpdateSettingsAsync(topic, true, false, false, true, this.Cancellation);
+        Assert.AreEqual(ResponseIdentity.Required, topic.ResponseIdentity);
+    }
+
+    [TestMethod]
     public async Task A_topic_can_be_closed_and_reopened_freely()
     {
         using var activity = TestTelemetry.Source.Start();

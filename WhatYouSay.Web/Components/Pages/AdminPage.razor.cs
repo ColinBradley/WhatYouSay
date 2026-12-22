@@ -11,6 +11,14 @@ namespace WhatYouSay.Web.Components.Pages;
 
 public partial class AdminPage
 {
+    private const string ResponsesSection = "responses";
+
+    private const string PresentingSection = "presenting";
+
+    private const string SummarySection = "summary";
+
+    private const string ConnectSection = "connect";
+
     private Topic? mTopic;
 
     private bool mIsAdmin;
@@ -20,8 +28,6 @@ public partial class AdminPage
     private string? mNewToken;
 
     private string? mPrompt;
-
-    private string? mShareLink;
 
     private string? mJoinLink;
 
@@ -118,6 +124,17 @@ public partial class AdminPage
     private bool IsLive =>
         mTopic?.SummaryPolicy == SummaryPolicy.Live;
 
+    /// <summary>
+    /// The page's address with no section. Forms post here, because a form that names no address
+    /// keeps the section, and the browser would then scroll past the reason for a refused change.
+    /// </summary>
+    private string PageUrl =>
+        $"/topics/{this.Code}/admin";
+
+    /// <summary>Whether the live summary is closed to the summariser until the admin resumes updates.</summary>
+    private bool IsPaused =>
+        this.IsLive && mLiveSummary is { IsAgentEditable: false };
+
     /// <summary>The site's address with no trailing slash, for the commands an admin copies.</summary>
     private string SiteUrl =>
         this.Address.Resolve(string.Empty, this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
@@ -144,16 +161,6 @@ public partial class AdminPage
         {
             (false, _) => "With review on, the summariser only writes drafts, so there is nothing to pause.",
             (_, null) => "There is no live summary yet.",
-            (_, { IsAgentEditable: false }) => "Summariser updates are already paused.",
-            _ => null,
-        };
-
-    private string? ResumeReason =>
-        (this.IsLive, mLiveSummary) switch
-        {
-            (false, _) => "With review on, the summariser only writes drafts, so there is nothing to resume.",
-            (_, null) => "There is no live summary yet.",
-            (_, { IsAgentEditable: true }) => "The summariser is already updating the live summary.",
             _ => null,
         };
 
@@ -190,7 +197,6 @@ public partial class AdminPage
 
     private async Task LoadDashboardAsync()
     {
-        mShareLink = this.Address.Resolve($"topics/{this.Code}", this.Navigation.BaseUri).AbsoluteUri;
         mJoinLink = this.Address.Resolve($"topics/{this.Code}/respond", this.Navigation.BaseUri).AbsoluteUri;
         mRunnerSetup = RunnerSetup.For(mTopic!, this.SiteUrl, this.Address.IsConfigured);
         mResponseCount = await this.Topics.CountResponsesAsync(mTopic!.Id);
@@ -220,7 +226,7 @@ public partial class AdminPage
         }
 
         this.Session.Grant(mTopic.Id);
-        this.Reload();
+        this.Navigation.NavigateTo(this.PageUrl);
     }
 
     private void SignOut()
@@ -236,22 +242,22 @@ public partial class AdminPage
 
     private async Task CloseAsync()
     {
-        await this.GuardedAsync(() => this.Admin.SetAcceptingResponsesAsync(mTopic!, false));
+        await this.GuardedAsync(ResponsesSection, () => this.Admin.SetAcceptingResponsesAsync(mTopic!, false));
     }
 
     private async Task ReopenAsync()
     {
-        await this.GuardedAsync(() => this.Admin.SetAcceptingResponsesAsync(mTopic!, true));
+        await this.GuardedAsync(ResponsesSection, () => this.Admin.SetAcceptingResponsesAsync(mTopic!, true));
     }
 
     private async Task SetFrozenAsync()
     {
-        await this.GuardedAsync(() => this.Admin.SetResponsesFrozenAsync(mTopic!, this.FreezeResponses));
+        await this.GuardedAsync(ResponsesSection, () => this.Admin.SetResponsesFrozenAsync(mTopic!, this.FreezeResponses));
     }
 
     private async Task SetSummaryUpdatesAsync()
     {
-        await this.GuardedAsync(() => this.SummaryUpdates switch
+        await this.GuardedAsync(SummarySection, () => this.SummaryUpdates switch
         {
             "pause" or "resume" when mLiveSummary is { } live =>
                 this.Admin.SetAgentEditableAsync(mTopic!, live.Id, this.SummaryUpdates == "resume"),
@@ -267,7 +273,7 @@ public partial class AdminPage
         // timing are fixed, pass the topic's own values so saving the other settings still works.
         var fixedNow = !mCanChangeIdentityAndTiming;
 
-        await this.GuardedAsync(() => this.Admin.UpdateSettingsAsync(
+        await this.GuardedAsync(ResponsesSection, () => this.Admin.UpdateSettingsAsync(
             mTopic!,
             this.IsPubliclyListed,
             this.AreResponsesPublic,
@@ -279,7 +285,7 @@ public partial class AdminPage
     {
         // A disabled checkbox posts nothing, the same as one that is not ticked.
         // So when the form had them disabled, the topic keeps its own choices about responses.
-        await this.GuardedAsync(() => this.Admin.UpdatePresentationAsync(
+        await this.GuardedAsync(PresentingSection, () => this.Admin.UpdatePresentationAsync(
             mTopic!,
             new PresentationParts()
             {
@@ -293,7 +299,7 @@ public partial class AdminPage
 
     private async Task SaveGuidanceAsync()
     {
-        await this.GuardedAsync(() => this.Admin.UpdateGuidanceAsync(
+        await this.GuardedAsync(SummarySection, () => this.Admin.UpdateGuidanceAsync(
             mTopic!,
             this.ExpectedFeedback,
             this.SummarisingInstructions,
@@ -315,7 +321,11 @@ public partial class AdminPage
         await this.LoadDashboardAsync();
     }
 
-    private async Task GuardedAsync(Func<Task> action)
+    /// <summary>
+    /// Runs an admin's change, then reloads the page at the section that the change was made in.
+    /// A refused change shows its reason at the top of the page instead.
+    /// </summary>
+    private async Task GuardedAsync(string section, Func<Task> action)
     {
         if (mTopic is null || !await this.Session.CanAdministerAsync(mTopic.Id))
         {
@@ -334,11 +344,10 @@ public partial class AdminPage
         }
 
         this.Live.Publish(mTopic.Id);
-        this.Reload();
+        this.Navigation.NavigateTo(this.SectionUrl(section));
     }
 
-    private void Reload()
-    {
-        this.Navigation.NavigateTo($"/topics/{this.Code}/admin");
-    }
+    /// <summary>A link to one section. A bare fragment would resolve against the site's base address.</summary>
+    private string SectionUrl(string section) =>
+        $"{this.PageUrl}#{section}";
 }
