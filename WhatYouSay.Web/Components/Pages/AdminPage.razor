@@ -141,18 +141,7 @@ else
                                 Show on the home page
                             </label>
 
-                            <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
-                                <input type="checkbox" id="identity" name="IsAnonymous" value="true"
-                                       checked="@mTopic.IsAnonymous" disabled="@(!mCanChangeIdentityAndTiming)"
-                                       title="@mFixedReason" />
-                                <span>
-                                    Anonymous
-                                    @if (!mTopic.IsAnonymous)
-                                    {
-                                        <span class="fine">if unticked, names are @(mTopic.ResponseIdentity == ResponseIdentity.Required ? "required" : "optional")</span>
-                                    }
-                                </span>
-                            </label>
+                            <IdentityChoice Value="@mTopic.ResponseIdentity" DisabledReason="@mFixedReason" />
 
                             <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
                                 <input type="checkbox" id="timing" name="RecordsTiming" value="true"

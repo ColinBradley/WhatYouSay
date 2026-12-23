@@ -43,16 +43,6 @@ public partial class CreateTopicPage
     [SupplyParameterFromForm]
     public bool AreResponsesPublic { get; set; }
 
-    private static string Explain(ResponseIdentity identity)
-    {
-        return identity switch
-        {
-            ResponseIdentity.Required => "Everyone has to give a name.",
-            ResponseIdentity.Optional => "People can leave the name blank.",
-            _ => "No name is asked for or stored.",
-        };
-    }
-
     private async Task CreateAsync()
     {
         if (string.IsNullOrWhiteSpace(this.Title)

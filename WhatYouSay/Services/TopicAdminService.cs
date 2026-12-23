@@ -271,40 +271,38 @@ public class TopicAdminService
         Topic topic,
         bool isPubliclyListed,
         bool areResponsesPublic,
-        bool anonymous,
+        ResponseIdentity identity,
         bool recordsTiming,
         CancellationToken cancellationToken = default
     )
     {
         using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
 
-        topic.IsPubliclyListed = isPubliclyListed;
-        topic.AreResponsesPublic = areResponsesPublic;
-
         var timing = recordsTiming ? ResponseTiming.Recorded : ResponseTiming.NotRecorded;
 
-        if (!await this.CanChangeIdentityAndTimingAsync(topic, cancellationToken))
-        {
-            if (anonymous != topic.IsAnonymous || timing != topic.ResponseTiming)
-            {
-                activity.RecordFailure("responses_exist");
+        var changesIdentity = identity != topic.ResponseIdentity;
+        var changesTiming = timing != topic.ResponseTiming;
 
-                throw new InvalidOperationException(
-                    "Somebody has already answered under these settings, so identity and timing are fixed now.");
-            }
-        }
-        else
+        if ((changesIdentity || changesTiming)
+            && !await this.CanChangeIdentityAndTimingAsync(topic, cancellationToken))
         {
-            // The settings only offer anonymous or not, so leave optional names alone otherwise.
-            if (anonymous != topic.IsAnonymous)
-            {
-                topic.ResponseIdentity = anonymous
-                    ? ResponseIdentity.Anonymous
-                    : ResponseIdentity.Required;
-            }
+            activity.RecordFailure("responses_exist");
 
-            topic.ResponseTiming = timing;
+            var settings = (changesIdentity, changesTiming) switch
+            {
+                (true, true) => "Names and timing settings",
+                (true, false) => "Names setting",
+                _ => "timing setting",
+            };
+
+            throw new InvalidOperationException(
+                $"Couldn't change the {settings}. Responses have already been recorded.");
         }
+
+        topic.IsPubliclyListed = isPubliclyListed;
+        topic.AreResponsesPublic = areResponsesPublic;
+        topic.ResponseIdentity = identity;
+        topic.ResponseTiming = timing;
 
         await mDb.SaveChangesAsync(cancellationToken);
     }

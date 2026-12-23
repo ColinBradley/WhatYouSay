@@ -21,28 +21,13 @@
             <textarea id="prompt" name="Prompt" rows="3" required>@Prompt</textarea>
         </div>
 
-        <fieldset class="stack wide">
-            <legend>Names</legend>
-
-            @foreach (var identity in Enum.GetValues<ResponseIdentity>())
-            {
-                <label class="check">
-                    <input type="radio" name="Identity" id="@($"identity-{identity}")"
-                           value="@identity" checked="@(Identity == identity)" />
-
-                    <span class="option">
-                        <span>@identity</span>
-                        <span class="fine">@Explain(identity)</span>
-                    </span>
-                </label>
-            }
-
+        <IdentityChoice Value="@Identity">
             <p class="fine">
                 You can&rsquo;t change this once someone has responded. The time of each response is
                 recorded too, even an anonymous one. The admin settings can turn that off until
                 someone responds.
             </p>
-        </fieldset>
+        </IdentityChoice>
 
         <fieldset class="stack wide">
             <legend>Visibility</legend>

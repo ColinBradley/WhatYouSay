@@ -74,7 +74,25 @@ public class TopicAdminServiceTests : DatabaseTest
     }
 
     [TestMethod]
-    public async Task Saving_settings_keeps_names_optional_until_anonymous_changes()
+    public async Task Settings_can_choose_any_identity_before_anyone_responds()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var service = this.Service();
+        var created = await service.CreateAsync(
+            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+
+        var topic = created.Topic;
+
+        foreach (var identity in new[] { ResponseIdentity.Optional, ResponseIdentity.Anonymous, ResponseIdentity.Required })
+        {
+            await service.UpdateSettingsAsync(topic, true, false, identity, true, this.Cancellation);
+            Assert.AreEqual(identity, topic.ResponseIdentity);
+        }
+    }
+
+    [TestMethod]
+    public async Task Required_and_optional_names_cannot_swap_after_a_response()
     {
         using var activity = TestTelemetry.Source.Start();
 
@@ -84,14 +102,15 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var topic = created.Topic;
 
-        await service.UpdateSettingsAsync(topic, true, false, false, true, this.Cancellation);
+        await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "CI is slow", null, this.Cancellation);
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => service.UpdateSettingsAsync(topic, true, true, ResponseIdentity.Required, true, this.Cancellation));
+
+        // A refused save changes none of the settings.
         Assert.AreEqual(ResponseIdentity.Optional, topic.ResponseIdentity);
-
-        await service.UpdateSettingsAsync(topic, true, false, true, true, this.Cancellation);
-        Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
-
-        await service.UpdateSettingsAsync(topic, true, false, false, true, this.Cancellation);
-        Assert.AreEqual(ResponseIdentity.Required, topic.ResponseIdentity);
+        Assert.IsFalse(topic.IsPubliclyListed);
+        Assert.IsFalse(topic.AreResponsesPublic);
     }
 
     [TestMethod]

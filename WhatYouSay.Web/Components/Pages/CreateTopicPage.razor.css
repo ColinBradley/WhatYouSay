@@ -2,8 +2,3 @@
 .fields {
     --field-stack-gap: 1.75em;
 }
-
-.option {
-    display: flex;
-    flex-direction: column;
-}

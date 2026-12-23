@@ -850,6 +850,12 @@ dialog::backdrop {
     cursor: not-allowed;
 }
 
+/* An option's name, with its explanation underneath. */
+.option {
+    display: flex;
+    flex-direction: column;
+}
+
 .is-hidden {
     opacity: 0.55;
 }

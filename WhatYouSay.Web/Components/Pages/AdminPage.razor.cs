@@ -80,7 +80,7 @@ public partial class AdminPage
     public bool AreResponsesPublic { get; set; }
 
     [SupplyParameterFromForm(FormName = "admin-settings")]
-    public bool IsAnonymous { get; set; }
+    public ResponseIdentity? Identity { get; set; }
 
     /// <summary>
     /// Whether the posted form let the admin choose about responses. The topic may have changed
@@ -205,8 +205,7 @@ public partial class AdminPage
         mCanChangeIdentityAndTiming = await this.Admin.CanChangeIdentityAndTimingAsync(mTopic);
         mFixedReason = mCanChangeIdentityAndTiming
             ? null
-            : "Somebody has already answered under these settings. Changing them now cannot "
-                + "unrecord what was collected, and would change the deal they answered under.";
+            : "This can't be changed. Responses have already been recorded.";
     }
 
     private async Task SignInAsync()
@@ -267,16 +266,17 @@ public partial class AdminPage
 
     private async Task SaveSettingsAsync()
     {
-        // A disabled checkbox posts nothing, which would read as unticked. Once identity and
-        // timing are fixed, pass the topic's own values so saving the other settings still works.
-        var fixedNow = !mCanChangeIdentityAndTiming;
+        // No identity is posted when the form had identity and timing disabled. The topic then keeps
+        // its own values for both, so saving the other settings still works. When they were posted,
+        // somebody may have responded since the form was loaded, and the service refuses a change.
+        var offered = this.Identity is not null;
 
         await this.GuardedAsync(ResponsesSection, () => this.Admin.UpdateSettingsAsync(
             mTopic!,
             this.IsPubliclyListed,
             this.AreResponsesPublic,
-            fixedNow ? mTopic!.IsAnonymous : this.IsAnonymous,
-            fixedNow ? mTopic!.RecordsTiming : this.RecordsTiming));
+            this.Identity ?? mTopic!.ResponseIdentity,
+            offered ? this.RecordsTiming : mTopic!.RecordsTiming));
     }
 
     private async Task SavePresentationAsync()
