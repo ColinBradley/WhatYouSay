@@ -225,10 +225,7 @@ else
                         <label for="join-link">Join link</label>
                         <input id="join-link" type="text" readonly value="@mJoinLink" />
 
-                        <button type="button"
-                                onclick="whatYouSayCopy(document.getElementById('join-link'), this)">
-                            Copy link
-                        </button>
+                        <CopyButton Label="Copy link" Source="join-link" />
                     </div>
 
                     @if (!this.Address.IsConfigured)
@@ -388,10 +385,7 @@ else
                                         <textarea id="new-token" rows="2" readonly>@mNewToken</textarea>
                                     </div>
 
-                                    <button type="button"
-                                            onclick="whatYouSayCopy(document.getElementById('new-token'), this)">
-                                        Copy token
-                                    </button>
+                                    <CopyButton Label="Copy token" Source="new-token" />
 
                                     <div class="field">
                                         <label for="summariser-prompt">Prompt</label>
@@ -404,10 +398,7 @@ else
                                         <textarea id="summariser-prompt" class="script" rows="9" readonly>@mPrompt</textarea>
                                     </div>
 
-                                    <button type="button"
-                                            onclick="whatYouSayCopy(document.getElementById('summariser-prompt'), this)">
-                                        Copy prompt
-                                    </button>
+                                    <CopyButton Label="Copy prompt" Source="summariser-prompt" />
                                 </div>
                             }
                         </div>
@@ -429,10 +420,7 @@ else
                                 <textarea id="runner-setup" class="script" rows="14" readonly
                                           aria-label="Setup steps">@mRunnerSetup</textarea>
 
-                                <button type="button"
-                                        onclick="whatYouSayCopy(document.getElementById('runner-setup'), this)">
-                                    Copy setup steps
-                                </button>
+                                <CopyButton Label="Copy setup steps" Source="runner-setup" />
                             </div>
                         </details>
                     </div>

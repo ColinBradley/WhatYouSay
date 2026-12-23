@@ -31,7 +31,7 @@ public partial class SummaryPane
     {
         if (firstRender)
         {
-            await this.JS.TryInvokeVoidAsync("whatYouSayPanes.keep", mPane, "li, .prose");
+            await this.JS.TryInvokeModuleVoidAsync("./live-panes.js", "keepPlace", mPane, "li, .prose");
         }
     }
 

@@ -30,7 +30,7 @@ public partial class ResponsePane
     {
         if (firstRender)
         {
-            await this.JS.TryInvokeVoidAsync("whatYouSayPanes.keep", mPane, "article");
+            await this.JS.TryInvokeModuleVoidAsync("./live-panes.js", "keepPlace", mPane, "article");
         }
     }
 
