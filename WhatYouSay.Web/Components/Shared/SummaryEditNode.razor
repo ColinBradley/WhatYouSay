@@ -8,7 +8,7 @@
 <li class="@(this.Editor.IsSelected(this.Node.Id) ? "is-picked" : null)">
     @* Bound rather than given a value and an oninput handler. Binding knows what the box already
        holds, so a render answering an earlier keystroke never overwrites a later one. *@
-    <textarea @ref="mText" rows="2" data-one-line aria-label="Point"
+    <textarea @ref="mText" rows="2" aria-label="Point"
               class="fits-text @(this.Depth == 0 ? "loud" : null) @(this.Editor.IsUngrounded(this.Node.Id) ? "is-ungrounded" : null)"
               @bind:get="this.Editor.TextFor(this.Node)"
               @bind:set="text => this.Editor.SetTextDraft(this.Node.Id, text ?? string.Empty)"

@@ -99,11 +99,8 @@ else
                                 <button type="submit" name="Action" value="@($"{summary.Id}:publish")">Publish</button>
                             }
 
-                            <button class="danger" type="submit" name="Action"
-                                    value="@($"{summary.Id}:delete")"
-                                    data-confirm="@DeleteQuestion(summary)">
-                                Delete
-                            </button>
+                            <ConfirmButton Label="Delete" Question="@DeleteQuestion(summary)"
+                                           Name="Action" Value="@($"{summary.Id}:delete")" />
                         </div>
                     </div>
                 </article>

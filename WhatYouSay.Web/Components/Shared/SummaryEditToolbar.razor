@@ -18,13 +18,10 @@
         }
     </div>
 
-    <button type="button" class="danger"
-            disabled="@(this.Selected is null || this.IsLocked)"
-            title="@(this.Editor.SelectionReason ?? "Delete this point and everything under it")"
-            data-confirm="@this.Editor.DeleteQuestion(this.Selected)"
-            @onclick="() => this.Editor.DeleteNodeAsync(this.Selected!.Id)">
-        Delete
-    </button>
+    <ConfirmButton Label="Delete" Question="@this.Editor.DeleteQuestion(this.Selected)"
+                   Disabled="@(this.Selected is null || this.IsLocked)"
+                   Title="@(this.Editor.SelectionReason ?? "Delete this point and everything under it")"
+                   OnConfirm="Delete" />
 
     <div class="controls">
         <button type="button" disabled="@(this.Selected is null || this.IsLocked)"

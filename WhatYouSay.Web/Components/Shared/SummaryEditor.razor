@@ -42,8 +42,8 @@ else
                     <button @onclick="() => SetPublishedAsync(true)">Publish</button>
                 }
 
-                <button class="danger" data-confirm="@AdminSummariesPage.DeleteQuestion(mSummary)"
-                        @onclick="DeleteSummaryAsync">Delete</button>
+                <ConfirmButton Label="Delete" Question="@AdminSummariesPage.DeleteQuestion(mSummary)"
+                               OnConfirm="DeleteSummaryAsync" />
             </Actions>
 
             <ChildContent>

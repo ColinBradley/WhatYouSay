@@ -52,8 +52,13 @@ public partial class SummaryEditor : IAsyncDisposable
 
     private string? mNotice;
 
-    /// <summary>Handed to app.js so a selection in the response pane can reach this component.</summary>
+    /// <summary>Handed to SummaryEditor.razor.js, so that text selected in the response pane can reach this component.</summary>
     private DotNetObjectReference<SummaryEditor>? mSelf;
+
+    /// <summary>The script's running listeners. Null before they start, and when the script failed to load.</summary>
+    private IJSObjectReference? mListening;
+
+    private bool mIsDisposed;
 
     /// <summary>The node just added here, until its text box has taken focus.</summary>
     private int? mAdded;
@@ -265,23 +270,51 @@ public partial class SummaryEditor : IAsyncDisposable
             return;
         }
 
-        mSelf = DotNetObjectReference.Create(this);
+        var script = await this.JS.TryInvokeAsync<IJSObjectReference>("import", "./Components/Shared/SummaryEditor.razor.js");
 
-        if (!await this.JS.TryInvokeVoidAsync("whatYouSayQuoting.attach", mSelf))
+        // Someone can leave the page during any of these calls.
+        if (script is not null && !mIsDisposed)
+        {
+            mSelf = DotNetObjectReference.Create(this);
+            mListening = await script.TryInvokeAsync<IJSObjectReference>("listen", mSelf);
+        }
+
+        if (script is not null)
+        {
+            await script.TryDisposeAsync();
+        }
+
+        if (mIsDisposed)
+        {
+            await this.StopListeningAsync();
+        }
+        else if (mListening is null)
         {
             mError = "Selecting text to quote it is not working. Reload the page to try again.";
             this.StateHasChanged();
         }
     }
 
+    private async Task StopListeningAsync()
+    {
+        if (mListening is { } listening)
+        {
+            mListening = null;
+
+            await listening.TryInvokeVoidAsync("stop");
+            await listening.TryDisposeAsync();
+        }
+    }
+
     public async ValueTask DisposeAsync()
     {
+        mIsDisposed = true;
         mSubscription?.Dispose();
         this.Connection.Reconnected -= this.OnReconnected;
-        mSelf?.Dispose();
         GC.SuppressFinalize(this);
 
-        await ValueTask.CompletedTask;
+        await this.StopListeningAsync();
+        mSelf?.Dispose();
     }
 
     /// <summary>
@@ -471,11 +504,11 @@ public partial class SummaryEditor : IAsyncDisposable
     }
 
     /// <summary>What to ask before deleting a node. Names it, because it may be scrolled out of sight.</summary>
-    internal string? DeleteQuestion(SummaryNode? node)
+    internal string DeleteQuestion(SummaryNode? node)
     {
         if (mSummary is null || node is null)
         {
-            return null;
+            return "That point is no longer on this summary.";
         }
 
         var name = node.Text.Length <= 60 ? node.Text : node.Text[..60] + "…";

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 using WhatYouSay.Data;
 
 namespace WhatYouSay.Web.Components.Shared;
@@ -12,9 +11,6 @@ namespace WhatYouSay.Web.Components.Shared;
 public partial class SummaryEditNode
 {
     private ElementReference mText;
-
-    [Inject]
-    private IJSRuntime JS { get; set; } = default!;
 
     [CascadingParameter]
     public SummaryEditor Editor { get; set; } = default!;
@@ -31,7 +27,7 @@ public partial class SummaryEditNode
     {
         if (firstRender && this.Editor.TakeAdded(this.Node.Id))
         {
-            await this.JS.TryInvokeVoidAsync("whatYouSayFocus", mText);
+            await mText.TryFocusAsync();
         }
     }
 }

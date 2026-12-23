@@ -33,4 +33,10 @@ public partial class SummaryEditToolbar
     {
         return this.Selected is { } node ? this.Editor.MoveAsync(node.Id, move) : Task.CompletedTask;
     }
+
+    /// <summary>Does nothing when the point went while its question was on screen.</summary>
+    private Task Delete()
+    {
+        return this.Selected is { } node ? this.Editor.DeleteNodeAsync(node.Id) : Task.CompletedTask;
+    }
 }
