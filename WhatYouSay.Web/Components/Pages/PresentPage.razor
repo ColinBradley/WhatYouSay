@@ -11,6 +11,14 @@
 }
 else
 {
+    @* Phones lay the page out as a desktop would and shrink it to fit, because it is made for a big
+       screen. The browser uses the last viewport tag, so this one replaces the one in App.razor.
+       Links to this page need data-enhance-nav="false", and PresentLayout sets it for links from
+       here. Without a full page load, the other page would stay at this width. *@
+    <HeadContent>
+        <meta name="viewport" content="width=1280" />
+    </HeadContent>
+
     @* Static SSR ends here, so the responder cookie is written while there is still a
        response to write it to. *@
     <PresentReader TopicId="@mTopic.Id" Code="@Code" ReactorToken="@mReactorToken"
