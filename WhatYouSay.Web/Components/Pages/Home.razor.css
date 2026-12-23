@@ -8,6 +8,8 @@
 }
 
 .listing a.panel {
+    --stack-gap: 0.4em;
+
     color: inherit;
     text-decoration: none;
 }

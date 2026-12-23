@@ -3,9 +3,15 @@
 <PageTitle>What You Say</PageTitle>
 
 <div class="page">
+    <PageHeader Title="Topics" Subtitle="Ask one open question, collect everyone’s answers, and share a summary of them." />
+
     @if (mListings is { Count: 0 })
     {
-        <p class="quiet">Nothing listed publicly yet. Topics shared by link don&rsquo;t appear here.</p>
+        <div class="stack">
+            <p>No topics are listed yet. A topic that is only shared by link doesn&rsquo;t appear here.</p>
+
+            <a class="button primary" href="/new">New topic</a>
+        </div>
     }
     else if (mListings is not null)
     {
@@ -20,25 +26,23 @@
                         {
                             <li>
                                 <a class="panel stack wide" href="@($"/topics/{listing.Topic.Code}")">
-                                    <span class="spread">
-                                        <span class="loud">@listing.Topic.Title</span>
+                                    <span class="loud">@listing.Topic.Title</span>
 
-                                        <span class="controls fine">
-                                            @if (listing.Topic.IsAnonymous)
-                                            {
-                                                <span class="tag">Anonymous</span>
-                                            }
+                                    <span>@listing.Topic.Description</span>
 
-                                            @if (listing.HasVisibleSummary)
-                                            {
-                                                <span class="tag accent">Summary</span>
-                                            }
+                                    <span class="controls fine">
+                                        <span>@listing.ResponseCount @(listing.ResponseCount == 1 ? "response" : "responses")</span>
 
-                                            <span>@listing.ResponseCount responses</span>
-                                        </span>
+                                        @if (listing.HasVisibleSummary)
+                                        {
+                                            <span class="tag accent">Summary</span>
+                                        }
+
+                                        @if (listing.Topic.IsAnonymous)
+                                        {
+                                            <span class="tag">Anonymous</span>
+                                        }
                                     </span>
-
-                                    <span class="fine">@listing.Topic.Description</span>
                                 </a>
                             </li>
                         }

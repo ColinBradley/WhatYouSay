@@ -11,7 +11,7 @@ public record CreatedTopic
 {
     public required Topic Topic { get; init; }
 
-    /// <summary>Shown once on the confirmation screen; only its hash is stored.</summary>
+    /// <summary>The token itself. Only its hash is stored, so it can't be read again.</summary>
     public required string SummariserToken { get; init; }
 }
 

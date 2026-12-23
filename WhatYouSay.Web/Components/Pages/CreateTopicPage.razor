@@ -5,91 +5,80 @@
 
 <Breadcrumb Items="@mCrumbs" />
 
-@if (mCreated is not null)
-{
-    <div class="page narrow">
-        <PageHeader Title="Topic created" Subtitle="@mCreated.Topic.Title" />
+<div class="page narrow">
+    <PageHeader Title="New topic" Subtitle="Ask one open question. You can change most of the settings later." />
 
-        <section class="stack wide">
-            <h2>Share this link</h2>
+    <form method="post" @formname="create-topic" @onsubmit="CreateAsync" class="fields">
+        <AntiforgeryToken />
 
-            <textarea id="share-link" rows="1" readonly>@mShareLink</textarea>
+        <div class="field">
+            <label for="title">Title</label>
+            <input id="title" name="Title" value="@Title" required autofocus />
+        </div>
 
-            <CopyButton Label="Copy link" Source="share-link" />
-        </section>
+        <div class="field">
+            <label for="prompt">Question</label>
+            <textarea id="prompt" name="Prompt" rows="3" required>@Prompt</textarea>
+        </div>
 
-        <a class="button primary" href="@($"/topics/{mCreated.Topic.Code}/admin")">Go to admin</a>
-    </div>
-}
-else
-{
-    <div class="page narrow">
-        <PageHeader Title="New topic" Subtitle="One open question. Everything else is a setting." />
+        <fieldset class="stack wide">
+            <legend>Names</legend>
 
-        <form method="post" @formname="create-topic" @onsubmit="CreateAsync" class="fields">
-            <AntiforgeryToken />
-
-            <div class="field">
-                <label for="title">Title</label>
-                <input id="title" name="Title" value="@Title" placeholder="@mExample.Title" autofocus />
-            </div>
-
-            <div class="field">
-                <label for="prompt">The question</label>
-                <textarea id="prompt" name="Prompt" rows="3" placeholder="@mExample.Prompt">@Prompt</textarea>
-                <span class="fine">Title and question together are the whole topic.</span>
-            </div>
-
-            <div class="field">
-                <label for="password">Admin password</label>
-                <input id="password" name="Password" type="password" value="@Password" />
-                <span class="fine">Only its hash is stored, so it cannot be recovered.</span>
-            </div>
-
-            <fieldset class="stack wide">
-                <legend>Who has to say who they are?</legend>
-
-                @foreach (var identity in Enum.GetValues<ResponseIdentity>())
-                {
-                    <label class="check">
-                        <input type="radio" name="Identity" id="@($"identity-{identity}")"
-                               value="@identity" checked="@(Identity == identity)" />
-
-                        <span>
-                            <span class="loud">@identity</span>
-                            <span class="fine"> &mdash; @Explain(identity)</span>
-                        </span>
-                    </label>
-                }
-
-                <span class="fine">
-                    New topics record when each response arrives and list responses newest first,
-                    anonymous ones included. Responders are told this before they post, and the
-                    admin settings can turn timing off. Identity and timing are fixed once the first
-                    response arrives, so choose carefully.
-                </span>
-            </fieldset>
-
-            <div class="stack wide">
-                <label class="check">
-                    <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
-                           checked="@IsPubliclyListed" />
-                    Show on the home page
-                </label>
-
-                <label class="check">
-                    <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
-                           checked="@AreResponsesPublic" />
-                    Show the raw responses beside the summary
-                </label>
-            </div>
-
-            @if (mError is not null)
+            @foreach (var identity in Enum.GetValues<ResponseIdentity>())
             {
-                <div class="notice danger" role="alert">@mError</div>
+                <label class="check">
+                    <input type="radio" name="Identity" id="@($"identity-{identity}")"
+                           value="@identity" checked="@(Identity == identity)" />
+
+                    <span class="option">
+                        <span>@identity</span>
+                        <span class="fine">@Explain(identity)</span>
+                    </span>
+                </label>
             }
 
-            <button class="primary" type="submit">Create topic</button>
-        </form>
-    </div>
-}
+            <p class="fine">
+                You can&rsquo;t change this once someone has responded. The time of each response is
+                recorded too, even an anonymous one. The admin settings can turn that off until
+                someone responds.
+            </p>
+        </fieldset>
+
+        <fieldset class="stack wide">
+            <legend>Visibility</legend>
+
+            <label class="check">
+                <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
+                       checked="@IsPubliclyListed" />
+
+                <span class="option">
+                    <span>Show on the home page</span>
+                    <span class="fine">Otherwise people need the link to find the topic.</span>
+                </span>
+            </label>
+
+            <label class="check">
+                <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
+                       checked="@AreResponsesPublic" />
+
+                <span class="option">
+                    <span>Show the raw responses beside the summary</span>
+                    <span class="fine">Otherwise people see only the summary.</span>
+                </span>
+            </label>
+        </fieldset>
+
+        <div class="field">
+            <label for="password">Admin password</label>
+            <input id="password" name="Password" type="password" value="@Password" autocomplete="new-password" required />
+            <span class="fine">You need this to manage the topic. It can&rsquo;t be recovered, so keep it somewhere safe.</span>
+        </div>
+
+        @if (mError is not null)
+        {
+            <div class="notice danger" role="alert">@mError</div>
+        }
+
+        <button class="primary" type="submit">Create topic</button>
+    </form>
+</div>

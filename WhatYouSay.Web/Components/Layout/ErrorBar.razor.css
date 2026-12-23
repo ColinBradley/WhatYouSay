@@ -1,0 +1,11 @@
+#blazor-error-ui {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 100;
+    display: none;
+    padding: 0.7em var(--page-edge);
+    border-block-start: var(--hairline) solid var(--line);
+    background: var(--warn-quiet);
+    color: var(--text);
+}

@@ -1,0 +1,9 @@
+/* The settings are groups of their own, so they need more room between them than plain fields. */
+.fields {
+    --field-stack-gap: 1.75em;
+}
+
+.option {
+    display: flex;
+    flex-direction: column;
+}
