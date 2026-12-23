@@ -1,5 +1,5 @@
 @* The browser opens and closes the dialog itself, through command and commandfor. So the question
-   works on a page with no circuit, and needs no script. *@
+   works on a page with no circuit. ConfirmButton.razor.js does the same in an older browser. *@
 <button type="button" class="danger @Class" disabled="@Disabled" title="@Title"
         command="show-modal" commandfor="@mDialogId">
     @Label
@@ -10,8 +10,6 @@
         <p id="@mQuestionId">@Question</p>
 
         <div class="controls">
-            <button type="button" command="close" commandfor="@mDialogId">Cancel</button>
-
             @if (this.OnConfirm.HasDelegate)
             {
                 <button type="button" class="danger" disabled="@Disabled" title="@Title"
@@ -26,6 +24,9 @@
                     @Label
                 </button>
             }
+
+            @* Focused when the dialog opens, so that pressing Enter by mistake cancels. *@
+            <button type="button" autofocus command="close" commandfor="@mDialogId">Cancel</button>
         </div>
     </div>
 </dialog>

@@ -86,10 +86,10 @@ else
                         Save changes
                     </button>
 
-                    <button class="danger" type="submit" name="Intent" value="withdraw"
-                            disabled="@(mLockedReason is not null)" title="@mLockedReason">
-                        Withdraw this response
-                    </button>
+                    <ConfirmButton Label="Withdraw this response"
+                                   Question="Withdraw this response? Any summary that quotes it loses the quote, and you cannot undo it."
+                                   Name="Intent" Value="withdraw"
+                                   Disabled="@(mLockedReason is not null)" Title="@mLockedReason" />
 
                     <a class="push-end" href="@($"/topics/{Code}/respond")">Write a new response</a>
                 }
