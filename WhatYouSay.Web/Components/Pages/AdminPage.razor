@@ -45,7 +45,7 @@ else
             </Status>
 
             <ChildContent>
-                <div class="controls page-links">
+                <div class="controls links">
                     <a href="@($"/topics/{Code}/admin/responses")">Responses (@mResponseCount)</a>
                     <a href="@($"/topics/{Code}/admin/summaries")">Summaries (@mSummaryCount)</a>
 
@@ -216,9 +216,9 @@ else
                             Summary points
                         </label>
 
-                        <div class="controls">
+                        <div class="controls links">
                             <button class="primary" type="submit">Save presentation</button>
-                            <a class="button" href="@($"/topics/{Code}/present")">Open the presentation page</a>
+                            <a href="@($"/topics/{Code}/present")">Open the presentation page</a>
                         </div>
                     </form>
 

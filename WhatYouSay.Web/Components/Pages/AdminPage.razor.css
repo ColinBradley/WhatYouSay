@@ -1,9 +1,5 @@
-.page-links {
-    gap: 0.5em 1em;
-}
-
 /* Signing out is a post, so it needs a button. It looks like the links beside it. */
-.page-links button {
+.links > form > button {
     padding: 0;
     text-decoration: underline;
     text-underline-offset: 0.15em;

@@ -39,18 +39,18 @@
     color: var(--accent);
 }
 
-.button {
+.push-end {
     flex: none;
 }
 
-/* The breadcrumb goes under the site's name, and the button spans both rows beside them. */
+/* The breadcrumb goes under the site's name, and the link spans both rows beside them. */
 @media (max-width: 40em) {
     .app-header {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .button {
+    .push-end {
         grid-area: 1 / 2 / span 2;
     }
 }
