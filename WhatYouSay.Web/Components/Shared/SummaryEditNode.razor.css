@@ -1,11 +1,20 @@
 /* The picked node, marked without shouting: the toolbar above acts on this one. */
-li.is-picked > input {
+li.is-picked > textarea {
     border-color: var(--accent);
     background: var(--accent-quiet);
 }
 
+/* Clears the toolbar when a new point is scrolled into view. */
+textarea {
+    scroll-margin-block: 10em 2em;
+}
+
 .is-ungrounded {
     border-color: var(--warn);
+}
+
+blockquote + button:not(:hover) {
+    color: var(--text-quiet);
 }
 
 .grow {

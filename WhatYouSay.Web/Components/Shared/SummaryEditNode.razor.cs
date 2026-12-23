@@ -10,6 +10,8 @@ namespace WhatYouSay.Web.Components.Shared;
 /// </summary>
 public partial class SummaryEditNode
 {
+    private ElementReference mText;
+
     [CascadingParameter]
     public SummaryEditor Editor { get; set; } = default!;
 
@@ -17,7 +19,15 @@ public partial class SummaryEditNode
     [EditorRequired]
     public SummaryNode Node { get; set; } = default!;
 
-    /// <summary>Zero at a root. Drives the indent, nothing else.</summary>
+    /// <summary>Zero at a root, which looks like a heading.</summary>
     [Parameter]
     public int Depth { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && this.Editor.TakeAdded(this.Node.Id))
+        {
+            await mText.TryFocusAsync();
+        }
+    }
 }

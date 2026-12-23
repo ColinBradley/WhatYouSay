@@ -97,14 +97,14 @@ public partial class AdminSummariesPage
             : "Review is on, so there is no live summary. Switch to live updates on the admin page first.";
     }
 
-    /// <summary>Script for a delete button that asks first, and says so when readers would lose the summary.</summary>
-    private static string DeleteConfirmation(Summary summary)
+    /// <summary>What to ask before deleting a summary. Says so when readers would lose it.</summary>
+    internal static string DeleteQuestion(Summary summary)
     {
         var question = summary.IsVisibleToPublic
             ? "Delete this summary? Readers can see it now."
             : "Delete this summary?";
 
-        return $"return confirm('{question} Its points, reactions and comments go too, and you cannot undo it.')";
+        return $"{question} Its points, reactions and comments go too, and you cannot undo it.";
     }
 
     private async Task ActAsync()

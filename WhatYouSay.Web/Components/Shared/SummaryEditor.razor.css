@@ -3,3 +3,29 @@
     user-select: text;
     cursor: text;
 }
+
+/* Leaves the points in view under a long overview. */
+.overview {
+    max-block-size: 16em;
+    resize: vertical;
+}
+
+.parts {
+    gap: var(--section-gap);
+}
+
+/* What came of the last command. It covers the page instead of moving what is being edited. */
+.message {
+    position: fixed;
+    inset-block-end: 1em;
+    inset-inline: 0;
+    z-index: 20;
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1em;
+    width: fit-content;
+    max-width: min(var(--narrow-width), 100vw - 2em);
+    margin-inline: auto;
+    box-shadow: 0 2px 8px light-dark(hsl(220 20% 40% / 0.3), hsl(220 40% 2% / 0.6));
+}

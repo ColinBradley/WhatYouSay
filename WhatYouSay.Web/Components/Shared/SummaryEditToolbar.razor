@@ -2,57 +2,44 @@
 
 @*
     Every command in one place, acting on whichever node last held focus. Per-node clusters
-    put eight controls on every row of a twenty-node tree and left nowhere for the response
-    pane to go.
+    put eight controls on every row of a twenty-node tree.
 *@
 
 <div class="edit-toolbar">
     <div class="controls">
-        @foreach (var (move, glyph) in Directions)
+        @foreach (var (move, glyph, label) in Directions)
         {
             <button type="button" data-move="@move.ToString().ToLowerInvariant()"
                     disabled="@(!this.Editor.CanMove(move))"
-                    title="@this.Editor.MoveReason(move)"
+                    title="@(this.Editor.MoveReason(move) ?? label)" aria-label="@label"
                     @onclick="() => this.Move(move)">
                 @glyph
             </button>
         }
     </div>
 
+    <ConfirmButton Label="Delete" Question="@this.Editor.DeleteQuestion(this.Selected)"
+                   Disabled="@(this.Selected is null || this.IsLocked)"
+                   Title="@(this.Editor.SelectionReason ?? "Delete this point and everything under it")"
+                   OnConfirm="Delete" />
+
     <div class="controls">
-        <button type="button" disabled="@(this.Selected is null || this.Editor.IsLocked)"
-                title="@(this.Editor.SelectionReason ?? "Add a node under this one")"
+        <button type="button" disabled="@(this.Selected is null || this.IsLocked)"
+                title="@(this.Editor.SelectionReason ?? "Add a point under this one")"
                 @onclick="() => this.Editor.AddNodeAsync(this.Selected?.Id)">
-            + child
+            + Under
         </button>
 
-        <button type="button" disabled="@(this.Selected is null || this.Editor.IsLocked)"
-                title="@(this.Editor.SelectionReason ?? "Add a node after this one")"
+        <button type="button" disabled="@(this.Selected is null || this.IsLocked)"
+                title="@(this.Editor.SelectionReason ?? "Add a point at the end of this one's group")"
                 @onclick="() => this.Editor.AddNodeAsync(this.Selected?.ParentId)">
-            + sibling
+            + Same level
         </button>
 
-        <button type="button" disabled="@this.Editor.IsLocked"
-                title="@(this.Editor.LockedReason ?? "Add a node at the top level")"
+        <button type="button" disabled="@this.IsLocked"
+                title="@(this.Editor.LockedReason ?? "Add a point at the top level")"
                 @onclick="() => this.Editor.AddNodeAsync(null)">
-            + root
+            + Top level
         </button>
     </div>
-
-    <div class="controls">
-        <button type="button" class="danger"
-                disabled="@(this.Selected is null || this.Editor.IsLocked)"
-                title="@(this.Editor.SelectionReason ?? "Delete this node and everything under it")"
-                @onclick="() => this.Editor.DeleteNodeAsync(this.Selected!.Id)">
-            @(this.Selected is { } doomed && this.Editor.IsConfirmingDelete(doomed.Id)
-                ? "Really delete?"
-                : "Delete")
-        </button>
-    </div>
-
-    <p class="fine selection-name">
-        @(this.Selected is { } node
-            ? node.Text is { Length: > 0 } text ? text : "(empty node)"
-            : "Nothing picked — click a node's text to pick it.")
-    </p>
 </div>

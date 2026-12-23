@@ -1,0 +1,31 @@
+@* The browser opens and closes the dialog itself, through command and commandfor. So the question
+   works on a page with no circuit, and needs no script. *@
+<button type="button" class="danger @Class" disabled="@Disabled" title="@Title"
+        command="show-modal" commandfor="@mDialogId">
+    @Label
+</button>
+
+<dialog id="@mDialogId" aria-labelledby="@mQuestionId">
+    <div class="stack wide">
+        <p id="@mQuestionId">@Question</p>
+
+        <div class="controls">
+            <button type="button" command="close" commandfor="@mDialogId">Cancel</button>
+
+            @if (this.OnConfirm.HasDelegate)
+            {
+                <button type="button" class="danger" disabled="@Disabled" title="@Title"
+                        command="close" commandfor="@mDialogId" @onclick="this.OnConfirm">
+                    @Label
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="danger" disabled="@Disabled" title="@Title"
+                        name="@Name" value="@Value">
+                    @Label
+                </button>
+            }
+        </div>
+    </div>
+</dialog>

@@ -52,11 +52,16 @@ public partial class SummaryEditor : IAsyncDisposable
 
     private string? mNotice;
 
-    /// <summary>Handed to app.js so a selection in the response pane can reach this component.</summary>
+    /// <summary>Handed to SummaryEditor.razor.js, so that text selected in the response pane can reach this component.</summary>
     private DotNetObjectReference<SummaryEditor>? mSelf;
 
-    /// <summary>The node whose delete button is armed, so a subtree cannot go in one click.</summary>
-    private int? mConfirmingDelete;
+    /// <summary>The script's running listeners. Null before they start, and when the script failed to load.</summary>
+    private IJSObjectReference? mListening;
+
+    private bool mIsDisposed;
+
+    /// <summary>The node just added here, until its text box has taken focus.</summary>
+    private int? mAdded;
 
     /// <summary>
     /// What the toolbar acts on. Set when a node's text box takes focus and never cleared on
@@ -101,11 +106,19 @@ public partial class SummaryEditor : IAsyncDisposable
     internal string? LockedReason =>
         this.IsLocked ? "Published, so it is read-only. Unpublish it to make changes." : null;
 
+    internal SummaryNode? Selected =>
+        mSummary is null || mSelected is null
+            ? null
+            : mSummary.Nodes.FirstOrDefault(node => node.Id == mSelected);
+
+    /// <summary>Every toolbar command needs a node, so they all read the same reason.</summary>
+    internal string? SelectionReason =>
+        this.LockedReason ?? (this.Selected is null ? "Pick a point first." : null);
+
     private string? UnpublishReason =>
         mSummary switch
         {
             { IsLive: true } => "The live summary stays published. Require review, or make another summary live, first.",
-            { IsVisibleToPublic: false } => "Not published, so there is nothing to take back.",
             _ => null,
         };
 
@@ -127,116 +140,6 @@ public partial class SummaryEditor : IAsyncDisposable
             ? "Published, so only the live summary can be open to the summariser."
             : null;
 
-    internal IReadOnlyList<Response> Responses =>
-        mResponses;
-
-    /// <summary>
-    /// References to this response's current wording, so the pane can mark the quoted runs.
-    /// Quotes of an earlier wording appear only on their node.
-    /// </summary>
-    private IReadOnlyList<SummaryNodeReference> CurrentReferencesFor(Response response)
-    {
-        return mSummary is null
-            ? []
-            :
-            [
-                .. mSummary.Nodes
-                    .SelectMany(node => node.References)
-                    .Where(reference => reference.ResponseId == response.Id
-                        && reference.RevisionNumber == response.RevisionNumber),
-            ];
-    }
-
-    /// <summary>Whether this node ends a branch with nothing cited on it or above it.</summary>
-    internal bool IsUngrounded(int nodeId) =>
-        mUngrounded.Contains(nodeId);
-
-    internal bool IsSelected(int nodeId) =>
-        mSelected == nodeId;
-
-    internal SummaryNode? Selected =>
-        mSummary is null || mSelected is null
-            ? null
-            : mSummary.Nodes.FirstOrDefault(node => node.Id == mSelected);
-
-    /// <summary>Every toolbar command needs a node, so they all read the same reason.</summary>
-    internal string? SelectionReason =>
-        this.LockedReason ?? (this.Selected is null ? "Pick a node first." : null);
-
-    internal void Select(int nodeId)
-    {
-        if (mSelected == nodeId)
-        {
-            return;
-        }
-
-        mSelected = nodeId;
-
-        // The node's own handler re-renders the node. The toolbar is a sibling and hears
-        // nothing, so every command would stay disabled against a node that is plainly picked.
-        this.StateHasChanged();
-    }
-
-    /// <summary>Whether the selected node can go this way, for the toolbar's disabled state.</summary>
-    internal bool CanMove(NodeMove move)
-    {
-        if (this.Selected is not { } node || this.IsLocked)
-        {
-            return false;
-        }
-
-        var siblings = this.SiblingsOf(node);
-        var first = siblings is [var head, ..] && head.Id == node.Id;
-
-        return move switch
-        {
-            NodeMove.Up => !first,
-            NodeMove.Down => siblings is not [.., var last] || last.Id != node.Id,
-            NodeMove.Indent => !first,
-            NodeMove.Outdent => node.ParentId is not null,
-            _ => false,
-        };
-    }
-
-    internal string? MoveReason(NodeMove move)
-    {
-        if (this.SelectionReason is { } reason)
-        {
-            return reason;
-        }
-
-        return this.CanMove(move)
-            ? null
-            : move switch
-            {
-                NodeMove.Up => "Already first in its group.",
-                NodeMove.Down => "Already last in its group.",
-                NodeMove.Indent => "Nothing above it to sit under.",
-                NodeMove.Outdent => "Already at the top level.",
-                _ => null,
-            };
-    }
-
-    internal bool IsConfirmingDelete(int nodeId) =>
-        mConfirmingDelete == nodeId;
-
-    /// <summary>This node's sibling group, so a move with nowhere to go renders disabled.</summary>
-    internal IReadOnlyList<SummaryNode> SiblingsOf(SummaryNode node)
-    {
-        return mSummary is null ? [] : SummaryTree.Siblings(mSummary, node.ParentId);
-    }
-
-    /// <summary>The node's text as its box shows it: an unsaved draft, or what is stored.</summary>
-    internal string TextFor(SummaryNode node)
-    {
-        return mTextDrafts.GetValueOrDefault(node.Id, node.Text);
-    }
-
-    internal void SetTextDraft(int nodeId, string text)
-    {
-        mTextDrafts[nodeId] = text;
-    }
-
     protected override async Task OnInitializedAsync()
     {
         // Before the first load, so a change landing mid-load is not missed.
@@ -253,9 +156,25 @@ public partial class SummaryEditor : IAsyncDisposable
             return;
         }
 
-        mSelf = DotNetObjectReference.Create(this);
+        var script = await this.JS.TryInvokeAsync<IJSObjectReference>("import", "./Components/Shared/SummaryEditor.razor.js");
 
-        if (!await this.JS.TryInvokeVoidAsync("whatYouSayQuoting.attach", mSelf))
+        // Someone can leave the page during any of these calls.
+        if (script is not null && !mIsDisposed)
+        {
+            mSelf = DotNetObjectReference.Create(this);
+            mListening = await script.TryInvokeAsync<IJSObjectReference>("listen", mSelf);
+        }
+
+        if (script is not null)
+        {
+            await script.TryDisposeAsync();
+        }
+
+        if (mIsDisposed)
+        {
+            await this.StopListeningAsync();
+        }
+        else if (mListening is null)
         {
             mError = "Selecting text to quote it is not working. Reload the page to try again.";
             this.StateHasChanged();
@@ -264,52 +183,24 @@ public partial class SummaryEditor : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        mIsDisposed = true;
         mSubscription?.Dispose();
         this.Connection.Reconnected -= this.OnReconnected;
-        mSelf?.Dispose();
         GC.SuppressFinalize(this);
 
-        await ValueTask.CompletedTask;
+        await this.StopListeningAsync();
+        mSelf?.Dispose();
     }
 
-    /// <summary>
-    /// Every operation runs in a scope of its own. A scoped DbContext would otherwise live as
-    /// long as the circuit, accumulating tracked entities across an editing session and
-    /// answering later reads from the first one.
-    /// </summary>
-    /// <returns>False when the operation was refused. A refusal shows its reason and reloads.</returns>
-    private async Task<bool> RunAsync(Func<IServiceProvider, Topic, Task> action)
+    private async Task StopListeningAsync()
     {
-        mError = null;
-        mNotice = null;
-
-        try
+        if (mListening is { } listening)
         {
-            await using var scope = this.Scopes.CreateAsyncScope();
-            var topic = await this.RequireTopicAsync(scope.ServiceProvider);
+            mListening = null;
 
-            await action(scope.ServiceProvider, topic);
+            await listening.TryInvokeVoidAsync("stop");
+            await listening.TryDisposeAsync();
         }
-        catch (SummaryGroundingException failure)
-        {
-            mError = failure.Message;
-        }
-        catch (InvalidOperationException failure)
-        {
-            mError = failure.Message;
-        }
-
-        if (mError is not null)
-        {
-            await this.LoadAsync();
-
-            return false;
-        }
-
-        // This circuit is a subscriber too, so its own reload comes back through the publish.
-        this.Live.Publish(this.TopicId);
-
-        return true;
     }
 
     private Task OnChangedAsync()
@@ -403,8 +294,8 @@ public partial class SummaryEditor : IAsyncDisposable
         {
             var exists = stored.TryGetValue(nodeId, out var text);
 
-            // The service trims what it saves, so a save from here comes back trimmed.
-            var savedHere = exists && text != mStoredTexts.GetValueOrDefault(nodeId) && draft.Trim() == text;
+            // Saving takes out line breaks and trims, so a save from here comes back without them.
+            var savedHere = exists && text != mStoredTexts.GetValueOrDefault(nodeId) && OneLine(draft).Trim() == text;
 
             if (!exists || draft == text || savedHere)
             {
@@ -412,46 +303,152 @@ public partial class SummaryEditor : IAsyncDisposable
             }
         }
 
-        if (mConfirmingDelete is { } armed && !stored.ContainsKey(armed))
-        {
-            mConfirmingDelete = null;
-        }
-
         mStoredTexts = stored;
     }
 
-    private async Task<Topic> RequireTopicAsync(IServiceProvider services)
+    internal bool IsSelected(int nodeId) =>
+        mSelected == nodeId;
+
+    /// <summary>Whether this node ends a branch with nothing cited on it or above it.</summary>
+    internal bool IsUngrounded(int nodeId) =>
+        mUngrounded.Contains(nodeId);
+
+    /// <summary>The node's text as its box shows it: an unsaved draft, or what is stored.</summary>
+    internal string TextFor(SummaryNode node)
     {
-        return await services.GetRequiredService<TopicService>().FindByCodeAsync(this.Code)
-            ?? throw new InvalidOperationException($"Topic {this.Code} no longer exists.");
+        return mTextDrafts.GetValueOrDefault(node.Id, node.Text);
     }
 
-    private Task<bool> SaveBodyAsync()
+    internal IReadOnlyList<NodeCommentView> CommentsFor(int nodeId)
     {
-        return this.RunAsync((services, topic) =>
-            services.GetRequiredService<SummaryEditService>()
-                .SetBodyAsync(topic, this.SummaryId, mBody));
+        return [.. mComments.Where(comment => comment.NodeId == nodeId)];
     }
 
-    internal Task SetCommentHiddenAsync(int commentId, bool hidden)
+    /// <summary>
+    /// References to this response's current wording, so the pane can mark the quoted runs.
+    /// Quotes of an earlier wording appear only on their node.
+    /// </summary>
+    private IReadOnlyList<SummaryNodeReference> CurrentReferencesFor(Response response)
     {
-        return this.RunAsync((services, topic) =>
-            services.GetRequiredService<CommentService>()
-                .SetHiddenAsync(topic, commentId, null, hidden, asAdmin: true));
+        return mSummary is null
+            ? []
+            :
+            [
+                .. mSummary.Nodes
+                    .SelectMany(node => node.References)
+                    .Where(reference => reference.ResponseId == response.Id
+                        && reference.RevisionNumber == response.RevisionNumber),
+            ];
+    }
+
+    /// <summary>This node's sibling group, so a move with nowhere to go renders disabled.</summary>
+    internal IReadOnlyList<SummaryNode> SiblingsOf(SummaryNode node)
+    {
+        return mSummary is null ? [] : SummaryTree.Siblings(mSummary, node.ParentId);
+    }
+
+    /// <summary>Whether the selected node can go this way, for the toolbar's disabled state.</summary>
+    internal bool CanMove(NodeMove move)
+    {
+        if (this.Selected is not { } node || this.IsLocked)
+        {
+            return false;
+        }
+
+        var siblings = this.SiblingsOf(node);
+        var first = siblings is [var head, ..] && head.Id == node.Id;
+
+        return move switch
+        {
+            NodeMove.Up => !first,
+            NodeMove.Down => siblings is not [.., var last] || last.Id != node.Id,
+            NodeMove.Indent => !first,
+            NodeMove.Outdent => node.ParentId is not null,
+            _ => false,
+        };
+    }
+
+    internal string? MoveReason(NodeMove move)
+    {
+        if (this.SelectionReason is { } reason)
+        {
+            return reason;
+        }
+
+        return this.CanMove(move)
+            ? null
+            : move switch
+            {
+                NodeMove.Up => "Already first in its group.",
+                NodeMove.Down => "Already last in its group.",
+                NodeMove.Indent => "Nothing above it to sit under.",
+                NodeMove.Outdent => "Already at the top level.",
+                _ => null,
+            };
+    }
+
+    /// <summary>What to ask before deleting a node. Names it, because it may be scrolled out of sight.</summary>
+    internal string DeleteQuestion(SummaryNode? node)
+    {
+        if (mSummary is null || node is null)
+        {
+            return "That point is no longer on this summary.";
+        }
+
+        var name = node.Text.Length <= 60 ? node.Text : node.Text[..60] + "…";
+        var under = SummaryTree.Subtree(mSummary, node).Count() - 1;
+
+        return under == 0
+            ? $"Delete “{name}”? Its quotes, reactions and comments go too, and you cannot undo it."
+            : $"Delete “{name}” and the {under} under it? Their quotes, reactions and comments go too, and you cannot undo it.";
+    }
+
+    /// <summary>Whether this node was just added here, so its text box takes focus. True only once.</summary>
+    internal bool TakeAdded(int nodeId)
+    {
+        if (mAdded != nodeId)
+        {
+            return false;
+        }
+
+        mAdded = null;
+
+        return true;
+    }
+
+    internal void Select(int nodeId)
+    {
+        if (mSelected == nodeId)
+        {
+            return;
+        }
+
+        mSelected = nodeId;
+
+        // The node's own handler re-renders the node. The toolbar is a sibling and hears
+        // nothing, so every command would stay disabled against a node that is plainly picked.
+        this.StateHasChanged();
+    }
+
+    internal void SetTextDraft(int nodeId, string text)
+    {
+        mTextDrafts[nodeId] = text;
     }
 
     internal Task SetTextAsync(int nodeId, string text)
     {
         return this.RunAsync((services, topic) =>
             services.GetRequiredService<SummaryEditService>()
-                .SetTextAsync(topic, this.SummaryId, nodeId, text));
+                .SetTextAsync(topic, this.SummaryId, nodeId, OneLine(text)));
     }
 
     internal Task AddNodeAsync(int? parentId)
     {
-        return this.RunAsync((services, topic) =>
-            services.GetRequiredService<SummaryEditService>()
-                .AddNodeAsync(topic, this.SummaryId, parentId, "New node"));
+        return this.RunAsync(async (services, topic) =>
+        {
+            mAdded = await services.GetRequiredService<SummaryEditService>()
+                .AddNodeAsync(topic, this.SummaryId, parentId, "New point");
+        });
     }
 
     internal Task MoveAsync(int nodeId, NodeMove move)
@@ -463,16 +460,6 @@ public partial class SummaryEditor : IAsyncDisposable
 
     internal async Task DeleteNodeAsync(int nodeId)
     {
-        if (mConfirmingDelete != nodeId)
-        {
-            mConfirmingDelete = nodeId;
-            this.StateHasChanged();
-
-            return;
-        }
-
-        mConfirmingDelete = null;
-
         await this.RunAsync((services, topic) =>
             services.GetRequiredService<SummaryEditService>()
                 .DeleteNodeAsync(topic, this.SummaryId, nodeId));
@@ -491,8 +478,16 @@ public partial class SummaryEditor : IAsyncDisposable
     [JSInvokable]
     public async Task QuoteSelectionAsync(string responseId, string quote)
     {
-        if (this.Selected is not { } node || !Guid.TryParse(responseId, out var response))
+        if (!Guid.TryParse(responseId, out var response))
         {
+            return;
+        }
+
+        if (this.Selected is not { } node)
+        {
+            mError = "Pick a point first, then select the text to quote.";
+            this.StateHasChanged();
+
             return;
         }
 
@@ -508,6 +503,20 @@ public partial class SummaryEditor : IAsyncDisposable
         return this.RunAsync((services, topic) =>
             services.GetRequiredService<SummaryEditService>()
                 .DeleteReferenceAsync(topic, this.SummaryId, referenceId));
+    }
+
+    internal Task SetCommentHiddenAsync(int commentId, bool hidden)
+    {
+        return this.RunAsync((services, topic) =>
+            services.GetRequiredService<CommentService>()
+                .SetHiddenAsync(topic, commentId, null, hidden, asAdmin: true));
+    }
+
+    private Task<bool> SaveBodyAsync()
+    {
+        return this.RunAsync((services, topic) =>
+            services.GetRequiredService<SummaryEditService>()
+                .SetBodyAsync(topic, this.SummaryId, mBody));
     }
 
     private async Task SetPublishedAsync(bool published)
@@ -545,16 +554,61 @@ public partial class SummaryEditor : IAsyncDisposable
         }
     }
 
-    internal IReadOnlyList<NodeCommentView> CommentsFor(int nodeId)
+    private void DismissMessage()
     {
-        return [.. mComments.Where(comment => comment.NodeId == nodeId)];
+        mError = null;
+        mNotice = null;
     }
 
-    internal static string Label(Response response)
+    /// <summary>
+    /// Every operation runs in a scope of its own. A scoped DbContext would otherwise live as
+    /// long as the circuit, accumulating tracked entities across an editing session and
+    /// answering later reads from the first one.
+    /// </summary>
+    /// <returns>False when the operation was refused. A refusal shows its reason and reloads.</returns>
+    private async Task<bool> RunAsync(Func<IServiceProvider, Topic, Task> action)
     {
-        var body = response.Current.Body.ReplaceLineEndings(" ");
-        var text = body.Length <= 60 ? body : body[..60] + "…";
+        mError = null;
+        mNotice = null;
 
-        return response.Author is { } author ? $"{author}: {text}" : text;
+        try
+        {
+            await using var scope = this.Scopes.CreateAsyncScope();
+            var topic = await this.RequireTopicAsync(scope.ServiceProvider);
+
+            await action(scope.ServiceProvider, topic);
+        }
+        catch (SummaryGroundingException failure)
+        {
+            mError = failure.Message;
+        }
+        catch (InvalidOperationException failure)
+        {
+            mError = failure.Message;
+        }
+
+        if (mError is not null)
+        {
+            await this.LoadAsync();
+
+            return false;
+        }
+
+        // This circuit is a subscriber too, so its own reload comes back through the publish.
+        this.Live.Publish(this.TopicId);
+
+        return true;
+    }
+
+    private async Task<Topic> RequireTopicAsync(IServiceProvider services)
+    {
+        return await services.GetRequiredService<TopicService>().FindByCodeAsync(this.Code)
+            ?? throw new InvalidOperationException($"Topic {this.Code} no longer exists.");
+    }
+
+    /// <summary>A point is one line of text, but its text box accepts pasted line breaks.</summary>
+    private static string OneLine(string text)
+    {
+        return text.ReplaceLineEndings(" ");
     }
 }

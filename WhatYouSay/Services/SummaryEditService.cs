@@ -80,7 +80,7 @@ public class SummaryEditService
         if (trimmed.Length == 0)
         {
             throw new InvalidOperationException(
-                "A node has to say something. Its text is the only thing that carries its meaning.");
+                "A point has to say something.");
         }
 
         node.Text = trimmed;
@@ -110,7 +110,7 @@ public class SummaryEditService
         {
             SummaryId = summary.Id,
             ParentId = parentId,
-            Text = trimmed.Length == 0 ? "New node" : trimmed,
+            Text = trimmed.Length == 0 ? "New point" : trimmed,
             Ordinal = SummaryTree.Siblings(summary, parentId).Count,
         };
 
@@ -347,7 +347,7 @@ public class SummaryEditService
     private static SummaryNode Require(Summary summary, int nodeId)
     {
         return summary.Nodes.FirstOrDefault(node => node.Id == nodeId)
-            ?? throw new InvalidOperationException($"Node {nodeId} is not on this summary.");
+            ?? throw new InvalidOperationException("That point is no longer on this summary.");
     }
 
     private static SummaryGroundingException Reject(string reason, string path, string message)

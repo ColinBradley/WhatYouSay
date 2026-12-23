@@ -40,11 +40,9 @@ else
                         <div class="controls">
                             <Byline Author="@response.Author" At="@response.SubmittedAt" IsEdited="@response.IsEdited" />
 
-                            <button class="danger push-end on-demand" type="submit"
-                                    name="ResponseId" value="@response.Id"
-                                    onclick="return confirm('Delete this response? Any summary that quotes it loses the quote, and you cannot undo it.')">
-                                Delete
-                            </button>
+                            <ConfirmButton Label="Delete" Class="push-end on-demand"
+                                           Question="Delete this response? Any summary that quotes it loses the quote, and you cannot undo it."
+                                           Name="ResponseId" Value="@response.Id.ToString()" />
                         </div>
                     </article>
                 }
