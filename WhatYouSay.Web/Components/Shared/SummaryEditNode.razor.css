@@ -21,3 +21,12 @@ blockquote + button:not(:hover) {
     flex: 1;
     min-width: 0;
 }
+
+/* Big enough for a finger. */
+@media (hover: none) {
+    blockquote + button {
+        min-width: 2em;
+        min-height: 2em;
+        justify-content: center;
+    }
+}

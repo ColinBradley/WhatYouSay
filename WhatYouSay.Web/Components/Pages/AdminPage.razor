@@ -222,20 +222,13 @@ else
                         </div>
                     </form>
 
-                    <div class="controls">
-                        <label for="join-link">Join link</label>
-                        <input id="join-link" type="text" readonly value="@mJoinLink" />
-
-                        <CopyButton Label="Copy link" Source="join-link" />
-                    </div>
-
                     @if (!this.Address.IsConfigured)
                     {
                         <div class="notice warn fine stack">
                             <p>
                                 <strong>Phones may not reach this site.</strong> No public address is
-                                configured, so links and the QR code use the address this browser opened
-                                the site at.
+                                configured, so the QR code uses the address this browser opened the
+                                site at.
                             </p>
 
                             <details>

@@ -445,6 +445,11 @@ p.prose {
     color: var(--text-quiet);
 }
 
+p.fine {
+    max-width: var(--prose-measure);
+    text-wrap: pretty;
+}
+
 .loud {
     color: var(--text-loud);
     font-weight: 600;
@@ -694,9 +699,12 @@ dialog::backdrop {
 .present > .pane > .pane-head {
     position: sticky;
     inset-block-start: 0;
-    z-index: 1;
+    /* Above the hover controls that scroll under it. */
+    z-index: 3;
     padding-block-end: 0.5em;
     background: var(--page-bg);
+    /* Covers a sliver of scrolled text that shows above the heading where the display is scaled. */
+    box-shadow: 0 -2px var(--page-bg);
 }
 
 @media (max-width: 60em) {

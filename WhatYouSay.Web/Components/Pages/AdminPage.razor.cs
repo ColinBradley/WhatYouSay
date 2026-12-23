@@ -30,8 +30,6 @@ public partial class AdminPage
 
     private string? mPrompt;
 
-    private string? mJoinLink;
-
     private string? mRunnerSetup;
 
     private bool mCanChangeIdentityAndTiming;
@@ -198,7 +196,6 @@ public partial class AdminPage
 
     private async Task LoadDashboardAsync()
     {
-        mJoinLink = this.Address.Resolve($"topics/{this.Code}/respond", this.Navigation.BaseUri).AbsoluteUri;
         mRunnerSetup = RunnerSetup.For(mTopic!, this.SiteUrl, this.Address.IsConfigured);
         mResponseCount = await this.Topics.CountResponsesAsync(mTopic!.Id);
         mFrozenCount = await this.Topics.CountFrozenResponsesAsync(mTopic.Id);

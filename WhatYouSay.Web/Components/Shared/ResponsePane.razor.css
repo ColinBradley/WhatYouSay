@@ -1,0 +1,20 @@
+/*
+ * Reactions nobody has used yet wait for hover. Where they don't fit beside the author, they show just
+ * below, over the edge of the card. The margin cancels their height, so they never leave an empty row.
+ * Where an earlier wording follows, they keep their row, otherwise they would cover the control that opens it.
+ */
+@media (hover: hover) {
+    .controls:last-child:not(:has(.reaction:not(.on-demand))) {
+        row-gap: 0;
+        min-height: 1.6em;
+    }
+
+    .controls:last-child:not(:has(.reaction:not(.on-demand))) > .reactions {
+        --reactions-height: 1.6em;
+
+        z-index: 1;
+        height: var(--reactions-height);
+        margin-block: 0 calc(-1 * var(--reactions-height));
+        align-self: start;
+    }
+}

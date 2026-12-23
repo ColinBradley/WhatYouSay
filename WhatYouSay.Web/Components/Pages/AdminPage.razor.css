@@ -69,11 +69,6 @@ section-menu a[aria-current] {
     --stack-gap: 0.2em;
 }
 
-/* A link to copy gets a line of its own where it would otherwise be cut short. */
-.controls > input {
-    flex-basis: 13em;
-}
-
 /* Text to paste into a terminal or an assistant. */
 .script {
     font-family: var(--mono-font);

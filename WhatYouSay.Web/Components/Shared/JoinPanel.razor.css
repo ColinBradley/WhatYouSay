@@ -9,6 +9,13 @@
     gap: var(--panel-gap);
 }
 
+/* The highlight and the QR code are on separate lines here. */
+@media (max-width: 40em) {
+    .join {
+        justify-content: center;
+    }
+}
+
 /* On a line of its own, so it takes no space from the highlight. */
 .join-note {
     flex: 1 0 100%;
