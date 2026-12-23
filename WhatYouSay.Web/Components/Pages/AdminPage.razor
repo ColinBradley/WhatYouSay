@@ -21,7 +21,8 @@ else if (!mIsAdmin)
 
             <div class="field">
                 <label for="password">Admin password</label>
-                <input id="password" name="Password" type="password" autofocus />
+                <input id="password" name="Password" type="password" autocomplete="current-password" required autofocus />
+                <span class="fine">Whoever created the topic chose this. It can&rsquo;t be recovered.</span>
             </div>
 
             @if (mError is not null)
@@ -329,22 +330,19 @@ else
                             <div class="field">
                                 <label for="expected-feedback">Feedback you expect</label>
                                 <textarea id="expected-feedback" name="ExpectedFeedback" rows="3"
-                                          maxlength="@TopicAdminService.MaxGuidanceLength"
-                                          placeholder="Questions for the panel, mostly about the roadmap">@mTopic.ExpectedFeedback</textarea>
+                                          maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.ExpectedFeedback</textarea>
                             </div>
 
                             <div class="field">
                                 <label for="summarising-instructions">How to summarise it</label>
                                 <textarea id="summarising-instructions" name="SummarisingInstructions" rows="4"
-                                          maxlength="@TopicAdminService.MaxGuidanceLength"
-                                          placeholder="Group questions by team, and keep any that nobody else asked">@mTopic.SummarisingInstructions</textarea>
+                                          maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.SummarisingInstructions</textarea>
                             </div>
 
                             <div class="field">
                                 <label for="length-target">Length to aim for</label>
                                 <input id="length-target" name="SummaryLengthTarget" type="text"
                                        maxlength="@TopicAdminService.MaxGuidanceLength"
-                                       placeholder="One screen, five or six main points"
                                        value="@mTopic.SummaryLengthTarget" />
                             </div>
 

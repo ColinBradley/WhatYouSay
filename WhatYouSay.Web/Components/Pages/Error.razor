@@ -1,18 +1,20 @@
 @page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Error</PageTitle>
+<PageTitle>Something went wrong</PageTitle>
+
+<Breadcrumb Items="@([Breadcrumb.Home(), new Crumb() { Text = "Error" }])" />
 
 <div class="page narrow">
     <PageHeader Title="Something went wrong"
-                Subtitle="The request didn’t complete. Nothing you had already saved is affected." />
+                Subtitle="The request didn’t complete. Nothing you had already saved is affected.">
+        <a class="button" href="/">Go to the home page</a>
 
-    @if (ShowRequestId)
-    {
-        <p class="fine">Request ID: <code>@RequestId</code></p>
-    }
-
-    <a class="button" href="/">Back to the list</a>
+        @if (ShowRequestId)
+        {
+            <p class="fine">Request ID: <code>@RequestId</code></p>
+        }
+    </PageHeader>
 </div>
 
 @code {

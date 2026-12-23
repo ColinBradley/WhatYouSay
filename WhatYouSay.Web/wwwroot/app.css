@@ -295,10 +295,6 @@ input, textarea, select {
     font: inherit;
 }
 
-input::placeholder, textarea::placeholder {
-    color: var(--text-quiet);
-}
-
 input:disabled, textarea:disabled, select:disabled {
     background: var(--sunken-bg);
     color: var(--text-quiet);
@@ -327,7 +323,7 @@ label {
 }
 
 legend {
-    padding: 0;
+    padding: 0 0 var(--field-gap);
     font-weight: 600;
 }
 
@@ -464,6 +460,22 @@ p.prose {
 
 .push-end {
     margin-inline-start: auto;
+}
+
+/* ---- Dialogs ------------------------------------------------------------- */
+
+dialog {
+    max-width: min(28em, 100vw - 2em);
+    padding: var(--panel-padding);
+    border: var(--hairline) solid var(--line);
+    border-radius: var(--panel-radius);
+    background: var(--panel-bg);
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+dialog::backdrop {
+    background: light-dark(hsl(220 20% 40% / 0.35), hsl(220 30% 4% / 0.6));
 }
 
 /* ---- Notices and tags ---------------------------------------------------- */
@@ -788,45 +800,6 @@ p.prose {
     border-color: var(--accent);
     background: var(--accent-quiet);
     color: var(--accent);
-}
-
-/* ---- Framework chrome ----------------------------------------------------
- * Blazor renders these two itself and neither is reachable from a component, so
- * they are styled here rather than anywhere nearer.
- */
-
-#blazor-error-ui {
-    position: fixed;
-    inset-block-end: 0;
-    inset-inline-start: 0;
-    z-index: 100;
-    display: none;
-    width: 100%;
-    padding: 0.7em clamp(1em, 4vw, 2em);
-    border-block-start: var(--hairline) solid var(--line);
-    background: var(--warn-quiet);
-    color: var(--text);
-    font-size: var(--fine-size);
-}
-
-#blazor-error-ui .dismiss {
-    position: absolute;
-    inset-block-start: 0.5em;
-    inset-inline-end: 0.75em;
-    cursor: pointer;
-}
-
-#components-reconnect-modal {
-    max-width: 22em;
-    padding: var(--panel-padding);
-    border: var(--hairline) solid var(--line);
-    border-radius: var(--panel-radius);
-    background: var(--panel-bg);
-    color: var(--text);
-}
-
-#components-reconnect-modal::backdrop {
-    background: light-dark(hsl(220 20% 40% / 0.35), hsl(220 30% 4% / 0.6));
 }
 
 /* ---- Page shapes --------------------------------------------------------- */
