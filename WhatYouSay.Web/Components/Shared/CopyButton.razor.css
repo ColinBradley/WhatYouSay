@@ -1,0 +1,4 @@
+/* Leaves the layout to the button inside. */
+copy-button {
+    display: contents;
+}

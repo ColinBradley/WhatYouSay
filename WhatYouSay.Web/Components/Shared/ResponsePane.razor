@@ -1,6 +1,6 @@
 @using WhatYouSay.Data
 
-@* A quoted run names the node it supports, and a citation names the run. app.js moves
+@* A quoted run names the node it supports, and a citation names the run. pane-links.js moves
    whichever pane the other end lives in. *@
 
 <div class="pane stack wide" @ref="mPane">
@@ -9,7 +9,7 @@
 
         @if (this.View.Topic.RecordsTiming)
         {
-            @* app.js shows this, with a count, when responses arrive above a pane scrolled away
+            @* live-panes.js shows this, with a count, when responses arrive above a pane scrolled away
                from its start. *@
             <button type="button" class="primary" data-new-arrivals hidden></button>
         }
@@ -67,7 +67,7 @@
 
                     @foreach (var earlier in this.EarlierRevisionsFor(response))
                     {
-                        @* app.js opens this when a citation into it is followed. *@
+                        @* pane-links.js opens this when a citation into it is followed. *@
                         <details @key="earlier.Revision.Number">
                             <summary class="fine">Edited since it was quoted. What the summary quotes:</summary>
 

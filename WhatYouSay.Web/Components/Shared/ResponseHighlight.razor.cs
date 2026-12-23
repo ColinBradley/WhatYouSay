@@ -80,7 +80,9 @@ public partial class ResponseHighlight : IDisposable
         while (!stopping.IsCancellationRequested)
         {
             // Null when the browser could not say, which counts as nothing listed.
-            var listed = await this.JS.TryInvokeAsync<Guid[]>("whatYouSayPanes.listedResponses") ?? [];
+            var listed = await this.JS.TryInvokeModuleAsync<Guid[]>(
+                "./Components/Shared/ResponseHighlight.razor.js",
+                "listedResponses") ?? [];
 
             if (stopping.IsCancellationRequested)
             {

@@ -65,6 +65,49 @@ public static class JSInteropExtensions
     }
 
     /// <summary>
+    /// Loads a module and calls one of its functions.
+    /// Handles failures as <see cref="TryInvokeVoidAsync(IJSRuntime, string, object?[])"/> does.
+    /// </summary>
+    /// <param name="module">The module's path under the site root, starting with "./".</param>
+    /// <returns>False when the module did not load or the call failed.</returns>
+    public static async Task<bool> TryInvokeModuleVoidAsync(this IJSRuntime js, string module, string identifier, params object?[] args)
+    {
+        if (await js.TryInvokeAsync<IJSObjectReference>("import", module) is not { } script)
+        {
+            return false;
+        }
+
+        var succeeded = await script.TryInvokeVoidAsync(identifier, args);
+
+        await script.TryDisposeAsync();
+
+        return succeeded;
+    }
+
+    /// <summary>
+    /// Loads a module, calls one of its functions, and returns the function's result.
+    /// Handles failures as <see cref="TryInvokeVoidAsync(IJSRuntime, string, object?[])"/> does.
+    /// </summary>
+    /// <param name="module">The module's path under the site root, starting with "./".</param>
+    /// <returns>
+    /// The default of <typeparamref name="T"/> when the module did not load or the call failed,
+    /// which is null for a reference type.
+    /// </returns>
+    public static async Task<T?> TryInvokeModuleAsync<T>(this IJSRuntime js, string module, string identifier, params object?[] args)
+    {
+        if (await js.TryInvokeAsync<IJSObjectReference>("import", module) is not { } script)
+        {
+            return default;
+        }
+
+        var result = await script.TryInvokeAsync<T>(identifier, args);
+
+        await script.TryDisposeAsync();
+
+        return result;
+    }
+
+    /// <summary>
     /// Focuses an element. Does nothing when the element has gone from the page.
     /// Handles failures as <see cref="TryInvokeVoidAsync(IJSRuntime, string, object?[])"/> does.
     /// </summary>

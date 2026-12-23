@@ -15,9 +15,7 @@
 
             <textarea id="share-link" rows="1" readonly>@mShareLink</textarea>
 
-            <button type="button" onclick="whatYouSayCopy(document.getElementById('share-link'), this)">
-                Copy link
-            </button>
+            <CopyButton Label="Copy link" Source="share-link" />
         </section>
 
         <a class="button primary" href="@($"/topics/{mCreated.Topic.Code}/admin")">Go to admin</a>

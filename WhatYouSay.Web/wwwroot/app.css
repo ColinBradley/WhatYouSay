@@ -544,7 +544,7 @@ p.prose {
 }
 
 /*
- * A touch screen opens a .tap-to-open item's controls with a tap, which app.js handles.
+ * A touch screen opens a .tap-to-open item's controls with a tap, which tap-to-open.js handles.
  * Until then they are clipped rather than removed, so a screen reader or a keyboard still
  * reaches them.
  */
@@ -559,7 +559,7 @@ p.prose {
 
     .tap-to-open:not(.is-open, :has(:focus-visible)) :is(.on-demand, .node-actions) {
         position: absolute;
-        /* Keeps them from reaching below the last item, otherwise app.js takes the pane for one that scrolls. */
+        /* Keeps them from reaching below the last item, otherwise pane-links.js takes the pane for one that scrolls. */
         inset-block-end: 0;
         clip-path: inset(50%);
     }
@@ -659,7 +659,7 @@ p.prose {
     align-items: start;
 }
 
-/* app.js keeps a scrolling pane's place, so the browser's own scroll anchoring is off there. */
+/* live-panes.js keeps a scrolling pane's place, so the browser's own scroll anchoring is off there. */
 .split > .pane,
 .present > .pane {
     min-width: 0;

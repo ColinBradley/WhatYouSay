@@ -20,7 +20,7 @@
                         {
                             @if (this.View.ResponsesArePublic && this.View.ListsResponses)
                             {
-                                @* app.js scrolls the pane alone; an href moves the page with it. *@
+                                @* pane-links.js scrolls the pane alone; an href moves the page with it. *@
                                 <button type="button" class="bare" data-shows-quote="@reference.Id"
                                         title="@QuoteTitle(reference)">
                                     <AuthorName Name="@reference.Response.Author" StandsOut="false" />
@@ -45,7 +45,7 @@
 
                     @if (comments.Count == 0)
                     {
-                        @* Opens the thread below. *@
+                        @* open-details.js opens the thread below. *@
                         <button type="button" class="bare" data-opens="@($"comments-{this.Node.Id}")">
                             Comment
                         </button>
