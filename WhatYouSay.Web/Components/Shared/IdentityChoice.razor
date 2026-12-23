@@ -1,0 +1,21 @@
+@using WhatYouSay.Data
+
+<fieldset class="stack wide">
+    <legend>Names</legend>
+
+    @foreach (var identity in Enum.GetValues<ResponseIdentity>())
+    {
+        <label class="check @(this.DisabledReason is null ? null : "quiet")" title="@this.DisabledReason">
+            <input type="radio" name="Identity" id="@($"identity-{identity}")" value="@identity"
+                   checked="@(this.Value == identity)" disabled="@(this.DisabledReason is not null)"
+                   title="@this.DisabledReason" />
+
+            <span class="option">
+                <span>@identity</span>
+                <span class="fine">@Explain(identity)</span>
+            </span>
+        </label>
+    }
+
+    @this.ChildContent
+</fieldset>
