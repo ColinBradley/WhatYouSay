@@ -20,11 +20,11 @@
 
                             @if (blocked is null)
                             {
-                                <a class="button push-end" href="@($"/topics/{this.Code}/respond?edit={response.Id}")">Edit</a>
+                                <a class="push-end" href="@($"/topics/{this.Code}/respond?edit={response.Id}")">Edit</a>
                             }
                             else
                             {
-                                <button class="push-end" type="button" disabled title="@blocked">Edit</button>
+                                <button class="bare push-end" type="button" disabled title="@blocked">Edit</button>
                             }
                         </div>
                     </article>

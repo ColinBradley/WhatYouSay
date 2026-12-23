@@ -73,16 +73,6 @@ public partial class TopicFeed : IDisposable
     [EditorRequired]
     public RenderFragment<TopicView> ChildContent { get; set; } = default!;
 
-    internal string DraftFor(int nodeId)
-    {
-        return mDrafts.GetValueOrDefault(nodeId, string.Empty);
-    }
-
-    internal void SetDraft(int nodeId, string value)
-    {
-        mDrafts[nodeId] = value;
-    }
-
     protected override async Task OnInitializedAsync()
     {
         // Before the first load, so a change landing mid-load is not missed.
@@ -97,6 +87,16 @@ public partial class TopicFeed : IDisposable
         mSubscription?.Dispose();
         this.Connection.Reconnected -= this.OnReconnected;
         GC.SuppressFinalize(this);
+    }
+
+    internal string DraftFor(int nodeId)
+    {
+        return mDrafts.GetValueOrDefault(nodeId, string.Empty);
+    }
+
+    internal void SetDraft(int nodeId, string value)
+    {
+        mDrafts[nodeId] = value;
     }
 
     internal Task ToggleOnNodeAsync(int nodeId, ReactionKind kind)

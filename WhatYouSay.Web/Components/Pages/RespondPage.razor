@@ -39,7 +39,7 @@ else
 
             @if (mLockedReason is not null)
             {
-                <p class="fine">@mLockedReason</p>
+                <div class="notice">@mLockedReason</div>
             }
 
             @if (!mTopic.IsAnonymous)
@@ -64,7 +64,7 @@ else
                 <div class="notice danger" role="alert">@mError</div>
             }
 
-            @if (mTopic.RecordsTiming)
+            @if (mTopic.RecordsTiming && mLockedReason is null)
             {
                 <p class="fine">
                     @(mEditing is null ? "The time you post is recorded." : "The time of each edit is recorded.")
@@ -91,7 +91,7 @@ else
                         Withdraw this response
                     </button>
 
-                    <a class="button push-end" href="@($"/topics/{Code}/respond")">Write a new response</a>
+                    <a class="push-end" href="@($"/topics/{Code}/respond")">Write a new response</a>
                 }
             </div>
         </form>

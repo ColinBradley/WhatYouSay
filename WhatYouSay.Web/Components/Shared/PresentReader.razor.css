@@ -166,6 +166,7 @@
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
         height: auto;
+        padding-inline: var(--page-edge);
     }
 
     .present > header > .prose {

@@ -11,11 +11,13 @@
 
 .page-head > * {
     grid-column: content;
+    gap: 0.75em;
 }
 
 /* Keeps the title and subtitle together. The actions go below both when there is no room beside. */
 .spread {
     align-items: start;
+    row-gap: 0.75em;
 }
 
 .spread > .stack {

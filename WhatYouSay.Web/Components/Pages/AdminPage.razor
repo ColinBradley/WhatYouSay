@@ -45,7 +45,7 @@ else
             </Status>
 
             <ChildContent>
-                <div class="controls page-links">
+                <div class="controls links">
                     <a href="@($"/topics/{Code}/admin/responses")">Responses (@mResponseCount)</a>
                     <a href="@($"/topics/{Code}/admin/summaries")">Summaries (@mSummaryCount)</a>
 
@@ -216,26 +216,19 @@ else
                             Summary points
                         </label>
 
-                        <div class="controls">
+                        <div class="controls links">
                             <button class="primary" type="submit">Save presentation</button>
-                            <a class="button" href="@($"/topics/{Code}/present")">Open the presentation page</a>
+                            <a href="@($"/topics/{Code}/present")">Open the presentation page</a>
                         </div>
                     </form>
-
-                    <div class="controls">
-                        <label for="join-link">Join link</label>
-                        <input id="join-link" type="text" readonly value="@mJoinLink" />
-
-                        <CopyButton Label="Copy link" Source="join-link" />
-                    </div>
 
                     @if (!this.Address.IsConfigured)
                     {
                         <div class="notice warn fine stack">
                             <p>
                                 <strong>Phones may not reach this site.</strong> No public address is
-                                configured, so links and the QR code use the address this browser opened
-                                the site at.
+                                configured, so the QR code uses the address this browser opened the
+                                site at.
                             </p>
 
                             <details>

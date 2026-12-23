@@ -9,16 +9,24 @@
                 </span>
             </Status>
 
-            <Actions>
-                <a class="button @(view.Topic.IsAcceptingResponses ? "primary" : null)"
-                   href="@($"/topics/{view.Topic.Code}/respond")">
-                    @(view.Topic.IsAcceptingResponses ? "Respond" : "Your responses")
-                </a>
+            <ChildContent>
+                <div class="controls links">
+                    <a href="@($"/topics/{view.Topic.Code}/respond")">
+                        @if (view.Topic.IsAcceptingResponses)
+                        {
+                            <strong>Respond</strong>
+                        }
+                        else
+                        {
+                            @:Your responses
+                        }
+                    </a>
 
-                <a class="button" href="@($"/topics/{view.Topic.Code}/present")">Present</a>
+                    <a href="@($"/topics/{view.Topic.Code}/present")">Present</a>
 
-                <a class="button" href="@($"/topics/{view.Topic.Code}/admin")">Admin</a>
-            </Actions>
+                    <a href="@($"/topics/{view.Topic.Code}/admin")">Admin</a>
+                </div>
+            </ChildContent>
         </PageHeader>
 
         @* Responses come first in reading order, so they take the inline start and come first

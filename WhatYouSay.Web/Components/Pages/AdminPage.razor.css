@@ -1,9 +1,5 @@
-.page-links {
-    gap: 0.5em 1em;
-}
-
 /* Signing out is a post, so it needs a button. It looks like the links beside it. */
-.page-links button {
+.links > form > button {
     padding: 0;
     text-decoration: underline;
     text-underline-offset: 0.15em;
@@ -67,11 +63,6 @@ section-menu a[aria-current] {
 
 .stack:has(> h3) {
     --stack-gap: 0.2em;
-}
-
-/* A link to copy gets a line of its own where it would otherwise be cut short. */
-.controls > input {
-    flex-basis: 13em;
 }
 
 /* Text to paste into a terminal or an assistant. */

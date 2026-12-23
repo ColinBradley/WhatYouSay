@@ -227,7 +227,7 @@ th {
 
 /* ---- Controls ------------------------------------------------------------ */
 
-button, .button {
+button {
     display: inline-flex;
     align-items: center;
     gap: var(--control-inner-gap);
@@ -238,11 +238,10 @@ button, .button {
     color: var(--text);
     font: inherit;
     line-height: 1.3;
-    text-decoration: none;
     cursor: pointer;
 }
 
-button:hover:not(:disabled), .button:hover {
+button:hover:not(:disabled) {
     border-color: var(--accent);
     color: var(--accent);
 }
@@ -252,14 +251,14 @@ button:disabled {
     cursor: not-allowed;
 }
 
-button.primary, .button.primary {
+button.primary {
     background: var(--accent-bg);
     border-color: var(--accent-bg);
     color: var(--accent-on);
     font-weight: 500;
 }
 
-button.primary:hover:not(:disabled), .button.primary:hover {
+button.primary:hover:not(:disabled) {
     filter: brightness(1.1);
     color: var(--accent-on);
 }
@@ -347,6 +346,11 @@ fieldset {
     gap: var(--control-outer-gap);
 }
 
+/* A row with links in it. They have no edges, so they need more space between them than buttons do. */
+.links {
+    gap: 0.5em 1em;
+}
+
 /* A field in a row of controls takes the slack; the buttons keep their own width. */
 .controls > input,
 .controls > textarea,
@@ -362,8 +366,8 @@ fieldset {
     align-items: start;
 }
 
-/* A button keeps its natural width; everything else fills the column. */
-.stack.wide > *:not(button):not(.button) {
+/* A link or button keeps its natural width; everything else fills the column. */
+.stack.wide > *:not(a, button) {
     width: 100%;
 }
 
@@ -382,7 +386,7 @@ fieldset {
     width: 100%;
 }
 
-.fields > *:not(button):not(.button) {
+.fields > *:not(a, button) {
     width: 100%;
 }
 
@@ -443,6 +447,11 @@ p.prose {
 .fine {
     font-size: var(--fine-size);
     color: var(--text-quiet);
+}
+
+p.fine {
+    max-width: var(--prose-measure);
+    text-wrap: pretty;
 }
 
 .loud {
@@ -694,9 +703,12 @@ dialog::backdrop {
 .present > .pane > .pane-head {
     position: sticky;
     inset-block-start: 0;
-    z-index: 1;
+    /* Above the hover controls that scroll under it. */
+    z-index: 3;
     padding-block-end: 0.5em;
     background: var(--page-bg);
+    /* Covers a sliver of scrolled text that shows above the heading where the display is scaled. */
+    box-shadow: 0 -2px var(--page-bg);
 }
 
 @media (max-width: 60em) {
