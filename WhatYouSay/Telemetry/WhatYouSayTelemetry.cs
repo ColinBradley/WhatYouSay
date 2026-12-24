@@ -14,7 +14,9 @@ public static class WhatYouSayTelemetry
     /// Stands in for the code of an anonymous topic. Spans and metrics carry timestamps,
     /// so tagging one with the code would turn the trace store into the per-topic
     /// submission log that anonymous mode gives up <see cref="Response.CreatedAt"/> to
-    /// avoid. Does not hide a lone anonymous topic's request timing.
+    /// avoid. Does not hide a lone anonymous topic's request timing. Does not hide the timing of
+    /// changes made while a page on the topic is open either, because the spans of that page's
+    /// reloads all link back to the page.
     /// </summary>
     public const string RedactedTopic = "(anonymous)";
 

@@ -295,6 +295,6 @@ public partial class TopicFeed : IDisposable
     private async Task<Topic> RequireTopicAsync(IServiceProvider services)
     {
         return await services.GetRequiredService<TopicService>().FindByCodeAsync(this.Code)
-            ?? throw new InvalidOperationException($"Topic {this.Code} no longer exists.");
+            ?? throw new InvalidOperationException("This topic no longer exists.");
     }
 }
