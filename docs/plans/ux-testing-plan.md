@@ -74,10 +74,12 @@ A modifier changes the device. Without one, a persona uses a laptop with a mouse
 
 ## Running a round
 
-A **facilitator** agent, which does know the project, runs each round:
+A round runs in one Claude cloud thread, which is the **facilitator** and does know the project. The site, the browsers and the persona agents all run inside that thread's container, so they reach the site at `localhost`. Separate threads have separate containers, so a persona in another thread couldn't open the site without putting it on the internet.
+
+The facilitator's steps are:
 
 1. Agree the mix with the maintainer, and commit it as the round's `plan.md`.
-2. Start a local copy of the site from a known commit, with an empty database.
+2. Install the .NET SDK, then publish and start the site from a known commit, with an empty database.
 3. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
 4. Press every control on every page, and record any that do nothing visible or not what they say. Personas only press the controls on their own route.
 5. Repeat each problem by hand, and drop any that can't be reproduced.
@@ -85,11 +87,14 @@ A **facilitator** agent, which does know the project, runs each round:
 
 ### Keeping agents blind
 
-Each persona runs as a separate `claude -p` process, in an empty folder outside the repository. It has a browser and no other tools. Agents started inside the repository could read about the site.
+Each persona runs as a [subagent](https://code.claude.com/docs/en/sub-agents). It starts with its own empty conversation, and its definition does two things:
+
+- `tools` allows only the browser, so it can't read the repository or search the web.
+- `omitClaudeMd: true` leaves out the project's instructions, which describe the site.
 
 Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. The exception is `screen-reader`, which works from that text alone. This only approximates a real screen reader.
 
-[Playwright MCP](https://github.com/microsoft/playwright-mcp) provides the browser. Its screenshots don't show `title` tooltips, so the facilitator checks those by hand.
+[Playwright MCP](https://github.com/microsoft/playwright-mcp) lets each agent click, type and take screenshots in its own Chromium. Claude's built-in browser runs in the desktop app rather than in the cloud. It also has one shared profile, so every persona would look like the same person to the site. Playwright's screenshots don't show `title` tooltips, so the facilitator checks those by hand.
 
 ## What is stored
 
@@ -134,6 +139,8 @@ A finding has a number, the page, what happened, the evidence and a status. The 
 | UX-4 | First full round, with its mix agreed first |
 | UX-5 | Repeat the same mix after fixes, and compare the results tables |
 
-UX-1 has to find how to run an agent without personal instructions or memory on a subscription. `--bare` skips them, but it [needs an API key](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode).
+UX-1 also has to confirm that a persona subagent really is blind, and that its browser keeps its cookies for a return visit.
 
-Rounds run on the maintainer's computer, and only when the maintainer asks for one.
+A trial in a cloud container has already published the site, started it with an empty database, and passed a topic and a response between two separate browsers. No persona agent was involved.
+
+Rounds only run when the maintainer asks for one.
