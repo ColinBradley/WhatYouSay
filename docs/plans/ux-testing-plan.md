@@ -16,7 +16,7 @@ Feelings, taste and overall impressions are out of scope, because an agent can't
 
 | Question | Recorded for each action | Counts as a finding |
 |---|---|---|
-| Worked out | The words or control on the page that led to the action | Nothing on the page pointed to the right action, or something pointed to a wrong one |
+| Worked out | The words or control on the page that led to the action, and any ambiguity | The page left an ambiguity, or pointed to a wrong action |
 | Works | What the agent expected, and what changed on the page | Nothing visible changed, the result didn't match the label, or an error appeared |
 | Steps | Every click, tap and page opened | The shortest route takes more than one step, or the agent took more than the shortest route |
 
@@ -24,7 +24,15 @@ Filling in a form's fields isn't a step, but the number of fields is recorded. T
 
 Whether something can be worked out still needs some judgement. So three fresh agents try each task, and the result is how many of them finished it.
 
-An **ambiguity** is a point where the page didn't make the next action clear. Either several controls seemed to fit, or none did. The agent logs each one before it acts, with the options it was choosing between, even if it then guesses right.
+An **ambiguity** is a point where the page leaves the agent unsure of one of these:
+
+- **What to do next.** Several controls seem to fit, or none does.
+- **What a control will do**, before pressing it.
+- **What is happening now.** Something may be loading, waiting for someone else, or not working.
+- **When something will happen**, such as when a summary will appear.
+- **Whether it worked, and whether the task is finished.**
+
+The agent logs each ambiguity when it arises, with its kind and what the page did say. It counts even if the agent then guesses right. After each task, the agent also says whether it thinks it finished, and the facilitator checks that against what really happened.
 
 ## Building a round
 
