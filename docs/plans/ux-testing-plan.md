@@ -43,31 +43,34 @@ Responders get exactly the link that the creator chose to send.
 
 ### Personas
 
-A persona is a role. It has no name, age or backstory.
+A persona is one way of using a website, and its name says which. It has no job, age or backstory. Any persona can be a creator or a responder.
 
-| Persona | Role |
+| Persona | Rule |
 |---|---|
-| `organiser` | Creates the topic, for a group they know |
-| `presenter` | Creates the topic, for an audience in the room |
-| `responder` | Only answers |
+| `careful-reader` | Looks at the whole page before acting |
+| `small-print-skipper` | Never sees the small explanatory text, because it is hidden |
+| `first-option-clicker` | Takes the first control that seems to fit, without looking further |
+| `non-techie` | Can't use a technical term unless the page explains it |
+| `techie` | Knows web apps and AI assistants |
+
+Asking an agent to skim or misunderstand doesn't work, because it still reads everything it is shown. So a persona limits what the agent sees or may act on wherever possible. `non-techie` is the weakest, because it relies on the agent following an instruction.
 
 ### Modifiers
 
-A modifier changes the conditions for one persona. Without any, a persona uses a laptop with a mouse and knows everyday websites.
+A modifier changes the device. Without one, a persona uses a laptop with a mouse.
 
 | Modifier | Effect |
 |---|---|
 | `phone` | Phone-sized touch screen |
 | `keyboard` | No mouse |
 | `screen-reader` | No mouse or screenshots, only the text that a screen reader would get |
-| `technical` | Also knows web apps and AI assistants |
 
 ### Example round
 
 | Scenario | Creator | Responders |
 |---|---|---|
-| `ask-and-answer` | `organiser` | `responder` + `phone`, `responder` + `screen-reader` |
-| `big-screen` | `presenter` + `technical` | `responder` + `phone`, `responder` + `keyboard` |
+| `ask-and-answer` | `non-techie` | `small-print-skipper` + `phone`, `careful-reader` + `screen-reader` |
+| `big-screen` | `techie` | `first-option-clicker` + `phone`, `non-techie` + `keyboard` |
 
 ## Running a round
 
@@ -101,7 +104,7 @@ ux-testing/
     plan.md             The mix, committed before the round runs
     results.md          Commit, model and results table
     ask-and-answer/
-      responder-phone-1/    Persona, modifiers and attempt number
+      small-print-skipper-phone-1/    Persona, modifiers and attempt number
         log.md          Each action, with its evidence
         screenshots/
 ```
@@ -112,7 +115,7 @@ The results table has one row per task and persona. These numbers are invented:
 
 | Task | Persona | Finished | Shortest route | Steps taken | Findings |
 |---|---|---|---|---|---|
-| Read everyone's answers | `organiser` | 1 of 3 | 3 | 5, 9, 12 | UXF-4 |
+| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | UXF-4 |
 
 A finding has a number, the page, what happened, the evidence and a status. Colin decides which ones to fix.
 
@@ -127,7 +130,7 @@ A finding has a number, the page, what happened, the evidence and a status. Coli
 |---|---|
 | UX-1 | Set-up: a clean site, one blind agent and its log |
 | UX-2 | Scenario, persona and modifier files |
-| UX-3 | Pilot of `ask-and-answer` with `organiser` and `responder` + `phone`, which also measures time and usage |
+| UX-3 | Pilot of `ask-and-answer` with `non-techie` and `small-print-skipper` + `phone`, which also measures time and usage |
 | UX-4 | First full round, with its mix agreed first |
 | UX-5 | Repeat the same mix after fixes, and compare the results tables |
 
