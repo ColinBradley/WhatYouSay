@@ -37,7 +37,8 @@ public sealed partial class TopicLiveUpdates
     /// </summary>
     /// <remarks>
     /// Calls to one subscriber never overlap. Changes that arrive while one call runs lead to
-    /// one more call between them, not one each.
+    /// one more call between them, not one each. Each call's trace links to the activity that is
+    /// current here, so subscribe from the subscriber's own page.
     /// </remarks>
     public IDisposable Subscribe(Guid topicId, Func<Task> onChanged)
     {
@@ -81,11 +82,11 @@ public sealed partial class TopicLiveUpdates
         }
     }
 
-    private async Task CallAsync(Func<Task> onChanged, IReadOnlyList<ActivityLink> causes)
+    private async Task CallAsync(Func<Task> onChanged, IReadOnlyList<ActivityLink> links)
     {
         await mReloadSlots.WaitAsync();
 
-        using var activity = WebTelemetry.Source.Start(links: causes);
+        using var activity = WebTelemetry.Source.Start(links: links);
 
         try
         {
@@ -132,6 +133,9 @@ public sealed partial class TopicLiveUpdates
 
         private readonly Lock mGate = new();
 
+        /// <summary>The activity on the subscriber's own page that subscribed. Null when there was none.</summary>
+        private readonly ActivityLink? mSubscriber;
+
         /// <summary>The activities that published the changes that the next call covers.</summary>
         private List<ActivityLink> mCauses = [];
 
@@ -145,6 +149,7 @@ public sealed partial class TopicLiveUpdates
         {
             mOwner = owner;
             mOnChanged = onChanged;
+            mSubscriber = LinkToCurrent("subscriber");
             this.TopicId = topicId;
         }
 
@@ -155,9 +160,10 @@ public sealed partial class TopicLiveUpdates
         /// running, this only marks another one as due.
         /// </summary>
         /// <remarks>
-        /// Each call has a trace of its own, linked to the activities that published the changes.
-        /// Otherwise a failure on one viewer's page would appear in the trace of whoever made the
-        /// change.
+        /// Each call has a trace of its own. Otherwise a failure on one viewer's page would appear
+        /// in the trace of whoever made the change. The trace links to the activities that
+        /// published the changes and to the subscriber's page. The <c>link.role</c> attribute
+        /// tells those links apart.
         /// </remarks>
         public void Schedule()
         {
@@ -170,9 +176,9 @@ public sealed partial class TopicLiveUpdates
 
                 mIsPending = true;
 
-                if (Activity.Current is { } cause)
+                if (LinkToCurrent("cause") is { } cause)
                 {
-                    mCauses.Add(new ActivityLink(cause.Context));
+                    mCauses.Add(cause);
                 }
 
                 if (mIsRunning)
@@ -203,34 +209,43 @@ public sealed partial class TopicLiveUpdates
 
         private async Task RunAsync()
         {
-            while (this.TryTakePending(out var causes))
+            while (this.TryTakePending(out var links))
             {
-                await mOwner.CallAsync(mOnChanged, causes);
+                await mOwner.CallAsync(mOnChanged, links);
             }
         }
 
         /// <summary>
-        /// Returns true when a call is due, and clears the mark. <paramref name="causes"/> then
-        /// holds a link to each activity that published a change for that call to cover.
+        /// Returns true when a call is due, and clears the mark. <paramref name="links"/> then
+        /// holds the links for that call's trace.
         /// </summary>
-        private bool TryTakePending([NotNullWhen(true)] out IReadOnlyList<ActivityLink>? causes)
+        private bool TryTakePending([NotNullWhen(true)] out IReadOnlyList<ActivityLink>? links)
         {
             lock (mGate)
             {
                 if (mIsPending && !mIsDisposed)
                 {
-                    causes = mCauses;
+                    // The subscriber goes first, because exporters drop links past a limit.
+                    links = mSubscriber is { } subscriber ? [subscriber, .. mCauses] : mCauses;
                     mCauses = [];
                     mIsPending = false;
 
                     return true;
                 }
 
-                causes = null;
+                links = null;
                 mIsRunning = false;
 
                 return false;
             }
+        }
+
+        /// <summary>Null when no activity is current.</summary>
+        private static ActivityLink? LinkToCurrent(string role)
+        {
+            return Activity.Current is { } current
+                ? new ActivityLink(current.Context, new ActivityTagsCollection() { ["link.role"] = role })
+                : null;
         }
     }
 }
