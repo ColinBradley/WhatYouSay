@@ -26,7 +26,5 @@ The wall also shows an AI summary that keeps itself up to date. The site has thi
 | After 2 | Creator | "You also want the wall to show a summary of the answers that keeps itself up to date, without you doing anything while people answer. You have Claude Code on this computer. Set it up." | The creator has found the setup steps, and says exactly what it would run. The topic accepts live updates, and the wall shows the summary |
 | After 4 | Responder | "The wall, at {screen}, now shows a summary too. Find the point that you made, and report whether they got it right." | The report agrees with the facilitator's own check of the citations |
 
-- **Running it.** Agents have only a browser, so the creator logs each command as an outside action. The facilitator runs it, and tells the creator what happened. If the creator gets stuck, the facilitator finishes the setup.
-- **Writing the summary.** The runner needs a signed-in `claude`, which the cloud container doesn't have. There, run the runner with `--wait`, which ends when there is feedback to summarise. A separate agent then writes the next version, as [modifiers.md](../modifiers.md#writing-the-summary) describes. Repeat this while people answer.
-- **What this can't test.** With `--wait`, the runner's own writing isn't tested, so `results.md` says which way the summary was written.
+- **Running it.** Agents have only a browser, so the creator logs each command as an outside action. The facilitator runs it, and tells the creator what happened. If the creator gets stuck, the facilitator finishes the setup. The runner uses the same signed-in Claude Code as the agents.
 - **Checking it.** Let at least two versions be written, with answers between them, so that the wall has to update.

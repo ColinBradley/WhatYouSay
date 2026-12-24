@@ -46,7 +46,7 @@ The default, when a persona has no device modifier.
 
 Applies to a whole round, and works with any scenario except `break-in`. Each responder returns once a summary has been written.
 
-`big-screen` has [its own version](scenarios/big-screen.md#with-with-summary), where the summary updates on the wall while people answer. There, only [Before the round](#before-the-round) and [Writing the summary](#writing-the-summary) apply.
+`big-screen` has [its own version](scenarios/big-screen.md#with-with-summary), where the summary updates on the wall while people answer. There, the runner writes the summary, so only [Before the round](#before-the-round) applies.
 
 In `change-answer`, the summary and the return visit come after the answers are changed and before they are removed. Otherwise there would be nothing to summarise.
 
@@ -69,7 +69,7 @@ In `change-answer`, the summary and the return visit come after the answers are 
 
 ### Writing the summary
 
-Once every answer is in, or whenever the wall needs a new version in `big-screen`, a separate agent writes the summary from the prompt that the site gives out. It gets only that prompt, and a tool that can make requests to the site. In the `summary` scenario, the creator arranges this. Otherwise, or if the creator gets stuck, the facilitator does.
+Once every answer is in, a separate agent writes the summary from the prompt that the site gives out. It gets only that prompt, and a tool that can make requests to the site. In the `summary` scenario, the creator arranges this. Otherwise, or if the creator gets stuck, the facilitator does.
 
 ### The return visit
 

@@ -45,7 +45,7 @@ These are example mixes:
 
 ## Running a round
 
-A round runs in one Claude cloud thread, which is the **facilitator** and does know the project. The site, the browsers and the persona agents all run inside that thread's container, so they reach the site at `localhost`. Separate threads have separate containers, so a persona in another thread couldn't open the site without putting it on the internet.
+One Claude session is the **facilitator**, and does know the project. The site, the browsers and the persona agents all run on the same computer as the facilitator, so they reach the site at `localhost`. That computer needs a signed-in Claude Code, which a cloud container doesn't have. So a round runs on the maintainer's computer, in a temporary folder with its own Git worktree.
 
 The facilitator's steps are:
 
@@ -90,14 +90,25 @@ Each scenario says when a task is done. The facilitator checks it on the site, w
 
 ### Keeping agents blind
 
-Each persona runs as a [subagent](https://code.claude.com/docs/en/sub-agents). It starts with its own empty conversation, and its definition does two things:
+Each persona runs as its own [`claude -p`](https://code.claude.com/docs/en/headless) process, so it shares nothing with the facilitator. A subagent isn't blind: in a project thread, a trial one could see the maintainer's messages about the testing.
 
-- `tools` allows only the browser and the [log tools](#the-log), so it can't read the repository or search the web.
-- `omitClaudeMd: true` leaves out the project's instructions, which describe the site.
+Start the agent from an empty folder, with its prompt on stdin:
+
+```bash
+claude -p --output-format stream-json --verbose --tools "" --strict-mcp-config --mcp-config mcp.json --disable-slash-commands --setting-sources "" --system-prompt "You use a website in a browser, and keep a log as you go. Your instructions are in the message you are given." --allowedTools <the device's tools and the log's> --disallowedTools <every other browser tool>
+```
+
+- `mcp.json` holds the agent's browser server, named `browser`, and its [log server](#the-log), named `log`.
+- `--tools ""` removes the built-in tools, so the agent can't read files or search the web. `--setting-sources ""` leaves out `CLAUDE.md` and saved settings.
+- First clear every environment variable that starts with `CLAUDE`, `ANTHROPIC_`, `MCP_` or `AI_AGENT`, because the agent would inherit them from the facilitator.
+- The first line of the output lists the agent's tools. Stop if it shows any that the device doesn't allow.
+- An agent that returns is a new process with the same browser profile.
+
+**Private details.** Claude Code tells every agent the email address of the signed-in account. An agent can also see the paths of its folders and screenshots, which may contain a user name. Put its folders outside the user's own. Before committing a log, check it for the email address and the user name, because this repository is public.
 
 Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. The exception is `screen-reader`, which works from that text alone. This only approximates a real screen reader.
 
-[Playwright MCP](https://github.com/microsoft/playwright-mcp) lets each agent click, type and take screenshots in its own Chromium. Claude's built-in browser runs in the desktop app rather than in the cloud. It also has one shared profile, so every persona would look like the same person to the site. Playwright's screenshots don't show `title` tooltips, so the facilitator checks those by hand.
+[Playwright MCP](https://github.com/microsoft/playwright-mcp) lets each agent click, type and take screenshots in its own Chromium. Claude's built-in browser has one shared profile, so every persona would look like the same person to the site. Playwright's screenshots don't show `title` tooltips, so the facilitator checks those by hand.
 
 ### The log
 
@@ -117,11 +128,11 @@ dotnet run ux-testing/session-log.cs -- ux-testing/rounds/2027-01-15_ask-and-ans
 
 The server counts the steps, fields, ambiguities and unexpected results for each task, and copies the screenshots that the agent attached. It also writes `log.jsonl`, which it reads when an agent returns. Git ignores `log.jsonl`, so keep the session's folder until the round is over.
 
-The agent decides what to log, so compare the log with the agent's browser calls before using its counts.
+The agent decides what to log, so compare the log with the browser calls in the agent's raw output before using its counts.
 
 ### Tracing
 
-Every scenario is also recorded from the server's side, so that a log says what the agent did and the traces say what the site did in response. The site already exports OpenTelemetry traces. The facilitator collects them with [NekoTrace](https://github.com/ColinBradley/NekoTrace), and reads them through its MCP server or its command line tool. Each round clones and builds the latest NekoTrace `main`, because GitHub release downloads are blocked in the cloud container. `results.md` records its version and commit.
+Every scenario is also recorded from the server's side, so that a log says what the agent did and the traces say what the site did in response. The site already exports OpenTelemetry traces. The facilitator collects them with [NekoTrace](https://github.com/ColinBradley/NekoTrace), and reads them through its MCP server or its command line tool. Each round clones and builds the latest NekoTrace `main`. `results.md` records its version and commit.
 
 **Telling agents apart.** Each agent's browser sends its session name, such as `small-print-skipper-phone-1`, as its user agent. Requests record the user agent, so NekoTrace can filter by it. Form handlers, button presses and live connections have traces of their own, which don't record it. Those traces link back to the request that they came from, directly or through one other trace. A script follows the links in the saved traces and lists each agent's traces, so responders can run at the same time.
 

@@ -9,7 +9,7 @@ No round has run yet.
 The first test goes from nothing to one useful round:
 
 1. **Write the files.** Add the scenarios, personas and modifiers, and the script that writes the logs. These are in [ux-testing](../../ux-testing/README.md).
-2. **Check the set-up with one agent.** Confirm that it is blind, that it has only the browser, and that its browser keeps its cookies for a return visit. Fix any problem here before going further.
+2. **Check the set-up with one agent.** Confirm that it is blind, that it has only the browser and the log tools, and that its browser keeps its cookies for a return visit. Fix any problem here before going further. This passed on 24 December 2026, with `small-print-skipper` + `phone`: it knew nothing about the site, had only the browser and the log tools, and changed its own earlier answer when it returned. Subagents weren't blind, so agents run as separate [`claude -p` processes](../../ux-testing/README.md#keeping-agents-blind). Each visit took about 30 seconds and cost up to $0.14 at list prices.
 3. **Run a small round.** Use `ask-and-answer`, with `non-techie` as the creator and `small-print-skipper` + `phone` as a responder. Record how long it takes and how much usage it needs.
 4. **Review it with the maintainer.** Change whatever didn't work, and use the time and usage to choose what to run next.
 

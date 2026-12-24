@@ -22,7 +22,7 @@ Quoted text goes to the agent. The set-up is for the facilitator.
 
 When an agent comes back to the site, replace the first paragraph with this one:
 
-> You are using a website in a browser. You have used it before, and your log from then is below. Go only by that and by what its pages show you, and don't guess at addresses.
+> You are using a website in a browser. You have used it before, and your log from then is below. Go only by that and by what its pages show you, and don't guess at addresses. If your task gives you an address, start there, not at one from your log.
 
 `hacker` gets its own text instead of this one.
 
