@@ -24,49 +24,67 @@ Filling in a form's fields isn't a step, but the number of fields is recorded. T
 
 Whether something can be worked out still needs some judgement. So three fresh agents try each task, and the result is how many of them finished it.
 
-## Tasks
+## Building a round
 
-Agents get the goal in everyday words, without the site's own terms.
+A round mixes three kinds of reusable part. Each round's mix is written down and committed before it runs.
 
-| Task | Starts from |
+### Scenarios
+
+A scenario is a list of tasks. Agents get each task in everyday words, without the site's own terms.
+
+| Scenario | Creator's tasks | Responders' tasks |
+|---|---|---|
+| `ask-and-answer` | Ask a group a question, send them a link, read the answers, stop taking answers | Answer the question |
+| `change-answer` | Ask a group a question, send them a link | Answer, then come back to change the answer and remove it |
+| `big-screen` | Ask a group a question, show it on a big screen | Answer the question |
+| `summary` | Ask a group a question, send them a link, get a summary of the answers | Answer the question |
+
+Responders get exactly the link that the creator chose to send.
+
+### Personas
+
+A persona is a role. It has no name, age or backstory.
+
+| Persona | Role |
 |---|---|
-| Ask a group a question | Home page |
-| Send the others a link where they can answer | The new topic |
-| Answer the question | The link that was sent |
-| Change an answer, then remove it | The same link, later |
-| Read everyone's answers | The creator's browser, later |
-| Stop taking answers | The creator's browser, later |
-| Show the question on a big screen | The creator's browser |
-| Get a summary of the answers | The creator's browser |
+| `organiser` | Creates the topic, for a group they know |
+| `presenter` | Creates the topic, for an audience in the room |
+| `responder` | Only answers |
 
-## Personas
+### Modifiers
 
-A persona is a role and what the agent has to work with. It has no name, age or backstory.
+A modifier changes the conditions for one persona. Without any, a persona uses a laptop with a mouse and knows everyday websites.
 
-| Persona | Does | Device | Knows |
-|---|---|---|---|
-| `organiser` | Asks the question and reads the answers | Laptop | Everyday websites |
-| `presenter` | Asks the question and shows it on a big screen | Laptop | Web apps and AI assistants |
-| `responder-phone` | Only answers | Phone | Links and simple forms |
-| `responder-keyboard` | Only answers | Laptop, keyboard only | Web apps |
+| Modifier | Effect |
+|---|---|
+| `phone` | Phone-sized touch screen |
+| `keyboard` | No mouse |
+| `screen-reader` | No mouse or screenshots, only the text that a screen reader would get |
+| `technical` | Also knows web apps and AI assistants |
 
-Each topic has one `organiser` or `presenter`, and both kinds of responder. Responders get exactly the link that the topic's creator chose to send.
+### Example round
+
+| Scenario | Creator | Responders |
+|---|---|---|
+| `ask-and-answer` | `organiser` | `responder` + `phone`, `responder` + `screen-reader` |
+| `big-screen` | `presenter` + `technical` | `responder` + `phone`, `responder` + `keyboard` |
 
 ## Running a round
 
 A **facilitator** agent, which does know the project, runs each round:
 
-1. Start a local copy of the site from a known commit, with an empty database.
-2. Run the `organiser` and `presenter`, then the responders, then the return visits. Each persona keeps their own browser profile, because the site recognises people by cookie.
-3. Press every control on every page, and record any that do nothing visible or not what they say. Personas only press the controls on their own route.
-4. Repeat each problem by hand, and drop any that can't be reproduced.
-5. Write up the results.
+1. Agree the mix with Colin, and commit it as the round's `plan.md`.
+2. Start a local copy of the site from a known commit, with an empty database.
+3. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
+4. Press every control on every page, and record any that do nothing visible or not what they say. Personas only press the controls on their own route.
+5. Repeat each problem by hand, and drop any that can't be reproduced.
+6. Write up the results.
 
 ### Keeping agents blind
 
 Each persona runs as a separate `claude -p` process, in an empty folder outside the repository. It has a browser and no other tools. Agents started inside the repository could read about the site.
 
-Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. `responder-keyboard` also works from screenshots, but only has the keyboard.
+Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. The exception is `screen-reader`, which works from that text alone. This only approximates a real screen reader.
 
 [Playwright MCP](https://github.com/microsoft/playwright-mcp) provides the browser. Its screenshots don't show `title` tooltips, so the facilitator checks those by hand.
 
@@ -76,22 +94,25 @@ Agents work from screenshots and click by position. The page's underlying text w
 ux-testing/
   README.md             How to run a round
   findings.md           Every finding, with its status
+  scenarios/            One file each, such as ask-and-answer.md
   personas.md
-  tasks.md
+  modifiers.md
   rounds/2027-01-15/
-    README.md           Commit, model and results table
-    organiser-1/       Role and attempt number
-      log.md            Each action, with its evidence
-      screenshots/
+    plan.md             The mix, committed before the round runs
+    results.md          Commit, model and results table
+    ask-and-answer/
+      responder-phone-1/    Persona, modifiers and attempt number
+        log.md          Each action, with its evidence
+        screenshots/
 ```
 
 A script writes `log.md` from the agent's output, so the facilitator can't reword it. Raw output, browser profiles and databases stay out of Git, because they are large and hold cookies and tokens.
 
-The results table has one row per task. These numbers are invented:
+The results table has one row per task and persona. These numbers are invented:
 
-| Task | Finished | Shortest route | Steps taken | Findings |
-|---|---|---|---|---|
-| Read everyone's answers | 1 of 3 | 3 | 5, 9, 12 | UXF-4 |
+| Task | Persona | Finished | Shortest route | Steps taken | Findings |
+|---|---|---|---|---|---|
+| Read everyone's answers | `organiser` | 1 of 3 | 3 | 5, 9, 12 | UXF-4 |
 
 A finding has a number, the page, what happened, the evidence and a status. Colin decides which ones to fix.
 
@@ -105,10 +126,10 @@ A finding has a number, the page, what happened, the evidence and a status. Coli
 | ID | Deliverable |
 |---|---|
 | UX-1 | Set-up: a clean site, one blind agent and its log |
-| UX-2 | Persona and task files |
-| UX-3 | Pilot with `organiser` and `responder-phone`, which also measures time and usage |
-| UX-4 | First full round |
-| UX-5 | Repeat after fixes, and compare the results tables |
+| UX-2 | Scenario, persona and modifier files |
+| UX-3 | Pilot of `ask-and-answer` with `organiser` and `responder` + `phone`, which also measures time and usage |
+| UX-4 | First full round, with its mix agreed first |
+| UX-5 | Repeat the same mix after fixes, and compare the results tables |
 
 UX-1 has to find how to run an agent without personal instructions or memory on a subscription. `--bare` skips them, but it [needs an API key](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode).
 
