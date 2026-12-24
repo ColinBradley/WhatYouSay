@@ -135,7 +135,7 @@ Agents work from screenshots and click by position. The page's underlying text w
 
 ### Tracing
 
-Every scenario is also recorded from the server's side, so that a log says what the agent did and the traces say what the site did in response. The site already exports OpenTelemetry traces. The facilitator collects them with [NekoTrace](https://github.com/ColinBradley/NekoTrace), and reads them through its MCP server or its command line tool.
+Every scenario is also recorded from the server's side, so that a log says what the agent did and the traces say what the site did in response. The site already exports OpenTelemetry traces. The facilitator collects them with [NekoTrace](https://github.com/ColinBradley/NekoTrace), and reads them through its MCP server or its command line tool. Each round clones and builds the latest NekoTrace `main`, because GitHub release downloads are blocked in the cloud container. `results.md` records its version and commit.
 
 **Telling agents apart.** Each agent's browser sends its session name, such as `small-print-skipper-phone-1`, as its user agent. Requests record the user agent, so NekoTrace can filter by it. Live updates and form handlers run in traces of their own, which don't record it. Agents therefore run one at a time, and each log entry has a time, so those traces can be matched by when they happened. They do link to the request that they came from, but NekoTrace doesn't currently keep the trace that a link points to.
 
@@ -160,7 +160,7 @@ ux-testing/
   rounds/
     2027-01-15_ask-and-answer_01/       Date, scenario and number
       plan.md           The mix, committed before the round runs
-      results.md        Commit, model, results table and notes
+      results.md        Commits, model, results table and notes
       small-print-skipper-phone-1/      Persona, modifiers and attempt number
         log.md          Each action with its evidence, then notes
         screenshots/    Only if something went wrong
