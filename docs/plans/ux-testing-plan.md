@@ -111,10 +111,24 @@ ux-testing/
     ask-and-answer/
       small-print-skipper-phone-1/    Persona, modifiers and attempt number
         log.md          Each action, with its evidence
-        screenshots/
+        screenshots/    Only if something went wrong
 ```
 
 A script writes `log.md` from the agent's output, so the facilitator can't reword it. Raw output, browser profiles and databases stay out of Git, because they are large and hold cookies and tokens.
+
+### Screenshots
+
+Agents look at the page constantly, but those images are thrown away. A screenshot is kept only when one of these happens:
+
+- The agent can't tell what to do next, or has to guess.
+- A control does nothing, or does something its label didn't suggest.
+- An error appears.
+- Something looks broken, such as cut-off or overlapping text.
+- The agent gives up on a task.
+
+Each problem gets one screenshot, or a before and after when the change is the point. Its log entry says what to look at. Pages that behave as expected are never kept, so a session without problems has no pictures.
+
+### Results
 
 The results table has one row per task and persona. These numbers are invented:
 
