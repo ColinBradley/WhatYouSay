@@ -17,7 +17,7 @@ Feelings, taste and overall impressions are out of scope, because an agent can't
 | Question | Recorded for each action | Counts as a finding |
 |---|---|---|
 | Worked out | The words or control on the page that led to the action, and any ambiguity | The page left an ambiguity, or pointed to a wrong action |
-| Works | What the agent expected, and what changed on the page | Nothing visible changed, the result didn't match the label, or an error appeared |
+| Works | What the agent expected, and what changed on the page | Nothing visible changed, the result was unexpected, or an error appeared |
 | Steps | Every click, tap and page opened | The shortest route takes more than one step, or the agent took more than the shortest route |
 
 Filling in a form's fields isn't a step, but the number of fields is recorded. The facilitator works out the shortest route from the site itself.
@@ -33,6 +33,15 @@ An **ambiguity** is a point where the page leaves the agent unsure of one of the
 - **Whether it worked, and whether the task is finished.**
 
 The agent logs each ambiguity when it arises, with its kind and what the page did say. It counts even if the agent then guesses right. After each task, the agent also says whether it thinks it finished, and the facilitator checks that against what really happened.
+
+An **unexpected result** is a mismatch between what the agent expected and what happened. The agent writes down what it expects before it presses a control, so it can't adjust the expectation afterwards. Then it compares the two.
+
+Agents may not be surprised by everything that would surprise a person. So the facilitator also checks these fixed rules for every control, whatever the agents said:
+
+- Deleting or withdrawing something asks first, or can be undone.
+- Anything that can't be undone says so before it happens.
+- Anything that other people will see says so before it happens.
+- Nothing that someone typed is lost without a warning.
 
 ## Building a round
 
@@ -91,7 +100,7 @@ The facilitator's steps are:
 1. Agree the mix with the maintainer, and commit it as the round's `plan.md`.
 2. Install the .NET SDK, then publish and start the site from a known commit, with an empty database.
 3. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
-4. Press every control on every page, and record any that do nothing visible or not what they say. Personas only press the controls on their own route.
+4. Press every control on every page, and check each one against its label and the fixed rules. Personas only press the controls on their own route.
 5. Repeat each problem by hand, and drop any that can't be reproduced.
 6. Write up the results.
 
@@ -131,7 +140,7 @@ A script writes `log.md` from the agent's output, so the facilitator can't rewor
 Agents look at the page constantly, but those images are thrown away. A screenshot is kept only when one of these happens:
 
 - The agent meets an ambiguity.
-- A control does nothing, or does something its label didn't suggest.
+- A control does nothing, or has an unexpected result.
 - An error appears.
 - Something looks broken, such as cut-off or overlapping text.
 - The agent gives up on a task.
@@ -142,11 +151,11 @@ Each problem gets one screenshot, or a before and after when the change is the p
 
 The results table has one row per task and persona. These numbers are invented:
 
-| Task | Persona | Finished | Shortest route | Steps taken | Ambiguities | Findings |
-|---|---|---|---|---|---|---|
-| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | 1, 2, 4 | UXF-4 |
+| Task | Persona | Finished | Shortest route | Steps taken | Ambiguities | Unexpected results | Findings |
+|---|---|---|---|---|---|---|---|
+| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | 1, 2, 4 | 0, 0, 1 | UXF-4 |
 
-Steps and ambiguities have one number for each attempt. Each ambiguity is described in that attempt's log.
+Steps, ambiguities and unexpected results have one number for each attempt. That attempt's log describes each one.
 
 A finding has a number, the page, what happened, the evidence and a status. The maintainer decides which ones to fix.
 
