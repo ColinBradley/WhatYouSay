@@ -24,6 +24,8 @@ Filling in a form's fields isn't a step, but the number of fields is recorded. T
 
 Whether something can be worked out still needs some judgement. So three fresh agents try each task, and the result is how many of them finished it.
 
+An **ambiguity** is a point where the page didn't make the next action clear. Either several controls seemed to fit, or none did. The agent logs each one before it acts, with the options it was choosing between, even if it then guesses right.
+
 ## Building a round
 
 A round mixes three kinds of reusable part. Each round's mix is written down and committed before it runs.
@@ -120,7 +122,7 @@ A script writes `log.md` from the agent's output, so the facilitator can't rewor
 
 Agents look at the page constantly, but those images are thrown away. A screenshot is kept only when one of these happens:
 
-- The agent can't tell what to do next, or has to guess.
+- The agent meets an ambiguity.
 - A control does nothing, or does something its label didn't suggest.
 - An error appears.
 - Something looks broken, such as cut-off or overlapping text.
@@ -132,9 +134,11 @@ Each problem gets one screenshot, or a before and after when the change is the p
 
 The results table has one row per task and persona. These numbers are invented:
 
-| Task | Persona | Finished | Shortest route | Steps taken | Findings |
-|---|---|---|---|---|---|
-| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | UXF-4 |
+| Task | Persona | Finished | Shortest route | Steps taken | Ambiguities | Findings |
+|---|---|---|---|---|---|---|
+| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | 1, 2, 4 | UXF-4 |
+
+Steps and ambiguities have one number for each attempt. Each ambiguity is described in that attempt's log.
 
 A finding has a number, the page, what happened, the evidence and a status. The maintainer decides which ones to fix.
 
