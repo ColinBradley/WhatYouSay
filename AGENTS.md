@@ -1,6 +1,6 @@
 # WhatYouSay
 
-Blazor Server, EF Core, SQLite. Next development plan: [Live feedback and presentation](docs/plans/live-feedback-plan.md). Original design and build history: [Original plan](docs/plans/original-plan.md). Plan for testing the site with personas: [UX testing](docs/plans/ux-testing-plan.md).
+Blazor Server, EF Core, SQLite. Next development plan: [Live feedback and presentation](docs/plans/live-feedback-plan.md). Original design and build history: [Original plan](docs/plans/original-plan.md). Testing the site with personas: [UX testing](ux-testing/README.md).
 
 This file is for general advice, not a log of changes. It has broad descriptions and important points. Don't describe something here that could be a comment in a code file.
 
@@ -19,6 +19,7 @@ Guidance that only applies to one part of the tree lives beside it, and is loade
 | `WhatYouSay.Web` | Blazor Server front end and the summariser REST API |
 | `WhatYouSay.Tests` | References `WhatYouSay` only, never the web project |
 | `runner` | `runner.cs`, the presenter's live summary runner: a .NET 10 file-based app with no package references, which the web project embeds and serves at `/runner.cs`. Not in the solution, so check it with `dotnet build runner/runner.cs`. It must also build outside the repo. |
+| `ux-testing` | Scenarios and personas for testing the site, and `session-log.cs`, the file-based app that agents log with. Not in the solution, so check it with `dotnet build ux-testing/session-log.cs`. |
 
 ## Code style
 
