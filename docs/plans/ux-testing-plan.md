@@ -34,31 +34,30 @@ Agents get the goal in everyday words, without the site's own terms.
 | Send the others a link where they can answer | The new topic |
 | Answer the question | The link that was sent |
 | Change an answer, then remove it | The same link, later |
-| Read everyone's answers | The organiser's browser, later |
-| Stop taking answers | The organiser's browser, later |
-| Show the question on a big screen | The organiser's browser |
-| Get a summary of the answers | The organiser's browser |
+| Read everyone's answers | The creator's browser, later |
+| Stop taking answers | The creator's browser, later |
+| Show the question on a big screen | The creator's browser |
+| Get a summary of the answers | The creator's browser |
 
 ## Personas
 
-A persona sets what the agent has to work with. It doesn't ask the agent to act out an age or a mood.
+A persona is a role and what the agent has to work with. It has no name, age or backstory.
 
-| Persona | Role | Device | Knows |
+| Persona | Does | Device | Knows |
 |---|---|---|---|
-| Maureen, 67, village hall committee | Organiser | Tablet | Everyday websites only |
-| Elin, 28, conference speaker | Organiser | Laptop | Web apps and AI assistants |
-| Dennis, 72, villager | Responds only | Phone | Links and simple forms |
-| Agnieszka, 45, at Elin's talk | Responds only | Phone | Web apps, with English as a second language |
-| Sunita, 52, at Elin's talk | Responds only | Laptop, keyboard only | Web apps |
+| `organiser` | Asks the question and reads the answers | Laptop | Everyday websites |
+| `presenter` | Asks the question and shows it on a big screen | Laptop | Web apps and AI assistants |
+| `responder-phone` | Only answers | Phone | Links and simple forms |
+| `responder-keyboard` | Only answers | Laptop, keyboard only | Web apps |
 
-Maureen and Dennis share one topic. Elin, Agnieszka and Sunita share another. Responders get exactly the link that the organiser chose to send.
+Each topic has one `organiser` or `presenter`, and both kinds of responder. Responders get exactly the link that the topic's creator chose to send.
 
 ## Running a round
 
 A **facilitator** agent, which does know the project, runs each round:
 
 1. Start a local copy of the site from a known commit, with an empty database.
-2. Run the organisers, then the responders, then the return visits. Each persona keeps their own browser profile, because the site recognises people by cookie.
+2. Run the `organiser` and `presenter`, then the responders, then the return visits. Each persona keeps their own browser profile, because the site recognises people by cookie.
 3. Press every control on every page, and record any that do nothing visible or not what they say. Personas only press the controls on their own route.
 4. Repeat each problem by hand, and drop any that can't be reproduced.
 5. Write up the results.
@@ -67,7 +66,7 @@ A **facilitator** agent, which does know the project, runs each round:
 
 Each persona runs as a separate `claude -p` process, in an empty folder outside the repository. It has a browser and no other tools. Agents started inside the repository could read about the site.
 
-Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. Sunita's agent also works from screenshots, but only has the keyboard.
+Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. `responder-keyboard` also works from screenshots, but only has the keyboard.
 
 [Playwright MCP](https://github.com/microsoft/playwright-mcp) provides the browser. Its screenshots don't show `title` tooltips, so the facilitator checks those by hand.
 
@@ -81,7 +80,7 @@ ux-testing/
   tasks.md
   rounds/2027-01-15/
     README.md           Commit, model and results table
-    maureen-1/
+    organiser-1/       Role and attempt number
       log.md            Each action, with its evidence
       screenshots/
 ```
@@ -99,7 +98,7 @@ A finding has a number, the page, what happened, the evidence and a status. Coli
 ## Limits
 
 - Agents know websites well, so a real newcomer may fail where an agent succeeds. A failure is stronger evidence than a success.
-- [Simulated users are unreliable stand-ins for real ones](https://arxiv.org/html/2601.17087v2), so results say nothing about an age group or any other group.
+- [Simulated users are unreliable stand-ins for real ones](https://arxiv.org/html/2601.17087v2), so results say nothing about how common a problem is.
 
 ## Work items
 
@@ -107,7 +106,7 @@ A finding has a number, the page, what happened, the evidence and a status. Coli
 |---|---|
 | UX-1 | Set-up: a clean site, one blind agent and its log |
 | UX-2 | Persona and task files |
-| UX-3 | Pilot with Maureen and Dennis, which also measures time and usage |
+| UX-3 | Pilot with `organiser` and `responder-phone`, which also measures time and usage |
 | UX-4 | First full round |
 | UX-5 | Repeat after fixes, and compare the results tables |
 
