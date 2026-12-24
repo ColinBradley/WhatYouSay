@@ -19,6 +19,7 @@ Guidance that only applies to one part of the tree lives beside it, and is loade
 | `WhatYouSay.Web` | Blazor Server front end and the summariser REST API |
 | `WhatYouSay.Tests` | References `WhatYouSay` only, never the web project |
 | `runner` | `runner.cs`, the presenter's live summary runner: a .NET 10 file-based app with no package references, which the web project embeds and serves at `/runner.cs`. Not in the solution, so check it with `dotnet build runner/runner.cs`. It must also build outside the repo. |
+| `ux-testing` | Scenarios and personas for testing the site, and `session-log.cs`, the file-based app that agents log with. Not in the solution, so check it with `dotnet build ux-testing/session-log.cs`. |
 
 ## Code style
 

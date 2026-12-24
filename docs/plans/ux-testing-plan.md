@@ -1,6 +1,6 @@
 # UX testing with personas
 
-Nothing here is built or run yet.
+The files are in [ux-testing](../../ux-testing/README.md). No round has run yet.
 
 ## Aim
 
@@ -153,7 +153,7 @@ The facilitator's steps are:
 
 Each persona runs as a [subagent](https://code.claude.com/docs/en/sub-agents). It starts with its own empty conversation, and its definition does two things:
 
-- `tools` allows only the browser, so it can't read the repository or search the web.
+- `tools` allows only the browser and the [log](#the-log), so it can't read the repository or search the web.
 - `omitClaudeMd: true` leaves out the project's instructions, which describe the site.
 
 Agents work from screenshots and click by position. The page's underlying text would name controls that aren't on screen. The exception is `screen-reader`, which works from that text alone. This only approximates a real screen reader.
@@ -186,6 +186,8 @@ ux-testing/
   scenarios/            One file each, such as ask-and-answer.md
   personas.md
   modifiers.md
+  session-log.cs        Writes each log.md
+  hide-small-print.js   Hides small text from small-print-skipper
   rounds/
     2027-01-15_ask-and-answer_01/       Date, scenario (and with-summary, if used) and number
       plan.md           The mix and shortest routes, committed before the round runs
@@ -196,7 +198,11 @@ ux-testing/
         traces/         Only if a finding refers to them
 ```
 
-A script writes `log.md` from the agent's output, so the facilitator can't reword it. Raw output, browser profiles and databases stay out of Git, because they are large and hold cookies and tokens.
+### The log
+
+Each agent keeps its log through a small set of tools, and [a script](../../ux-testing/session-log.cs) writes `log.md` from them. So the facilitator can't reword the log. The tools also refuse a result unless its expectation was logged first.
+
+Raw output, browser profiles and databases stay out of Git, because they are large and hold cookies and tokens.
 
 ### Screenshots
 
@@ -241,7 +247,7 @@ Each note says what the agent was trying to do at the time. `results.md` gathers
 
 The first test goes from nothing to one useful round:
 
-1. **Write the files.** Add the scenarios, personas and modifiers, and the script that writes the logs.
+1. **Write the files.** Add the scenarios, personas and modifiers, and the script that writes the logs. These are in [ux-testing](../../ux-testing/README.md).
 2. **Check the set-up with one agent.** Confirm that it is blind, that it has only the browser, and that its browser keeps its cookies for a return visit. Fix any problem here before going further.
 3. **Run a small round.** Use `ask-and-answer`, with `non-techie` as the creator and `small-print-skipper` + `phone` as a responder. Record how long it takes and how much usage it needs.
 4. **Review it with the maintainer.** Change whatever didn't work, and use the time and usage to choose what to run next.
