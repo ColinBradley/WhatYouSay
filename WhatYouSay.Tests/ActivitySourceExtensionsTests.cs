@@ -29,6 +29,24 @@ public class ActivitySourceExtensionsTests
     }
 
     [TestMethod]
+    public void Links_are_recorded_and_the_current_activity_stays_the_parent()
+    {
+        using var activity = TestTelemetry.Source.Start();
+        Assert.IsNotNull(activity);
+
+        var cause = new ActivityContext(
+            ActivityTraceId.CreateRandom(),
+            ActivitySpanId.CreateRandom(),
+            ActivityTraceFlags.Recorded);
+
+        using var linked = TestTelemetry.Source.Start(links: [new ActivityLink(cause)]);
+
+        Assert.IsNotNull(linked);
+        Assert.AreEqual(activity.SpanId, linked.ParentSpanId);
+        Assert.AreEqual(cause, linked.Links.Single().Context);
+    }
+
+    [TestMethod]
     public void Code_attributes_are_recorded()
     {
         using var activity = TestTelemetry.Source.Start();

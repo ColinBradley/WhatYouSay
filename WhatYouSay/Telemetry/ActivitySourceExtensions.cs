@@ -10,13 +10,15 @@ public static class ActivitySourceExtensions
 
     /// <summary>
     /// Starts an activity named after the calling member, tagged with the OpenTelemetry
-    /// code attributes.
+    /// code attributes. The current activity is the parent unless
+    /// <paramref name="parentContext"/> names another.
     /// </summary>
     public static Activity? Start(
         this ActivitySource source,
         string? activityName = null,
         ActivityKind kind = ActivityKind.Internal,
         ActivityContext? parentContext = null,
+        IEnumerable<ActivityLink>? links = null,
         [CallerFilePath] string callerFilePath = "",
         [CallerMemberName] string callerMemberName = "",
         [CallerLineNumber] int callerLineNumber = 0
@@ -26,9 +28,7 @@ public static class ActivitySourceExtensions
 
         activityName ??= $"{typeName}.{callerMemberName}";
 
-        var activity = parentContext is { } parent
-            ? source.StartActivity(activityName, kind, parent)
-            : source.StartActivity(activityName, kind);
+        var activity = source.StartActivity(activityName, kind, parentContext ?? default, links: links);
 
         // Null when nothing is listening; skip the tag work rather than pay for it.
         if (activity is null)

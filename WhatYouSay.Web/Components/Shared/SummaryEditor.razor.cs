@@ -603,7 +603,7 @@ public partial class SummaryEditor : IAsyncDisposable
     private async Task<Topic> RequireTopicAsync(IServiceProvider services)
     {
         return await services.GetRequiredService<TopicService>().FindByCodeAsync(this.Code)
-            ?? throw new InvalidOperationException($"Topic {this.Code} no longer exists.");
+            ?? throw new InvalidOperationException("This topic no longer exists.");
     }
 
     /// <summary>A point is one line of text, but its text box accepts pasted line breaks.</summary>
