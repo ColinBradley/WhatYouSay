@@ -10,7 +10,7 @@ Claude agents who know nothing about WhatYouSay try to do real tasks on it in a 
 2. **Does it work?** Does each control do something, and is it what its label says?
 3. **How many steps does it take?** The ideal is one.
 
-Feelings, taste and overall impressions are out of scope, because an agent can't judge them reliably.
+Feelings and taste are out of scope, because an agent can't judge them reliably. Softer observations, such as a missing feature, go in separate [notes](#notes).
 
 ## How each question is measured
 
@@ -126,10 +126,10 @@ ux-testing/
   modifiers.md
   rounds/2027-01-15/
     plan.md             The mix, committed before the round runs
-    results.md          Commit, model and results table
+    results.md          Commit, model, results table and notes
     ask-and-answer/
       small-print-skipper-phone-1/    Persona, modifiers and attempt number
-        log.md          Each action, with its evidence
+        log.md          Each action with its evidence, then notes
         screenshots/    Only if something went wrong
 ```
 
@@ -158,6 +158,16 @@ The results table has one row per task and persona. These numbers are invented:
 Steps, ambiguities and unexpected results have one number for each attempt. That attempt's log describes each one.
 
 A finding has a number, the page, what happened, the evidence and a status. The maintainer decides which ones to fix.
+
+### Notes
+
+Each log ends with a short notes section for anything that the table can't hold, such as:
+
+- something the agent wanted to do and couldn't;
+- a feature it looked for and didn't find;
+- anything else that got in the way.
+
+Each note says what the agent was trying to do at the time. `results.md` gathers the notes from every session under its own heading, and says how many sessions raised each one. Notes are ideas rather than findings, so they stay out of the results table and aren't reproduced. The maintainer can turn one into a finding.
 
 ## Limits
 
