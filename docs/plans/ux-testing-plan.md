@@ -76,7 +76,7 @@ A modifier changes the device. Without one, a persona uses a laptop with a mouse
 
 A **facilitator** agent, which does know the project, runs each round:
 
-1. Agree the mix with Colin, and commit it as the round's `plan.md`.
+1. Agree the mix with the maintainer, and commit it as the round's `plan.md`.
 2. Start a local copy of the site from a known commit, with an empty database.
 3. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
 4. Press every control on every page, and record any that do nothing visible or not what they say. Personas only press the controls on their own route.
@@ -117,7 +117,7 @@ The results table has one row per task and persona. These numbers are invented:
 |---|---|---|---|---|---|
 | Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | UXF-4 |
 
-A finding has a number, the page, what happened, the evidence and a status. Colin decides which ones to fix.
+A finding has a number, the page, what happened, the evidence and a status. The maintainer decides which ones to fix.
 
 ## Limits
 
@@ -136,4 +136,4 @@ A finding has a number, the page, what happened, the evidence and a status. Coli
 
 UX-1 has to find how to run an agent without personal instructions or memory on a subscription. `--bare` skips them, but it [needs an API key](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode).
 
-Rounds run on Colin's computer, and only when Colin asks for one.
+Rounds run on the maintainer's computer, and only when the maintainer asks for one.
