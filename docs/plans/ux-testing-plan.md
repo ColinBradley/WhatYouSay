@@ -8,7 +8,7 @@ Claude agents who know nothing about WhatYouSay try to do real tasks on it in a 
 
 1. **Can it be worked out?** Does the page hold enough information for a newcomer to know what to do next?
 2. **Does it work?** Does each control do something, and is it what its label says?
-3. **How many steps does it take?** The ideal is one.
+3. **Does it take more steps than it should?** Each task is compared with its shortest sensible route.
 
 Feelings and taste are out of scope, because an agent can't judge them reliably. Softer observations, such as a missing feature, go in separate [notes](#notes).
 
@@ -18,9 +18,11 @@ Feelings and taste are out of scope, because an agent can't judge them reliably.
 |---|---|---|
 | Worked out | The words or control on the page that led to the action, and any ambiguity | The page left an ambiguity, or pointed to a wrong action |
 | Works | What the agent expected, and what changed on the page | Nothing visible changed, the result was unexpected, or an error appeared |
-| Steps | Every click, tap and page opened | The shortest route takes more than one step, or the agent took more than the shortest route |
+| Steps | Every click, tap and page opened | The agent took more steps than the shortest sensible route |
 
-Filling in a form's fields isn't a step, but the number of fields is recorded. The facilitator works out the shortest route from the site itself.
+Filling in a form's fields isn't a step, but the number of fields is recorded.
+
+The **shortest sensible route** is the fewest steps that the site allows, including any that protect people, such as confirming a deletion. Fewer steps isn't always better, because a page that does everything at once can be harder to follow. The facilitator works out each route from the site, and writes it in the round's `plan.md` before any agent starts. If a route itself has a step that seems unnecessary, that goes in the [notes](#notes).
 
 Whether something can be worked out still needs some judgement. So three fresh agents try each task, and the result is how many of them finished it.
 
@@ -114,13 +116,14 @@ A round runs in one Claude cloud thread, which is the **facilitator** and does k
 
 The facilitator's steps are:
 
-1. Agree the mix with the maintainer, and commit it as the round's `plan.md`.
+1. Agree the mix with the maintainer.
 2. Install the .NET SDK, and start NekoTrace. Then publish and start the site from a known commit, with an empty database.
-3. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
-4. Press every control on every page, and check each one against its label and the fixed rules. Personas only press the controls on their own route.
-5. Repeat each problem by hand, and drop any that can't be reproduced.
-6. Check the traces, as described in [Tracing](#tracing).
-7. Write up the results.
+3. Work out the shortest sensible route for each task. Commit the mix and the routes as the round's `plan.md`, then reset the database.
+4. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
+5. Press every control on every page, and check each one against its label and the fixed rules. Personas only press the controls on their own route.
+6. Repeat each problem by hand, and drop any that can't be reproduced.
+7. Check the traces, as described in [Tracing](#tracing).
+8. Write up the results.
 
 ### Keeping agents blind
 
@@ -159,7 +162,7 @@ ux-testing/
   modifiers.md
   rounds/
     2027-01-15_ask-and-answer_01/       Date, scenario and number
-      plan.md           The mix, committed before the round runs
+      plan.md           The mix and shortest routes, committed before the round runs
       results.md        Commits, model, results table and notes
       small-print-skipper-phone-1/      Persona, modifiers and attempt number
         log.md          Each action with its evidence, then notes
@@ -185,7 +188,7 @@ Each problem gets one screenshot, or a before and after when the change is the p
 
 The results table has one row per task and persona. These numbers are invented:
 
-| Task | Persona | Finished | Shortest route | Steps taken | Ambiguities | Unexpected results | Findings |
+| Task | Persona | Finished | Shortest sensible route | Steps taken | Ambiguities | Unexpected results | Findings |
 |---|---|---|---|---|---|---|---|
 | Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | 1, 2, 4 | 0, 0, 1 | 2 |
 
