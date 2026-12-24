@@ -206,11 +206,26 @@ internal sealed class SessionLog
 
         if (File.Exists(log.LinesPath))
         {
+            DropUnfinishedLine(log.LinesPath);
+
             log.mEntries.AddRange(File.ReadLines(log.LinesPath)
                 .Select(line => JsonSerializer.Deserialize(line, EntryJson.Default.Entry)!));
         }
 
         return log;
+    }
+
+    /// <summary>Removes a last line that was cut short, which happens when the server is killed as it writes.</summary>
+    private static void DropUnfinishedLine(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var finished = bytes.AsSpan().LastIndexOf((byte)'\n') + 1;
+
+        if (finished < bytes.Length)
+        {
+            Console.Error.WriteLine($"Removed an unfinished last line from {path}.");
+            File.WriteAllBytes(path, bytes[..finished]);
+        }
     }
 
     /// <summary>
@@ -231,7 +246,7 @@ internal sealed class SessionLog
         File.AppendAllText(this.LinesPath, JsonSerializer.Serialize(entry, EntryJson.Default.Entry) + "\n");
         mEntries.Add(entry);
 
-        File.WriteAllText(Path.Combine(mFolder, "log.md"), LogPage.Render(Path.GetFileName(mFolder), mEntries));
+        File.WriteAllText(Path.Combine(mFolder, "log.md"), LogPage.Render(mEntries));
     }
 
     private void Keep(IReadOnlyList<string> files)
@@ -276,9 +291,10 @@ internal sealed class SessionLog
 /// <summary>Writes the entries as Markdown.</summary>
 internal static class LogPage
 {
-    public static string Render(string title, IReadOnlyList<Entry> entries)
+    public static string Render(IReadOnlyList<Entry> entries)
     {
-        var page = new StringBuilder().Append(CultureInfo.InvariantCulture, $"# {title}\n\nTimes are in UTC.\n");
+        // A returning agent reads this page, so the title must not give away the persona's name.
+        var page = new StringBuilder("# Log\n\nTimes are in UTC.\n");
         var starts = entries.Index().Where(e => e.Item is TaskStarted).Select(e => e.Index).ToList();
 
         foreach (var (index, start) in starts.Index())
@@ -518,6 +534,13 @@ internal static class McpServer
         {
             isRefused = true;
             text = $"Not logged. {refusal.Message}";
+        }
+        catch (Exception failure)
+        {
+            // Keep serving, because an agent that loses its log tools can't finish its session.
+            Console.Error.WriteLine(failure);
+            isRefused = true;
+            text = $"Could not log this. {failure.Message}";
         }
 
         return new JsonObject()

@@ -492,3 +492,6 @@ OTEL_DIAGNOSTICS.json
 
 # What a UX testing session's log.md is written from
 ux-testing/rounds/**/log.jsonl
+
+# Security problems stay private until they are fixed
+ux-testing/rounds/**/hacker*/

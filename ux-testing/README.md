@@ -21,7 +21,7 @@ Put these together, in this order:
 
 Only quoted text goes to an agent. Everything else in these files is for the facilitator, and would give away how the site works. Don't tell the agent its persona's name either.
 
-Give the agent one task at a time, so that a later task doesn't hint at how to do an earlier one. An agent that comes back also gets its own `log.md`.
+Give the agent one task at a time, so that a later task doesn't hint at how to do an earlier one. An agent that comes back also gets its own `log.md`, and the [opening for a return](personas.md#every-agent).
 
 ## The log
 
@@ -34,7 +34,7 @@ dotnet build ux-testing/session-log.cs
 The agent's MCP configuration then starts it with the session's folder and the folder that its browser saves screenshots to, which is Playwright MCP's `--output-dir`:
 
 ```bash
-dotnet run ux-testing/session-log.cs -- ux-testing/rounds/2027-01-15_ask-and-answer_01/small-print-skipper-phone-1 /tmp/browsers/small-print-skipper-phone-1
+dotnet run ux-testing/session-log.cs -- ux-testing/rounds/2027-01-15_ask-and-answer_01/small-print-skipper-phone-1 /tmp/browsers/7
 ```
 
 The server refuses a call that is out of order, such as a result without an expectation. It counts the steps, fields, ambiguities and unexpected results for each task. It writes `log.md`, and copies the screenshots that the agent attached. It also writes `log.jsonl`, which it reads when an agent returns. Git ignores `log.jsonl`, so keep the session's folder until the round is over.

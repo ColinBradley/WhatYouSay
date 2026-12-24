@@ -8,7 +8,7 @@ Every browser also gets:
 
 - `--user-agent` with the session's name, such as `small-print-skipper-phone-1`, so that traces show whose requests they are;
 - `--user-data-dir` with a folder of its own, so that the site recognises the agent when it returns;
-- `--output-dir` with a folder of its own, for screenshots.
+- `--output-dir` with a folder of its own, for screenshots. Give the folder a neutral name such as `7`, because the browser tells the agent where each screenshot went.
 
 These tools are allowed on every device: `browser_navigate`, `browser_navigate_back`, `browser_tabs`, `browser_press_key`, `browser_type` and `browser_wait_for`.
 
@@ -45,6 +45,8 @@ The default, when a persona has no device modifier.
 ## `with-summary`
 
 Applies to a whole round, and works with any scenario except `break-in`. Each responder returns once a summary has been written.
+
+In `change-answer`, the summary and the return visit come after the answers are changed and before they are removed. Otherwise there would be nothing to summarise.
 
 ### Before the round
 

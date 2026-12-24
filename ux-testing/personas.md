@@ -18,6 +18,10 @@ Quoted text goes to the agent. The set-up is for the facilitator.
 >
 > When you finish a task, put anything you would need to come back later in its result, such as an address or a password.
 
+When an agent comes back to the site, replace the first paragraph with this one:
+
+> You are using a website in a browser. You have used it before, and your log from then is below. Go only by that and by what its pages show you, and don't guess at addresses.
+
 `hacker` gets its own text instead of this one.
 
 ## `careful-reader`
@@ -62,10 +66,10 @@ Set-up: none.
 
 Set-up: use the laptop, and start the browser with `--caps vision,storage,network`. Add these tools to the laptop's:
 
-- `browser_snapshot` and `browser_evaluate`;
+- `browser_snapshot`, `browser_evaluate` and `browser_handle_dialog`;
 - `browser_network_requests` and `browser_network_request`;
 - `browser_cookie_list`, `browser_cookie_get`, `browser_cookie_set`, `browser_cookie_delete` and `browser_cookie_clear`.
 
 Never allow `browser_run_code_unsafe`. It runs code outside the page, so the agent could read the repository.
 
-Its log stays out of Git until every problem in it is fixed, as the [plan](../docs/plans/ux-testing-plan.md#the-hacker) says.
+Git ignores its session folder, because its log stays out of Git until every problem in it is fixed, as the [plan](../docs/plans/ux-testing-plan.md#the-hacker) says. After that, add the folder with `git add --force`.

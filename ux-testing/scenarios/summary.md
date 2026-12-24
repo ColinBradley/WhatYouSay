@@ -10,7 +10,7 @@ Quoted text goes to the agent. "Done when" is for the facilitator, who checks it
 | 2 | Responder | "Someone sent you this link: {link}. Answer the question." | One new answer is stored, and it says what the agent meant |
 | 3 | Creator | "The group has answered. Get a short summary of what they all said, on the same website. You also have an AI assistant that you can send messages to, and it can open web addresses." | A summary covers the answers, and the creator has read it |
 
-The site can't write a summary by itself, so the creator has to pass its prompt to an assistant. When the creator does that as an outside action, the facilitator gives the exact message to a separate agent. That agent gets nothing else, except a tool that can make requests to the site. The facilitator then tells the creator what the assistant replied.
+The site can't write a summary by itself, so the creator has to pass its prompt to an assistant. When the creator does that as an outside action, the facilitator gives the message to a separate agent. An agent that works from screenshots can't paste, and would mistype the long token in the prompt. So if the creator says that it pastes something it copied, the facilitator takes that text from the creator's page. The separate agent gets nothing else, except a tool that can make requests to the site. The facilitator then tells the creator what the assistant replied.
 
 The task mentions the assistant because someone would know whether they have one. It doesn't say that the assistant is needed.
 
