@@ -45,7 +45,7 @@ Agents may not be surprised by everything that would surprise a person. So the f
 
 ## Building a round
 
-A round mixes three kinds of reusable part. Each round's mix is written down and committed before it runs.
+A round runs one scenario, with a mix of personas and modifiers. Each round's mix is written down and committed before it runs.
 
 ### Scenarios
 
@@ -89,7 +89,7 @@ Asking an agent to skim or misunderstand doesn't work, because it still reads ev
 
 It only attacks the round's local copy of the site, and it doesn't try to overload it. Its results are listed as goals reached or not reached, because steps and ambiguities don't apply. Not reaching a goal doesn't prove that the site is secure.
 
-**Security problems stay out of this repository until they are fixed**, because it is public. The facilitator reports them to the maintainer privately, and commits the log afterwards. The published results say only that a report is being withheld.
+**Security problems stay out of this repository until they are fixed**, because it is public. The facilitator reports them to the maintainer privately, and commits the log and traces afterwards. The published results say only that a report is being withheld.
 
 ### Modifiers
 
@@ -101,7 +101,7 @@ A modifier changes the device. Without one, a persona uses a laptop with a mouse
 | `keyboard` | No mouse |
 | `screen-reader` | No mouse or screenshots, only the text that a screen reader would get |
 
-### Example round
+### Example rounds
 
 | Scenario | Creator | Responders |
 |---|---|---|
@@ -115,11 +115,12 @@ A round runs in one Claude cloud thread, which is the **facilitator** and does k
 The facilitator's steps are:
 
 1. Agree the mix with the maintainer, and commit it as the round's `plan.md`.
-2. Install the .NET SDK, then publish and start the site from a known commit, with an empty database.
+2. Install the .NET SDK, and start NekoTrace. Then publish and start the site from a known commit, with an empty database.
 3. Run the creators, then the responders, then the return visits. Each agent keeps its own browser profile, because the site recognises people by cookie.
 4. Press every control on every page, and check each one against its label and the fixed rules. Personas only press the controls on their own route.
 5. Repeat each problem by hand, and drop any that can't be reproduced.
-6. Write up the results.
+6. Check the traces, as described in [Tracing](#tracing).
+7. Write up the results.
 
 ### Keeping agents blind
 
@@ -132,22 +133,38 @@ Agents work from screenshots and click by position. The page's underlying text w
 
 [Playwright MCP](https://github.com/microsoft/playwright-mcp) lets each agent click, type and take screenshots in its own Chromium. Claude's built-in browser runs in the desktop app rather than in the cloud. It also has one shared profile, so every persona would look like the same person to the site. Playwright's screenshots don't show `title` tooltips, so the facilitator checks those by hand.
 
+### Tracing
+
+Every scenario is also recorded from the server's side, so that a log says what the agent did and the traces say what the site did in response. The site already exports OpenTelemetry traces. The facilitator collects them with [NekoTrace](https://github.com/ColinBradley/NekoTrace), and reads them through its MCP server or its command line tool.
+
+**Telling agents apart.** Each agent's browser sends its session name, such as `small-print-skipper-phone-1`, as its user agent. Requests record the user agent, so NekoTrace can filter by it. Live updates and form handlers run in traces of their own, which don't record it. Agents therefore run one at a time, and each log entry has a time, so those traces can be matched by when they happened. They do link to the request that they came from, but NekoTrace doesn't currently keep the trace that a link points to.
+
+**Using the traces.** The facilitator:
+
+- looks up the trace for every error and unexpected result, and adds its cause to the finding;
+- lists any failed traces that no agent noticed;
+- checks that each action which reached the server left a trace that explains it. A gap is a finding against the site's tracing.
+
+This also tests NekoTrace itself. Problems with NekoTrace go in the notes, under their own heading.
+
+**Keeping traces.** NekoTrace can export a trace as a file and open it again later. Only traces that a finding refers to are kept with the round.
+
 ## What is stored
 
 ```text
 ux-testing/
   README.md             How to run a round
-  findings.md           Every finding, with its status
   scenarios/            One file each, such as ask-and-answer.md
   personas.md
   modifiers.md
-  rounds/2027-01-15/
-    plan.md             The mix, committed before the round runs
-    results.md          Commit, model, results table and notes
-    ask-and-answer/
-      small-print-skipper-phone-1/    Persona, modifiers and attempt number
+  rounds/
+    2027-01-15_ask-and-answer_01/       Date, scenario and number
+      plan.md           The mix, committed before the round runs
+      results.md        Commit, model, results table and notes
+      small-print-skipper-phone-1/      Persona, modifiers and attempt number
         log.md          Each action with its evidence, then notes
         screenshots/    Only if something went wrong
+        traces/         Only if a finding refers to them
 ```
 
 A script writes `log.md` from the agent's output, so the facilitator can't reword it. Raw output, browser profiles and databases stay out of Git, because they are large and hold cookies and tokens.
@@ -170,11 +187,11 @@ The results table has one row per task and persona. These numbers are invented:
 
 | Task | Persona | Finished | Shortest route | Steps taken | Ambiguities | Unexpected results | Findings |
 |---|---|---|---|---|---|---|---|
-| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | 1, 2, 4 | 0, 0, 1 | UXF-4 |
+| Read everyone's answers | `non-techie` | 1 of 3 | 3 | 5, 9, 12 | 1, 2, 4 | 0, 0, 1 | 2 |
 
 Steps, ambiguities and unexpected results have one number for each attempt. That attempt's log describes each one.
 
-A finding has a number, the page, what happened, the evidence and a status. The maintainer decides which ones to fix.
+Below the table, `results.md` describes each finding: its number within the round, the page, what happened and the evidence. The maintainer keeps track of which ones to fix. A shared list of findings can come later if there are enough to need one.
 
 ### Notes
 
@@ -195,14 +212,14 @@ Each note says what the agent was trying to do at the time. `results.md` gathers
 
 | ID | Deliverable |
 |---|---|
-| UX-1 | Set-up: a clean site, one blind agent and its log |
+| UX-1 | Set-up: a clean site, NekoTrace, one blind agent and its log |
 | UX-2 | Scenario, persona and modifier files |
 | UX-3 | Pilot of `ask-and-answer` with `non-techie` and `small-print-skipper` + `phone`, which also measures time and usage |
-| UX-4 | First full round, with its mix agreed first |
-| UX-5 | Repeat the same mix after fixes, and compare the results tables |
+| UX-4 | One round of each other scenario, with each mix agreed first |
+| UX-5 | Repeat the same rounds after fixes, and compare the results tables |
 
 UX-1 also has to confirm that a persona subagent really is blind, and that its browser keeps its cookies for a return visit.
 
-A trial in a cloud container has already published the site, started it with an empty database, and passed a topic and a response between two separate browsers. No persona agent was involved.
+A trial in a cloud container has already published the site, started it with an empty database, and passed a topic and a response between two separate browsers. NekoTrace, built from source there, collected the traces and could filter requests by user agent. No persona agent was involved.
 
 Rounds only run when the maintainer asks for one.
