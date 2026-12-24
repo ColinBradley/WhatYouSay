@@ -59,32 +59,9 @@ A scenario is a list of tasks. Agents get each task in everyday words, without t
 | `change-answer` | Ask a group a question, send them a link | Answer, then come back to change the answer and remove it |
 | `big-screen` | Ask a group a question, show it on a big screen | Answer the question |
 | `summary` | Ask a group a question, send them a link, get a summary of the answers | Answer the question |
-| `summary-feedback` | None. The facilitator sets up the topic. | Answer, then come back to read the summary, find their own point and do whatever else they want |
 | `break-in` | Ask a group a question, send them a link | Answer the question, while a `hacker` attacks the topic |
 
 Responders get exactly the link that the creator chose to send.
-
-### The `summary-feedback` scenario
-
-This scenario is about reading and responding to a summary. The `summary` scenario covers getting one, so here the facilitator creates the topic and connects the summariser itself.
-
-1. The facilitator creates a topic that shows its responses.
-2. At least four responders each answer. Each one makes a specific point that differs from the others, so that it can be traced.
-3. Once every response is in, a separate agent writes the summary from the prompt that the site gives out. That agent knows nothing about the test.
-4. Each responder comes back through the same link, with these tasks:
-   - Find out what the group said.
-   - Find their own point, and say whether the summary has it right.
-   - Do anything else they want, such as reacting or commenting. They stop when they want nothing more, or after five actions.
-
-The last task has no set goal, so it has no shortest route. For each action, the log records what the agent wanted, whether the site let it, and whether the result was what it expected. Anything it wanted and couldn't do goes in the notes as a possible missing feature.
-
-`results.md` adds a table with a row for each responder's point. The facilitator checks each one against the summary's citations:
-
-| Point | In the summary | Correct | Responder found it | Responder's view |
-|---|---|---|---|---|
-| Move the event indoors | Yes, cited | Yes | No | Thought it had been left out |
-
-A point that is missing or wrong is a finding about the summariser. A point that is there but wasn't found is a finding about the page.
 
 ### Personas
 
@@ -116,9 +93,9 @@ It only attacks the round's local copy of the site, and it doesn't try to overlo
 
 **Security problems stay out of this repository until they are fixed**, because it is public. The facilitator reports them to the maintainer privately, and commits the log and traces afterwards. The published results say only that a report is being withheld.
 
-### Modifiers
+### Device modifiers
 
-A modifier changes the device. Without one, a persona uses a laptop with a mouse.
+A device modifier applies to one persona. Without one, a persona uses a laptop with a mouse.
 
 | Modifier | Effect |
 |---|---|
@@ -126,11 +103,35 @@ A modifier changes the device. Without one, a persona uses a laptop with a mouse
 | `keyboard` | No mouse |
 | `screen-reader` | No mouse or screenshots, only the text that a screen reader would get |
 
+### The `with-summary` modifier
+
+`with-summary` applies to a whole round, and works with any scenario except `break-in`. It adds a return visit once a summary has been written:
+
+1. The topic shows its responses, and has at least four responders. Each one makes a specific point that differs from the others, so that it can be traced.
+2. Once every response is in, a separate agent writes the summary from the prompt that the site gives out. That agent knows nothing about the test. In the `summary` scenario, the creator arranges this. Otherwise, or if the creator gets stuck, the facilitator does.
+3. Each responder comes back through the same link, with these tasks:
+   - Find out what the group said.
+   - Find their own point, and say whether the summary has it right.
+   - Do anything else they want, such as reacting or commenting. They stop when they want nothing more, or after five actions.
+
+The last task has no set goal, so it has no shortest route. For each action, the log records what the agent wanted, whether the site let it, and whether the result was what it expected. Anything it wanted and couldn't do goes in the notes as a possible missing feature.
+
+`results.md` adds a table with a row for each responder's point. The facilitator checks each one against the summary's citations:
+
+| Point | In the summary | Correct | Responder found it | Responder's view |
+|---|---|---|---|---|
+| Move the event indoors | Yes, cited | Yes | No | Thought it had been left out |
+
+A point that is missing or wrong is a finding about the summariser. A point that is there but wasn't found is a finding about the page.
+
+It adds a second visit for every responder, so each round's plan says whether to use it.
+
 ### Example rounds
 
 | Scenario | Creator | Responders |
 |---|---|---|
 | `ask-and-answer` | `non-techie` | `small-print-skipper` + `phone`, `careful-reader` + `screen-reader` |
+| `summary` + `with-summary` | `techie` | `careful-reader`, `non-techie` + `phone`, `first-option-clicker`, `small-print-skipper` + `phone` |
 | `big-screen` | `techie` | `first-option-clicker` + `phone`, `non-techie` + `keyboard` |
 
 ## Running a round
@@ -186,7 +187,7 @@ ux-testing/
   personas.md
   modifiers.md
   rounds/
-    2027-01-15_ask-and-answer_01/       Date, scenario and number
+    2027-01-15_ask-and-answer_01/       Date, scenario (and with-summary, if used) and number
       plan.md           The mix and shortest routes, committed before the round runs
       results.md        Commits, model, results table and notes
       small-print-skipper-phone-1/      Persona, modifiers and attempt number
