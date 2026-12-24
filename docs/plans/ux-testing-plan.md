@@ -57,6 +57,7 @@ A scenario is a list of tasks. Agents get each task in everyday words, without t
 | `change-answer` | Ask a group a question, send them a link | Answer, then come back to change the answer and remove it |
 | `big-screen` | Ask a group a question, show it on a big screen | Answer the question |
 | `summary` | Ask a group a question, send them a link, get a summary of the answers | Answer the question |
+| `break-in` | Ask a group a question, send them a link | Answer the question, while a `hacker` attacks the topic |
 
 Responders get exactly the link that the creator chose to send.
 
@@ -71,8 +72,24 @@ A persona is one way of using a website, and its name says which. It has no job,
 | `first-option-clicker` | Takes the first control that seems to fit, without looking further |
 | `non-techie` | Can't use a technical term unless the page explains it |
 | `techie` | Knows web apps and AI assistants |
+| `hacker` | Tries to break in or cause harm, starting from only the link |
 
 Asking an agent to skim or misunderstand doesn't work, because it still reads everything it is shown. So a persona limits what the agent sees or may act on wherever possible. `non-techie` is the weakest, because it relies on the agent following an instruction.
+
+### The hacker
+
+`hacker` tests security rather than ease of use. It gets extra browser tools, so it can edit addresses, cookies and requests, and run scripts in the page. Its goals are to:
+
+- read answers that aren't public;
+- reach the admin pages without the password;
+- change or remove someone else's answer;
+- find out who wrote an anonymous answer;
+- run its own script in another person's browser;
+- answer a topic that is closed.
+
+It only attacks the round's local copy of the site, and it doesn't try to overload it. Its results are listed as goals reached or not reached, because steps and ambiguities don't apply. Not reaching a goal doesn't prove that the site is secure.
+
+**Security problems stay out of this repository until they are fixed**, because it is public. The facilitator reports them to the maintainer privately, and commits the log afterwards. The published results say only that a report is being withheld.
 
 ### Modifiers
 
