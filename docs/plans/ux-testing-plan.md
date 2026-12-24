@@ -142,7 +142,7 @@ Every scenario is also recorded from the server's side, so that a log says what 
 
 **Telling agents apart.** Each agent's browser sends its session name, such as `small-print-skipper-phone-1`, as its user agent. Requests record the user agent, so NekoTrace can filter by it. Form handlers, button presses and live connections have traces of their own, which don't record it. Those traces link back to the request that they came from, directly or through one other trace. A script follows the links in the saved traces and lists each agent's traces, so responders can run at the same time.
 
-One response or reaction makes every open page for that topic reload. Those reloads appear in the trace of whoever caused them, so an error there may belong to someone else's page.
+One response or reaction makes every open page for that topic reload, and each reload has a trace of its own. Its links have a `link.role`: `subscriber` leads to the page that reloaded, and `cause` leads to the change behind it. The script follows only `subscriber` to find whose page it was.
 
 **Using the traces.** The facilitator:
 
