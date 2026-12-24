@@ -140,7 +140,9 @@ Agents work from screenshots and click by position. The page's underlying text w
 
 Every scenario is also recorded from the server's side, so that a log says what the agent did and the traces say what the site did in response. The site already exports OpenTelemetry traces. The facilitator collects them with [NekoTrace](https://github.com/ColinBradley/NekoTrace), and reads them through its MCP server or its command line tool. Each round clones and builds the latest NekoTrace `main`, because GitHub release downloads are blocked in the cloud container. `results.md` records its version and commit.
 
-**Telling agents apart.** Each agent's browser sends its session name, such as `small-print-skipper-phone-1`, as its user agent. Requests record the user agent, so NekoTrace can filter by it. Live updates and form handlers run in traces of their own, which don't record it. Agents therefore run one at a time, and each log entry has a time, so those traces can be matched by when they happened. They do link to the request that they came from, but NekoTrace doesn't currently keep the trace that a link points to. Once a fix for that is in NekoTrace, UX-1 checks whether links identify the agent instead, so that agents could run at the same time.
+**Telling agents apart.** Each agent's browser sends its session name, such as `small-print-skipper-phone-1`, as its user agent. Requests record the user agent, so NekoTrace can filter by it. Form handlers, button presses and live connections have traces of their own, which don't record it. Those traces link back to the request that they came from, directly or through one other trace. A script follows the links in the saved traces and lists each agent's traces, so responders can run at the same time.
+
+One response or reaction makes every open page for that topic reload. Those reloads appear in the trace of whoever caused them, so an error there may belong to someone else's page.
 
 **Using the traces.** The facilitator:
 
@@ -223,6 +225,6 @@ Each note says what the agent was trying to do at the time. `results.md` gathers
 
 UX-1 also has to confirm that a persona subagent really is blind, and that its browser keeps its cookies for a return visit.
 
-A trial in a cloud container has already published the site, started it with an empty database, and passed a topic and a response between two separate browsers. NekoTrace, built from source there, collected the traces and could filter requests by user agent. No persona agent was involved.
+A trial in a cloud container has already published the site, started it with an empty database, and passed a topic and a response between two separate browsers. NekoTrace, built from source there, collected the traces. With two responders active at the same time, every trace led back to the right browser. No persona agent was involved.
 
 Rounds only run when the maintainer asks for one.
