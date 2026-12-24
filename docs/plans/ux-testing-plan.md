@@ -1,6 +1,6 @@
 # UX testing with personas
 
-Project key: **UX**. Nothing here is built or run yet.
+Nothing here is built or run yet.
 
 ## Aim
 
@@ -237,17 +237,16 @@ Each note says what the agent was trying to do at the time. `results.md` gathers
 - Agents know websites well, so a real newcomer may fail where an agent succeeds. A failure is stronger evidence than a success.
 - [Simulated users are unreliable stand-ins for real ones](https://arxiv.org/html/2601.17087v2), so results say nothing about how common a problem is.
 
-## Work items
+## Initial test plan
 
-| ID | Deliverable |
-|---|---|
-| UX-1 | Set-up: a clean site, NekoTrace, one blind agent and its log |
-| UX-2 | Scenario, persona and modifier files |
-| UX-3 | Pilot of `ask-and-answer` with `non-techie` and `small-print-skipper` + `phone`, which also measures time and usage |
-| UX-4 | One round of each other scenario, with each mix agreed first |
-| UX-5 | Repeat the same rounds after fixes, and compare the results tables |
+The first test goes from nothing to one useful round:
 
-UX-1 also has to confirm that a persona subagent really is blind, and that its browser keeps its cookies for a return visit.
+1. **Write the files.** Add the scenarios, personas and modifiers, and the script that writes the logs.
+2. **Check the set-up with one agent.** Confirm that it is blind, that it has only the browser, and that its browser keeps its cookies for a return visit. Fix any problem here before going further.
+3. **Run a small round.** Use `ask-and-answer`, with `non-techie` as the creator and `small-print-skipper` + `phone` as a responder. Record how long it takes and how much usage it needs.
+4. **Review it with the maintainer.** Change whatever didn't work, and use the time and usage to choose what to run next.
+
+Later rounds cover the other scenarios. After fixes, the same round can be repeated and its results table compared.
 
 A trial in a cloud container has already published the site, started it with an empty database, and passed a topic and a response between two separate browsers. NekoTrace, built from source there, collected the traces. With two responders active at the same time, every trace led back to the right browser. No persona agent was involved.
 
