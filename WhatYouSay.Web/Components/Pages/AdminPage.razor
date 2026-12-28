@@ -79,61 +79,45 @@ else
                 <section id="@ResponsesSection" class="panel stack wide">
                     <h2>Responses</h2>
 
-                    <div class="divided">
-                        <div class="spread">
-                            @if (mTopic.IsAcceptingResponses)
-                            {
-                                <div class="stack">
-                                    <h3>Open to new responses</h3>
-                                    <p class="fine">Closing it stops new responses and edits. People can still withdraw what they wrote.</p>
-                                </div>
+                    <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide">
+                        <AntiforgeryToken />
 
-                                <form method="post" action="@this.PageUrl" @formname="admin-close" @onsubmit="CloseAsync">
-                                    <AntiforgeryToken />
-                                    <button type="submit">Close</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <div class="stack">
-                                    <h3>Closed to new responses and edits</h3>
-                                    <p class="fine">People can still withdraw what they wrote. Reopen it to let them edit again.</p>
-                                </div>
+                        <label class="check">
+                            <input type="checkbox" id="accepting" name="AcceptsResponses" value="true"
+                                   checked="@mTopic.IsAcceptingResponses" />
 
-                                <form method="post" action="@this.PageUrl" @formname="admin-reopen" @onsubmit="ReopenAsync">
-                                    <AntiforgeryToken />
-                                    <button type="submit">Reopen</button>
-                                </form>
-                            }
-                        </div>
+                            <span class="option">
+                                <span>Open to responses</span>
+                                <span class="fine">
+                                    Untick this to close the topic. That stops new responses and edits, but
+                                    people can still withdraw what they wrote.
+                                </span>
+                            </span>
+                        </label>
 
-                        <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide">
-                            <AntiforgeryToken />
+                        <label class="check">
+                            <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
+                                   checked="@mTopic.AreResponsesPublic" />
+                            Show the raw responses beside the summary
+                        </label>
 
-                            <label class="check">
-                                <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
-                                       checked="@mTopic.AreResponsesPublic" />
-                                Show the raw responses beside the summary
-                            </label>
+                        <label class="check">
+                            <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
+                                   checked="@mTopic.IsPubliclyListed" />
+                            Show on the home page
+                        </label>
 
-                            <label class="check">
-                                <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
-                                       checked="@mTopic.IsPubliclyListed" />
-                                Show on the home page
-                            </label>
+                        <IdentityChoice Value="@mTopic.ResponseIdentity" DisabledReason="@mFixedReason" />
 
-                            <IdentityChoice Value="@mTopic.ResponseIdentity" DisabledReason="@mFixedReason" />
+                        <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
+                            <input type="checkbox" id="timing" name="RecordsTiming" value="true"
+                                   checked="@mTopic.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
+                                   title="@mFixedReason" />
+                            Record when responses arrive, and list them newest first
+                        </label>
 
-                            <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
-                                <input type="checkbox" id="timing" name="RecordsTiming" value="true"
-                                       checked="@mTopic.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
-                                       title="@mFixedReason" />
-                                Record when responses arrive, and list them newest first
-                            </label>
-
-                            <button class="primary" type="submit">Save settings</button>
-                        </form>
-                    </div>
+                        <button class="primary" type="submit">Save settings</button>
+                    </form>
                 </section>
 
                 <section id="@PresentingSection" class="panel stack wide">
@@ -216,102 +200,95 @@ else
                 <section id="@SummarySection" class="panel stack wide">
                     <h2>Summary</h2>
 
-                    <div class="divided">
-                        <div class="spread">
-                            <div class="stack">
-                                @if (!this.IsLive)
-                                {
-                                    <h3>Drafts, for you to review</h3>
-                                    <p class="fine">Nothing the summariser writes is seen until you publish it.</p>
-                                }
-                                else if (mLiveSummary is null)
-                                {
-                                    <h3>Published live</h3>
-                                    <p class="fine">
-                                        There is no live summary yet. The summariser&rsquo;s first new summary
-                                        becomes it, or you can make one live from
-                                        <a href="@($"/topics/{Code}/admin/summaries")">Summaries</a>.
-                                    </p>
-                                }
-                                else
-                                {
-                                    <h3>Published live@(this.IsPaused ? ", paused" : null)</h3>
-                                    <p class="fine">
-                                        @(this.IsPaused
-                                            ? "The summariser can't update the live summary until you resume."
-                                            : "Readers see each update as soon as it is accepted.")
-                                        <a href="@($"/topics/{Code}/summary/{mLiveSummary.Id}")">View</a> or
-                                        <a href="@($"/topics/{Code}/admin/summaries/{mLiveSummary.Id}")">edit</a>
-                                        the live summary.
-                                    </p>
-                                }
-                            </div>
+                    @if (mLiveSummary is not null)
+                    {
+                        <p class="fine">
+                            <a href="@($"/topics/{Code}/summary/{mLiveSummary.Id}")">View</a> or
+                            <a href="@($"/topics/{Code}/admin/summaries/{mLiveSummary.Id}")">edit</a>
+                            the live summary@(this.IsPaused ? ", which is paused" : null).
+                        </p>
+                    }
+                    else if (this.IsLive)
+                    {
+                        <p class="fine">
+                            There is no live summary yet. The summariser&rsquo;s first new summary
+                            becomes it, or you can make one live from
+                            <a href="@($"/topics/{Code}/admin/summaries")">Summaries</a>.
+                        </p>
+                    }
 
-                            <form method="post" action="@this.PageUrl" @formname="admin-summary-updates" @onsubmit="SetSummaryUpdatesAsync" class="controls">
-                                <AntiforgeryToken />
+                    <form method="post" action="@this.PageUrl" @formname="admin-summary" @onsubmit="SaveSummarySettingsAsync" class="stack wide">
+                        <AntiforgeryToken />
 
-                                @if (this.IsPaused)
-                                {
-                                    <button type="submit" name="SummaryUpdates" value="resume">Resume</button>
-                                }
-                                else
-                                {
-                                    <button type="submit" name="SummaryUpdates" value="pause"
-                                            disabled="@(this.PauseReason is not null)" title="@this.PauseReason">
-                                        Pause
-                                    </button>
-                                }
+                        @if (this.PauseReason is null)
+                        {
+                            <input type="hidden" name="WasPaused" value="@(this.IsPaused ? "true" : "false")" />
+                        }
 
-                                @if (this.IsLive)
-                                {
-                                    <button type="submit" name="SummaryUpdates" value="review"
-                                            title="The live summary stays published as an ordinary version, and the summariser writes drafts from then on.">
-                                        Require review
-                                    </button>
-                                }
-                                else
-                                {
-                                    <button type="submit" name="SummaryUpdates" value="live"
-                                            title="The summariser's next new summary, or one you choose, becomes the live summary.">
-                                        Publish updates live
-                                    </button>
-                                }
-                            </form>
+                        <fieldset class="stack wide">
+                            <legend>Updates from the summariser</legend>
+
+                            <label class="check">
+                                <input type="radio" name="Policy" value="@SummaryPolicy.Live" checked="@this.IsLive" />
+
+                                <span class="option">
+                                    <span>Publish updates live</span>
+                                    <span class="fine">Readers see each update to the live summary as soon as it is accepted.</span>
+                                </span>
+                            </label>
+
+                            <label class="check">
+                                <input type="radio" name="Policy" value="@SummaryPolicy.Reviewed" checked="@(!this.IsLive)" />
+
+                                <span class="option">
+                                    <span>Require review</span>
+                                    <span class="fine">
+                                        The summariser writes drafts, and nobody sees one until you publish it.
+                                        A live summary stays published, but stops updating.
+                                    </span>
+                                </span>
+                            </label>
+                        </fieldset>
+
+                        <label class="check @(this.PauseReason is null ? null : "quiet")" title="@this.PauseReason">
+                            <input type="checkbox" name="PausesSummariser" value="true" checked="@this.IsPaused"
+                                   disabled="@(this.PauseReason is not null)" title="@this.PauseReason" />
+
+                            <span class="option">
+                                <span>Pause live updates</span>
+                                <span class="fine">The summariser can&rsquo;t change the live summary while this is ticked.</span>
+                            </span>
+                        </label>
+
+                        <div class="stack">
+                            <h3>Guidance</h3>
+                            <p class="fine">
+                                Optional. The summariser reads it every time it writes. A change counts
+                                as new feedback.
+                            </p>
                         </div>
 
-                        <form method="post" action="@this.PageUrl" @formname="admin-guidance" @onsubmit="SaveGuidanceAsync" class="stack wide">
-                            <AntiforgeryToken />
+                        <div class="field">
+                            <label for="expected-feedback">Feedback you expect</label>
+                            <textarea id="expected-feedback" name="ExpectedFeedback" rows="3"
+                                      maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.ExpectedFeedback</textarea>
+                        </div>
 
-                            <div class="stack">
-                                <h3>Guidance</h3>
-                                <p class="fine">
-                                    Optional. The summariser reads it every time it writes. A change counts
-                                    as new feedback.
-                                </p>
-                            </div>
+                        <div class="field">
+                            <label for="summarising-instructions">How to summarise it</label>
+                            <textarea id="summarising-instructions" name="SummarisingInstructions" rows="4"
+                                      maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.SummarisingInstructions</textarea>
+                        </div>
 
-                            <div class="field">
-                                <label for="expected-feedback">Feedback you expect</label>
-                                <textarea id="expected-feedback" name="ExpectedFeedback" rows="3"
-                                          maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.ExpectedFeedback</textarea>
-                            </div>
+                        <div class="field">
+                            <label for="length-target">Length to aim for</label>
+                            <input id="length-target" name="SummaryLengthTarget" type="text"
+                                   maxlength="@TopicAdminService.MaxGuidanceLength"
+                                   value="@mTopic.SummaryLengthTarget" />
+                        </div>
 
-                            <div class="field">
-                                <label for="summarising-instructions">How to summarise it</label>
-                                <textarea id="summarising-instructions" name="SummarisingInstructions" rows="4"
-                                          maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.SummarisingInstructions</textarea>
-                            </div>
-
-                            <div class="field">
-                                <label for="length-target">Length to aim for</label>
-                                <input id="length-target" name="SummaryLengthTarget" type="text"
-                                       maxlength="@TopicAdminService.MaxGuidanceLength"
-                                       value="@mTopic.SummaryLengthTarget" />
-                            </div>
-
-                            <button class="primary" type="submit">Save guidance</button>
-                        </form>
-                    </div>
+                        <button class="primary" type="submit">Save summary settings</button>
+                    </form>
                 </section>
 
                 <section id="@ConnectSection" class="panel stack wide">

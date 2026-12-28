@@ -78,6 +78,9 @@ public partial class AdminPage
     public string? Password { get; set; }
 
     [SupplyParameterFromForm(FormName = "admin-settings")]
+    public bool AcceptsResponses { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-settings")]
     public bool IsPubliclyListed { get; set; }
 
     [SupplyParameterFromForm(FormName = "admin-settings")]
@@ -108,18 +111,27 @@ public partial class AdminPage
     [SupplyParameterFromForm(FormName = "admin-presentation")]
     public bool PresentsNoteTree { get; set; }
 
-    [SupplyParameterFromForm(FormName = "admin-guidance")]
+    [SupplyParameterFromForm(FormName = "admin-summary")]
     public string? ExpectedFeedback { get; set; }
 
-    [SupplyParameterFromForm(FormName = "admin-guidance")]
+    [SupplyParameterFromForm(FormName = "admin-summary")]
     public string? SummarisingInstructions { get; set; }
 
-    [SupplyParameterFromForm(FormName = "admin-guidance")]
+    [SupplyParameterFromForm(FormName = "admin-summary")]
     public string? SummaryLengthTarget { get; set; }
 
-    /// <summary>Which summary-updates button was pressed: pause, resume, review or live.</summary>
-    [SupplyParameterFromForm(FormName = "admin-summary-updates")]
-    public string? SummaryUpdates { get; set; }
+    [SupplyParameterFromForm(FormName = "admin-summary")]
+    public SummaryPolicy? Policy { get; set; }
+
+    /// <summary>
+    /// Whether updates were paused when the posted form was loaded. Null when the form had
+    /// pausing disabled.
+    /// </summary>
+    [SupplyParameterFromForm(FormName = "admin-summary")]
+    public bool? WasPaused { get; set; }
+
+    [SupplyParameterFromForm(FormName = "admin-summary")]
+    public bool PausesSummariser { get; set; }
 
     /// <summary>Names the topic, so that opening another topic's page doesn't confirm this one's save.</summary>
     private string SavedKey =>
@@ -232,28 +244,6 @@ public partial class AdminPage
         this.Navigation.NavigateTo($"/topics/{this.Code}");
     }
 
-    private async Task CloseAsync()
-    {
-        await this.GuardedAsync(ResponsesSection, () => this.Admin.SetAcceptingResponsesAsync(mTopic!, false));
-    }
-
-    private async Task ReopenAsync()
-    {
-        await this.GuardedAsync(ResponsesSection, () => this.Admin.SetAcceptingResponsesAsync(mTopic!, true));
-    }
-
-    private async Task SetSummaryUpdatesAsync()
-    {
-        await this.GuardedAsync(SummarySection, () => this.SummaryUpdates switch
-        {
-            "pause" or "resume" when mLiveSummary is { } live =>
-                this.Admin.SetAgentEditableAsync(mTopic!, live.Id, this.SummaryUpdates == "resume"),
-            "review" => this.Admin.SetSummaryPolicyAsync(mTopic!, SummaryPolicy.Reviewed),
-            "live" => this.Admin.SetSummaryPolicyAsync(mTopic!, SummaryPolicy.Live),
-            _ => Task.CompletedTask,
-        });
-    }
-
     private async Task SaveSettingsAsync()
     {
         // No identity is posted when the form had identity and timing disabled. The topic then keeps
@@ -261,12 +251,21 @@ public partial class AdminPage
         // somebody may have responded since the form was loaded, and the service refuses a change.
         var offered = this.Identity is not null;
 
-        await this.GuardedAsync(ResponsesSection, () => this.Admin.UpdateSettingsAsync(
-            mTopic!,
-            this.IsPubliclyListed,
-            this.AreResponsesPublic,
-            this.Identity ?? mTopic!.ResponseIdentity,
-            offered ? this.RecordsTiming : mTopic!.RecordsTiming), saved: "settings");
+        await this.GuardedAsync(
+            ResponsesSection,
+            async () =>
+            {
+                await this.Admin.UpdateSettingsAsync(
+                    mTopic!,
+                    this.IsPubliclyListed,
+                    this.AreResponsesPublic,
+                    this.Identity ?? mTopic!.ResponseIdentity,
+                    offered ? this.RecordsTiming : mTopic!.RecordsTiming);
+
+                // Last, because a refused save must not open or close the topic.
+                await this.Admin.SetAcceptingResponsesAsync(mTopic!, this.AcceptsResponses);
+            },
+            saved: "settings");
     }
 
     private async Task SavePresentationAsync()
@@ -285,13 +284,19 @@ public partial class AdminPage
             }), saved: "presentation");
     }
 
-    private async Task SaveGuidanceAsync()
+    private async Task SaveSummarySettingsAsync()
     {
-        await this.GuardedAsync(SummarySection, () => this.Admin.UpdateGuidanceAsync(
+        // The summary editor can pause updates too. So only a change made on this form counts,
+        // or saving guidance from a page loaded earlier would resume the summariser.
+        bool? pause = this.WasPaused is { } was && was != this.PausesSummariser ? this.PausesSummariser : null;
+
+        await this.GuardedAsync(SummarySection, () => this.Admin.UpdateSummarySettingsAsync(
             mTopic!,
+            this.Policy ?? mTopic!.SummaryPolicy,
+            pause,
             this.ExpectedFeedback,
             this.SummarisingInstructions,
-            this.SummaryLengthTarget), saved: "guidance");
+            this.SummaryLengthTarget), saved: "summary");
     }
 
     private async Task RegenerateTokenAsync()
@@ -348,7 +353,7 @@ public partial class AdminPage
         {
             "settings" => "Settings saved.",
             "presentation" => "Presentation saved.",
-            "guidance" => "Guidance saved.",
+            "summary" => "Summary settings saved.",
             _ => null,
         };
     }

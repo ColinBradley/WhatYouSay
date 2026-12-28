@@ -234,6 +234,54 @@ public class LiveSummaryTests : DatabaseTest
     }
 
     [TestMethod]
+    public async Task Saving_the_summary_settings_pauses_and_resumes_the_live_summary()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var (topic, anna, _) = await this.LiveTopicAsync();
+        var live = await this.Summaries().SaveDraftAsync(
+            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+
+        await this.SaveSettingsAsync(topic, SummaryPolicy.Live, true, "Retro notes");
+
+        Assert.IsTrue(live.IsLive);
+        Assert.IsFalse(live.IsAgentEditable);
+        Assert.AreEqual("Retro notes", topic.ExpectedFeedback);
+
+        await this.SaveSettingsAsync(topic, SummaryPolicy.Live, null, "Other notes");
+
+        Assert.IsFalse(live.IsAgentEditable, "Saving without a choice about pausing should leave it as it was.");
+
+        await this.SaveSettingsAsync(topic, SummaryPolicy.Live, false, "Other notes");
+
+        Assert.IsTrue(live.IsAgentEditable);
+
+        // Review ends the live summary, so there is nothing left to resume.
+        await this.SaveSettingsAsync(topic, SummaryPolicy.Reviewed, false, "Other notes");
+
+        Assert.IsFalse(live.IsLive);
+        Assert.IsFalse(live.IsAgentEditable);
+        Assert.AreEqual(SummaryPolicy.Reviewed, topic.SummaryPolicy);
+    }
+
+    [TestMethod]
+    public async Task Refused_guidance_leaves_the_other_summary_settings_unsaved()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var (topic, _, _) = await this.LiveTopicAsync();
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => this.SaveSettingsAsync(
+                topic, SummaryPolicy.Reviewed, null, new string('x', TopicAdminService.MaxGuidanceLength + 1)));
+
+        var stored = await mDb.Topics.AsNoTracking().SingleAsync(this.Cancellation);
+
+        Assert.AreEqual(SummaryPolicy.Live, stored.SummaryPolicy);
+        Assert.IsNull(stored.ExpectedFeedback);
+    }
+
+    [TestMethod]
     public async Task Making_a_summary_live_moves_the_selection_and_publishes_it()
     {
         using var activity = TestTelemetry.Source.Start();
@@ -407,6 +455,10 @@ public class LiveSummaryTests : DatabaseTest
     {
         return new SummaryService(mDb);
     }
+
+    private Task SaveSettingsAsync(Topic topic, SummaryPolicy policy, bool? pause, string expectedFeedback) =>
+        this.Admin().UpdateSummarySettingsAsync(
+            topic, policy, pause, expectedFeedback, null, null, this.Cancellation);
 
     private TopicAdminService Admin()
     {

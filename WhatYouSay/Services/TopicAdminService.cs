@@ -332,6 +332,43 @@ public class TopicAdminService
         await mDb.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Saves everything an admin sets for the topic's summariser. A refused change saves none of it.
+    /// </summary>
+    /// <param name="pause">
+    /// Whether to pause updates to the live summary. Null leaves that as it is. It does nothing
+    /// on a topic with no live summary.
+    /// </param>
+    /// <exception cref="InvalidOperationException">
+    /// The guidance is too long, or the live summary changed during the save.
+    /// </exception>
+    public async Task UpdateSummarySettingsAsync(
+        Topic topic,
+        SummaryPolicy policy,
+        bool? pause,
+        string? expectedFeedback,
+        string? summarisingInstructions,
+        string? summaryLengthTarget,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
+
+        await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
+
+        await this.UpdateGuidanceAsync(
+            topic, expectedFeedback, summarisingInstructions, summaryLengthTarget, cancellationToken);
+
+        await this.SetSummaryPolicyAsync(topic, policy, cancellationToken);
+
+        if (pause is { } isPaused && await this.FindLiveAsync(topic, cancellationToken) is { } live)
+        {
+            await this.SetAgentEditableAsync(topic, live.Id, !isPaused, cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     /// <summary>The longest each piece of summariser guidance may be, in characters.</summary>
     public const int MaxGuidanceLength = 4000;
 
