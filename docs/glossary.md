@@ -37,8 +37,8 @@ Terms marked *planned* come from the [live feedback plan](plans/live-feedback-pl
 | Reaction | A fixed emoji kind toggled on a node or a response: Agree, Disagree, Important, Question, Celebrate or Laugh. |
 | Reactor | Whoever toggles a reaction, identified only by a cookie token's hash. |
 | Reference | A stored quote of one response revision, with its offsets, attached to a node. |
-| Responder | Someone who submits responses. Identified only by the token in their cookie, which owns every response that browser gives to the topic. |
-| Response | What a responder submits to a topic. A responder may submit several. Its id is a random Guid, so it reveals no timing. |
+| Responder | Someone who submits a response. Identified only by the token in their cookie, which owns the response that browser gives to the topic. |
+| Response | What a responder submits to a topic. A responder has one at a time, and can submit another after withdrawing it. Topics from before that limit may hold several from one responder. Its id is a random Guid, so it reveals no timing. |
 | Revision | One wording of a response, with when it was submitted where the topic records timing. Editing a response's wording adds a revision. |
 | Runner | The script a presenter runs locally during a session, `runner/runner.cs`. It polls a topic and asks the presenter's own model client for each new version of the live summary. The site serves it at `/runner.cs`. |
 | Snapshot | Everything the summariser reads about a topic, from one consistent read at `GET /api/topics/{code}/live`. |

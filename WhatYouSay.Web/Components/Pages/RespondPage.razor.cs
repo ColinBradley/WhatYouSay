@@ -19,9 +19,7 @@ public partial class RespondPage
 
     private string mToken = string.Empty;
 
-    private IReadOnlyList<Response> mOwn = [];
-
-    /// <summary>The response the form is editing. Null while the form adds a new one.</summary>
+    /// <summary>The response the form is editing. Null when the form is for a first response.</summary>
     private Response? mEditing;
 
     /// <summary>Why the form's fields and buttons are disabled, or null when they are not.</summary>
@@ -98,20 +96,32 @@ public partial class RespondPage
         ];
 
         // Written on arrival, because the list below the form takes reactions before this
-        // browser has responded. That list's circuit cannot write a cookie. Every response from
-        // this browser shares the one token, so the cookie keeps ownership of all of them.
+        // browser has responded. That list's circuit cannot write a cookie. The same token
+        // owns this browser's response, so losing the cookie means losing the way to edit it.
         mToken = ResponderCookie.Read(this.HttpContext, mTopic.Id) ?? Secrets.NewToken();
         ResponderCookie.Write(this.HttpContext, mTopic.Id, mToken);
 
-        mOwn = await this.Responses.ListOwnAsync(mTopic, mToken);
-
-        // A post names its response in a form field, and a link to edit names it in the
-        // query string.
+        // A post names its response in a form field. A link to edit names it in the query
+        // string, because an older topic may hold several responses from one browser.
         var selected = this.ResponseId ?? (Guid.TryParse(this.Edit, out var id) ? id : null);
 
         if (selected is { } responseId)
         {
             mEditing = await this.Responses.FindOwnAsync(mTopic.Id, responseId, mToken);
+        }
+
+        if (HttpMethods.IsGet(this.HttpContext.Request.Method))
+        {
+            if (this.Edit is not null && mEditing is null)
+            {
+                mError = NotYours;
+            }
+
+            // A post never falls back, because it would then save over a response it didn't name.
+            mEditing ??= (await this.Responses.ListOwnAsync(mTopic, mToken)).FirstOrDefault();
+
+            this.Body = mEditing?.Current.Body;
+            this.Author = mEditing?.Author;
         }
 
         mLockedReason = (mTopic.IsAcceptingResponses, mEditing) switch
@@ -120,28 +130,6 @@ public partial class RespondPage
             (_, null) => "This topic is not taking new responses.",
             _ => "This topic has closed, so you can't edit your response. You can still withdraw it.",
         };
-
-        if (!HttpMethods.IsGet(this.HttpContext.Request.Method))
-        {
-            return;
-        }
-
-        if (this.Edit is not null && mEditing is null)
-        {
-            mError = NotYours;
-        }
-
-        // On a GET, prefill the editor with what is stored. A new response starts with the
-        // name this browser gave last time, so a named topic does not ask for it again.
-        if (mEditing is not null)
-        {
-            this.Body = mEditing.Current.Body;
-            this.Author = mEditing.Author;
-        }
-        else
-        {
-            this.Author = mOwn.Select(r => r.Author).FirstOrDefault(author => author is not null);
-        }
     }
 
     private async Task SubmitAsync()
@@ -255,11 +243,10 @@ public partial class RespondPage
     {
         return outcome switch
         {
-            "new" => "Your answer is in. While this topic is open, you can add another, or change one of "
-                + "yours below.",
+            "new" => "Your answer is in. While this topic is open, you can come back here to change it.",
             "edited" => "Saved. This replaces what you wrote before.",
             "withdrawn" => "Withdrawn. That response and any quotes of it are gone from this topic, "
-                + "though a summary written earlier may still reflect it. Your other responses are untouched.",
+                + "though a summary written earlier may still reflect it.",
             _ => null,
         };
     }
@@ -267,12 +254,12 @@ public partial class RespondPage
     /// <summary>The form's heading, or null for a first response, where the page's title is enough.</summary>
     private string? FormHeading()
     {
-        if (mEditing is not null)
+        if (mEditing is null)
         {
-            return mLockedReason is null ? "Edit your response" : "Your response";
+            return null;
         }
 
-        return mOwn.Count == 0 ? null : "Add another response";
+        return mLockedReason is null ? "Edit your response" : "Your response";
     }
 
     private string NameLabel()

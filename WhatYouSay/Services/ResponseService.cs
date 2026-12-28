@@ -16,7 +16,7 @@ public class ResponseService
 
     /// <summary>
     /// Stores a new response owned by <paramref name="responderToken"/>.
-    /// One token may own any number of responses on a topic, so pass the token from the
+    /// Refused while the token owns a live response on the topic, so pass the token from the
     /// responder's existing cookie where there is one. Only the token's hash is stored.
     /// </summary>
     public async Task<Response> SubmitAsync(
@@ -36,6 +36,24 @@ public class ResponseService
             throw new InvalidOperationException("This topic is no longer accepting responses.");
         }
 
+        var hash = Secrets.HashToken(responderToken);
+
+        // SQLite gives the write lock to one transaction at a time,
+        // so two submissions sent together can't both find that there is no response yet.
+        await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasResponded = await mDb.Responses.AnyAsync(
+            r => r.TopicId == topic.Id && r.AuthTokenHash == hash && !r.IsDeleted,
+            cancellationToken);
+
+        if (hasResponded)
+        {
+            activity.RecordFailure("already_responded");
+
+            throw new InvalidOperationException(
+                "You have already responded to this topic. You can edit that response instead.");
+        }
+
         var response = new Response()
         {
             // Deliberately v4 and not CreateVersion7. A v7 Guid embeds a Unix timestamp,
@@ -44,13 +62,14 @@ public class ResponseService
             Id = Guid.NewGuid(),
             TopicId = topic.Id,
             Author = topic.IsAnonymous ? null : NullIfBlank(author),
-            AuthTokenHash = Secrets.HashToken(responderToken),
+            AuthTokenHash = hash,
         };
 
         response.Revise(body, Now(topic));
         mDb.Responses.Add(response);
 
         await mDb.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         WhatYouSayTelemetry.ResponseSubmitted(topic);
 
@@ -60,6 +79,7 @@ public class ResponseService
     /// <summary>
     /// The live responses that <paramref name="responderToken"/> owns on the topic, in the
     /// topic's listing order. Each comes with its revisions loaded.
+    /// There is more than one only on a topic from before responders were limited to one.
     /// </summary>
     public async Task<IReadOnlyList<Response>> ListOwnAsync(
         Topic topic,

@@ -1,6 +1,7 @@
 <TopicFeed TopicId="@this.TopicId" Code="@this.Code" ReactorToken="@this.ReactorToken"
            IncludesSummary="false" IncludesOwn="true" Context="view">
-    @if (view.Own.Count > 0)
+    @* The form already shows the only response most people have. *@
+    @if (view.Own.Any(response => response.Id != this.EditingId))
     {
         <section class="stack wide">
             <h2>Your responses</h2>
