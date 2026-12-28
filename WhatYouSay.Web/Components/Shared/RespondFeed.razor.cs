@@ -23,7 +23,7 @@ public partial class RespondFeed
     [EditorRequired]
     public string ReactorToken { get; set; } = string.Empty;
 
-    /// <summary>The response open in the form. Null when the form is for a first response.</summary>
+    /// <summary>The response whose stored text is open in the form. Null when there is none.</summary>
     [Parameter]
     public Guid? EditingId { get; set; }
 

@@ -95,7 +95,8 @@ else
 
         @* Static SSR ends here, so the responder cookie is written while there is still a
            response to write it to. *@
-        <RespondFeed TopicId="@mTopic.Id" Code="@Code" ReactorToken="@mToken" EditingId="@mEditing?.Id"
+        <RespondFeed TopicId="@mTopic.Id" Code="@Code" ReactorToken="@mToken"
+                     EditingId="@(mIsReplacing ? null : mEditing?.Id)"
                      @rendermode="InteractiveServer" />
     </div>
 }

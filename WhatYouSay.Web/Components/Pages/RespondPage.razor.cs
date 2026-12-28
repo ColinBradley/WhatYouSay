@@ -22,6 +22,12 @@ public partial class RespondPage
     /// <summary>The response the form is editing. Null when the form is for a first response.</summary>
     private Response? mEditing;
 
+    /// <summary>
+    /// Whether the form holds a refused second response, which saving would put in place of
+    /// <see cref="mEditing"/>.
+    /// </summary>
+    private bool mIsReplacing;
+
     /// <summary>Why the form's fields and buttons are disabled, or null when they are not.</summary>
     private string? mLockedReason;
 
@@ -169,9 +175,40 @@ public partial class RespondPage
             return;
         }
 
-        await this.Responses.SubmitAsync(topic, mToken, this.Body!, this.Author);
+        try
+        {
+            await this.Responses.SubmitAsync(topic, mToken, this.Body!, this.Author);
+        }
+        catch (InvalidOperationException) when (topic.IsAcceptingResponses)
+        {
+            // Older topics can hold several responses from one browser. Only a sole response
+            // is clearly the one to replace.
+            if (await this.Responses.ListOwnAsync(topic, mToken) is not [var existing])
+            {
+                throw;
+            }
+
+            if (!this.IsSameAs(existing))
+            {
+                mEditing = existing;
+                mIsReplacing = true;
+                mError = "You have already responded to this topic. Your earlier response is below, and saving "
+                    + "replaces it with this one.";
+
+                return;
+            }
+
+            // Pressing Submit twice posts the same answer again. The first post stored it.
+        }
 
         this.Reload(topic, "new");
+    }
+
+    /// <summary>Whether the form holds the same wording and name as <paramref name="response"/>.</summary>
+    private bool IsSameAs(Response response)
+    {
+        return response.Current.Body == ResponseBody.Normalise(this.Body!)
+            && (response.Author ?? string.Empty) == (this.Author?.Trim() ?? string.Empty);
     }
 
     private async Task SaveAsync(Topic topic)
@@ -190,7 +227,7 @@ public partial class RespondPage
 
         await this.Responses.EditAsync(topic, mEditing, this.Body!, this.Author);
 
-        this.Reload(topic, "edited");
+        this.Reload(topic, "edited", mEditing.Id);
     }
 
     private async Task WithdrawAsync(Topic topic)
@@ -209,13 +246,14 @@ public partial class RespondPage
 
     /// <summary>
     /// Publishes a saved change, then redirects to show its outcome. The redirect stops a refresh
-    /// resubmitting the post.
+    /// resubmitting the post. The page then opens the response that <paramref name="edited"/> names,
+    /// or the responder's newest when it is null.
     /// </summary>
-    private void Reload(Topic topic, string outcome)
+    private void Reload(Topic topic, string outcome, Guid? edited = null)
     {
         this.Live.Publish(topic.Id);
         this.TempData[this.SavedKey] = outcome;
-        this.Navigation.NavigateTo($"/topics/{this.Code}/respond");
+        this.Navigation.NavigateTo($"/topics/{this.Code}/respond{(edited is null ? null : $"?edit={edited}")}");
     }
 
     private bool Validate(Topic topic)
