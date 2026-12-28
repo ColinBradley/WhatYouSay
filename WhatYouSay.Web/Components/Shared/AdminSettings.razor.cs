@@ -61,6 +61,8 @@ public partial class AdminSettings : IDisposable
 
     private IDisposable? mSubscription;
 
+    private PersistingComponentStateSubscription mPersisting;
+
     /// <summary>
     /// Counts loads started. A load that finishes after a later one started is dropped, because
     /// loads overlap whenever one awaits the database.
@@ -78,6 +80,9 @@ public partial class AdminSettings : IDisposable
 
     [Inject]
     private CircuitReconnection Connection { get; set; } = default!;
+
+    [Inject]
+    private PersistentComponentState PersistentState { get; set; } = default!;
 
     [Inject]
     private PublicAddress Address { get; set; } = default!;
@@ -121,14 +126,54 @@ public partial class AdminSettings : IDisposable
         mSubscription = this.Live.Subscribe(this.TopicId, this.OnChangedAsync);
         this.Connection.Reconnected += this.OnReconnected;
 
+        mPersisting = this.PersistentState.RegisterOnPersisting(this.PersistUnsaved);
+        this.RestoreUnsaved();
+
         await this.LoadAsync();
     }
 
     public void Dispose()
     {
+        mPersisting.Dispose();
         mSubscription?.Dispose();
         this.Connection.Reconnected -= this.OnReconnected;
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// The site drops a page that has been offline for a few minutes, and starts it again when it
+    /// returns. This keeps what would be lost.
+    /// </summary>
+    private Task PersistUnsaved()
+    {
+        this.PersistentState.PersistAsJson(nameof(AdminSettings), new UnsavedWork()
+        {
+            Settings = mSettings,
+            StoredSettings = mStoredSettings,
+            Presentation = mPresentation,
+            StoredPresentation = mStoredPresentation,
+            Guidance = mGuidance,
+            StoredGuidance = mStoredGuidance,
+            NewToken = mNewToken,
+            Prompt = mPrompt,
+        });
+
+        return Task.CompletedTask;
+    }
+
+    private void RestoreUnsaved()
+    {
+        if (this.PersistentState.TryTakeFromJson<UnsavedWork>(nameof(AdminSettings), out var unsaved) && unsaved is not null)
+        {
+            mSettings = unsaved.Settings;
+            mStoredSettings = unsaved.StoredSettings;
+            mPresentation = unsaved.Presentation;
+            mStoredPresentation = unsaved.StoredPresentation;
+            mGuidance = unsaved.Guidance;
+            mStoredGuidance = unsaved.StoredGuidance;
+            mNewToken = unsaved.NewToken;
+            mPrompt = unsaved.Prompt;
+        }
     }
 
     private Task OnChangedAsync()
@@ -194,6 +239,13 @@ public partial class AdminSettings : IDisposable
             mSettings.Identity = settings.Identity;
             mSettings.RecordsTiming = settings.RecordsTiming;
         }
+
+        if (!topic.AreResponsesPublic)
+        {
+            // Likewise, the form disables both of these now.
+            mPresentation.Responses = presentation.Responses;
+            mPresentation.Highlight = presentation.Highlight;
+        }
     }
 
     private Task SetAcceptingAsync(bool accepting)
@@ -215,26 +267,32 @@ public partial class AdminSettings : IDisposable
 
     private async Task SaveSettingsAsync()
     {
-        var saving = mSettings with { };
+        if (await this.RunAsync(ResponsesSection, async (admin, topic) =>
+        {
+            var saving = mSettings with { };
 
-        if (await this.RunAsync(ResponsesSection, (admin, topic) => admin.UpdateSettingsAsync(
+            await admin.UpdateSettingsAsync(
                 topic,
                 saving.IsPubliclyListed,
                 saving.AreResponsesPublic,
                 saving.Identity,
-                saving.RecordsTiming)))
-        {
+                saving.RecordsTiming);
+
             // Stored now, so the next load takes the stored values instead of seeing unsaved changes.
             mStoredSettings = saving;
+        }))
+        {
             mToast?.Show("Settings saved.");
         }
     }
 
     private async Task SavePresentationAsync()
     {
-        var saving = mPresentation with { };
+        if (await this.RunAsync(PresentingSection, async (admin, topic) =>
+        {
+            var saving = mPresentation with { };
 
-        if (await this.RunAsync(PresentingSection, (admin, topic) => admin.UpdatePresentationAsync(
+            await admin.UpdatePresentationAsync(
                 topic,
                 new PresentationParts()
                 {
@@ -243,24 +301,30 @@ public partial class AdminSettings : IDisposable
                     Responses = saving.Responses,
                     JoinPanel = saving.JoinPanel,
                     Highlight = saving.Highlight,
-                })))
-        {
+                });
+
             mStoredPresentation = saving;
+        }))
+        {
             mToast?.Show("Presentation saved.");
         }
     }
 
     private async Task SaveGuidanceAsync()
     {
-        var saving = mGuidance with { };
+        if (await this.RunAsync(SummarySection, async (admin, topic) =>
+        {
+            var saving = mGuidance with { };
 
-        if (await this.RunAsync(SummarySection, (admin, topic) => admin.UpdateGuidanceAsync(
+            await admin.UpdateGuidanceAsync(
                 topic,
                 saving.ExpectedFeedback,
                 saving.SummarisingInstructions,
-                saving.LengthTarget)))
-        {
+                saving.LengthTarget);
+
             mStoredGuidance = saving;
+        }))
+        {
             mToast?.Show("Guidance saved.");
         }
     }
@@ -287,6 +351,9 @@ public partial class AdminSettings : IDisposable
         {
             await using var scope = this.Scopes.CreateAsyncScope();
             var topic = await this.RequireTopicAsync(scope.ServiceProvider);
+
+            // A form saves every field in it, so this stops it undoing a change that no load has shown yet.
+            this.TakeForms(topic);
 
             await action(scope.ServiceProvider.GetRequiredService<TopicAdminService>(), topic);
         }

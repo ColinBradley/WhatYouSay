@@ -12,6 +12,9 @@ public partial class TopicStatus : IDisposable
 {
     private IDisposable? mSubscription;
 
+    /// <summary>Counts loads started, so that a load overtaken by a later one is dropped.</summary>
+    private int mLoads;
+
     [Inject]
     private IServiceScopeFactory Scopes { get; set; } = default!;
 
@@ -54,8 +57,15 @@ public partial class TopicStatus : IDisposable
 
     private async Task LoadAsync()
     {
+        var load = ++mLoads;
+
         await using var scope = this.Scopes.CreateAsyncScope();
         var topic = await scope.ServiceProvider.GetRequiredService<TopicService>().FindByCodeAsync(this.Code);
+
+        if (load != mLoads)
+        {
+            return;
+        }
 
         this.IsOpen = topic is { IsAcceptingResponses: true };
         this.StateHasChanged();

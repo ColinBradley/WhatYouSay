@@ -16,7 +16,9 @@ else
             <a href="@this.SectionUrl(ConnectSection)">Connect</a>
         </section-menu>
 
-        <div class="sections">
+        @* Until the page is interactive, anything entered would be lost. *@
+        <fieldset class="sections" disabled="@(!this.RendererInfo.IsInteractive)"
+                  title="@(this.RendererInfo.IsInteractive ? null : "Connecting to the site…")">
             <section id="@ResponsesSection" class="panel stack wide">
                 <h2>Responses</h2>
 
@@ -61,7 +63,7 @@ else
                             Record when responses arrive, and list them newest first
                         </label>
 
-                        <button class="primary" type="submit" disabled="@(!this.RendererInfo.IsInteractive)">Save settings</button>
+                        <button class="primary" type="submit">Save settings</button>
                     </form>
                 </div>
 
@@ -116,7 +118,7 @@ else
                     </label>
 
                     <div class="controls links">
-                        <button class="primary" type="submit" disabled="@(!this.RendererInfo.IsInteractive)">Save presentation</button>
+                        <button class="primary" type="submit">Save presentation</button>
                         <a href="@($"/topics/{Code}/present")" data-enhance-nav="false">Open the presentation page</a>
                     </div>
                 </form>
@@ -238,7 +240,7 @@ else
                                    maxlength="@TopicAdminService.MaxGuidanceLength" />
                         </div>
 
-                        <button class="primary" type="submit" disabled="@(!this.RendererInfo.IsInteractive)">Save guidance</button>
+                        <button class="primary" type="submit">Save guidance</button>
                     </form>
                 </div>
 
@@ -320,7 +322,7 @@ else
                     <div class="notice danger" role="alert">@mError</div>
                 }
             </section>
-        </div>
+        </fieldset>
     </div>
 
     <Toast @ref="mToast" />
