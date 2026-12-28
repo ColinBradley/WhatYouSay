@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
 using WhatYouSay.Web.Auth;
@@ -70,6 +69,10 @@ public partial class AdminPage
     [Inject]
     private PublicAddress Address { get; set; } = default!;
 
+    /// <summary>Holds what was just saved until the page that follows the redirect confirms it.</summary>
+    [CascadingParameter]
+    private ITempData TempData { get; set; } = default!;
+
     [Parameter]
     public string Code { get; set; } = string.Empty;
 
@@ -84,13 +87,6 @@ public partial class AdminPage
 
     [SupplyParameterFromForm(FormName = "admin-settings")]
     public ResponseIdentity? Identity { get; set; }
-
-    /// <summary>
-    /// The form that was just saved. It outlasts the redirect after the post, so that the
-    /// reloaded page can confirm it.
-    /// </summary>
-    [SupplyParameterFromTempData]
-    public string? Saved { get; set; }
 
     /// <summary>
     /// Whether the posted form let the admin choose about responses. The topic may have changed
@@ -129,6 +125,10 @@ public partial class AdminPage
     /// <summary>Which summary-updates button was pressed: pause, resume, review or live.</summary>
     [SupplyParameterFromForm(FormName = "admin-summary-updates")]
     public string? SummaryUpdates { get; set; }
+
+    /// <summary>Names the topic, so that opening another topic's page doesn't confirm this one's save.</summary>
+    private string SavedKey =>
+        $"admin-saved-{this.Code}";
 
     private bool IsLive =>
         mTopic?.SummaryPolicy == SummaryPolicy.Live;
@@ -178,9 +178,7 @@ public partial class AdminPage
 
     protected override async Task OnInitializedAsync()
     {
-        // A value left here is kept for the next page too, which would confirm the same save again.
-        mSavedMessage = this.SavedMessage();
-        this.Saved = null;
+        mSavedMessage = SavedMessage(this.TempData.Get(this.SavedKey) as string);
 
         mTopic = await this.Topics.FindByCodeAsync(this.Code);
 
@@ -337,7 +335,7 @@ public partial class AdminPage
     /// Runs an admin's change, then reloads the page at the section that the change was made in.
     /// A refused change shows its reason at the top of the page instead.
     /// </summary>
-    /// <param name="saved">What the reloaded page confirms, as <see cref="Saved"/>. Null confirms nothing.</param>
+    /// <param name="saved">What the reloaded page confirms, a value that <see cref="SavedMessage"/> knows. Null confirms nothing.</param>
     private async Task GuardedAsync(string section, Func<Task> action, string? saved = null)
     {
         if (mTopic is null || !await this.Session.CanAdministerAsync(mTopic.Id))
@@ -357,13 +355,18 @@ public partial class AdminPage
         }
 
         this.Live.Publish(mTopic.Id);
-        this.Saved = saved;
+
+        if (saved is not null)
+        {
+            this.TempData[this.SavedKey] = saved;
+        }
+
         this.Navigation.NavigateTo(this.SectionUrl(section));
     }
 
-    private string? SavedMessage()
+    private static string? SavedMessage(string? saved)
     {
-        return this.Saved switch
+        return saved switch
         {
             "settings" => "Settings saved.",
             "presentation" => "Presentation saved.",

@@ -5,9 +5,12 @@ toast-message {
     inset-inline-end: var(--page-edge);
     z-index: 20;
     max-width: min(24em, 100vw - 2 * var(--page-edge));
-    box-shadow: 0 2px 8px light-dark(hsl(220 20% 40% / 0.3), hsl(220 40% 2% / 0.6));
     pointer-events: none;
     animation: toast-in 0.25s ease-out, toast-out 0.5s ease-in 6s forwards;
+}
+
+toast-message > .notice {
+    box-shadow: 0 2px 8px light-dark(hsl(220 20% 40% / 0.3), hsl(220 40% 2% / 0.6));
 }
 
 @keyframes toast-in {

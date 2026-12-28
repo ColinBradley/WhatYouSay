@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 using WhatYouSay.Auth;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
@@ -50,6 +49,10 @@ public partial class RespondPage
     [Parameter]
     public string Code { get; set; } = string.Empty;
 
+    /// <summary>Holds the outcome of a post until the page that follows the redirect confirms it.</summary>
+    [CascadingParameter]
+    private ITempData TempData { get; set; } = default!;
+
     [CascadingParameter]
     public HttpContext HttpContext { get; set; } = default!;
 
@@ -67,24 +70,19 @@ public partial class RespondPage
     public Guid? ResponseId { get; set; }
 
     /// <summary>
-    /// The outcome of the last post. It outlasts the redirect after the post, so that the
-    /// reloaded page can confirm it.
-    /// </summary>
-    [SupplyParameterFromTempData]
-    public string? Saved { get; set; }
-
-    /// <summary>
     /// The id of the response to open for editing. A string rather than a Guid, so a mangled
     /// link reaches the page and is reported there instead of failing to bind.
     /// </summary>
     [SupplyParameterFromQuery(Name = "edit")]
     public string? Edit { get; set; }
 
+    /// <summary>Names the topic, so that opening another topic's page doesn't confirm this one's post.</summary>
+    private string SavedKey =>
+        $"respond-saved-{this.Code}";
+
     protected override async Task OnInitializedAsync()
     {
-        // A value left here is kept for the next page too, which would confirm the same save again.
-        mSavedMessage = this.SavedMessage();
-        this.Saved = null;
+        mSavedMessage = SavedMessage(this.TempData.Get(this.SavedKey) as string);
 
         mTopic = await this.Topics.FindByCodeAsync(this.Code);
 
@@ -228,7 +226,7 @@ public partial class RespondPage
     private void Reload(Topic topic, string outcome)
     {
         this.Live.Publish(topic.Id);
-        this.Saved = outcome;
+        this.TempData[this.SavedKey] = outcome;
         this.Navigation.NavigateTo($"/topics/{this.Code}/respond");
     }
 
@@ -253,9 +251,9 @@ public partial class RespondPage
         return true;
     }
 
-    private string? SavedMessage()
+    private static string? SavedMessage(string? outcome)
     {
-        return this.Saved switch
+        return outcome switch
         {
             "new" => "Your answer is in. Add another while this topic is open, or change one of yours "
                 + "below until the admin freezes responses.",

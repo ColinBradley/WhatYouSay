@@ -4,9 +4,9 @@
 customElements.define('toast-message', class ToastMessage extends HTMLElement {
     connectedCallback() {
         // Screen readers announce a change to a status, but not the text that a page loads with.
-        const message = this.textContent;
+        const notice = this.firstElementChild;
 
-        this.textContent = '';
-        setTimeout(() => this.textContent = message, 100);
+        notice.hidden = true;
+        setTimeout(() => notice.hidden = false, 100);
     }
 });
