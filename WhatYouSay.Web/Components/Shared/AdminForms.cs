@@ -144,6 +144,4 @@ internal sealed record UnsavedWork
     public required SummaryForm StoredSummary { get; init; }
 
     public string? NewToken { get; init; }
-
-    public string? Prompt { get; init; }
 }

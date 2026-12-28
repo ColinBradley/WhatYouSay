@@ -47,8 +47,6 @@ public partial class AdminSettings : IDisposable
 
     private string? mNewToken;
 
-    private string? mPrompt;
-
     private string? mRunnerSetup;
 
     private bool mCanChangeIdentityAndTiming;
@@ -106,6 +104,13 @@ public partial class AdminSettings : IDisposable
     private string SiteUrl =>
         this.Address.Resolve(string.Empty, this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
 
+    /// <summary>
+    /// The prompt that carries the new token. Made afresh each time, because it also describes the
+    /// topic's settings, which can change while it is shown.
+    /// </summary>
+    private string? Prompt =>
+        mNewToken is null ? null : SummariserPrompt.For(mTopic!, this.SiteUrl, mNewToken);
+
     /// <summary>Why the presentation page cannot show responses, or null when it can.</summary>
     private string? PrivateReason =>
         mTopic!.AreResponsesPublic
@@ -155,7 +160,6 @@ public partial class AdminSettings : IDisposable
             Summary = mSummary,
             StoredSummary = mStoredSummary,
             NewToken = mNewToken,
-            Prompt = mPrompt,
         });
 
         return Task.CompletedTask;
@@ -172,7 +176,6 @@ public partial class AdminSettings : IDisposable
             mSummary = unsaved.Summary;
             mStoredSummary = unsaved.StoredSummary;
             mNewToken = unsaved.NewToken;
-            mPrompt = unsaved.Prompt;
         }
     }
 
@@ -326,7 +329,6 @@ public partial class AdminSettings : IDisposable
         await this.RunAsync(ConnectSection, async (admin, topic) =>
         {
             mNewToken = await admin.RegenerateSummariserTokenAsync(topic);
-            mPrompt = SummariserPrompt.For(topic, this.SiteUrl, mNewToken);
         });
     }
 
