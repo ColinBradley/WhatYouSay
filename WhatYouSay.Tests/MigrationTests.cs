@@ -31,4 +31,33 @@ public class MigrationTests : DatabaseTest
         Assert.AreEqual("1", await this.ScalarAsync("SELECT COUNT(*) FROM Topics WHERE PresentsHighlight = 1"));
         Assert.AreEqual(triggers, await this.ScalarAsync(CountTriggers));
     }
+
+    [TestMethod]
+    public async Task Removing_freezing_keeps_the_responses_and_the_triggers()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var triggers = await this.ScalarAsync(CountTriggers);
+
+        await mDb.Database.MigrateAsync("20261222120648_PresentationParts", this.Cancellation);
+
+        Assert.AreEqual(triggers, await this.ScalarAsync(CountTriggers));
+
+        await mDb.Database.ExecuteSqlRawAsync(
+            """
+            INSERT INTO "Topics" ("Id", "Code", "Title", "Description", "AdminPasswordHash", "SummariserTokenHash", "IsPubliclyListed", "IsAcceptingResponses", "AreResponsesPublic", "ResponseIdentity", "CreatedAt")
+            VALUES ('A', 'code123', 'T', 'D', 'h', 'th', 0, 1, 0, 'Required', '2026-01-01T09:00:00.0000000+00:00');
+            INSERT INTO "Responses" ("Id", "TopicId", "Author", "AuthTokenHash", "IsFrozen", "IsDeleted", "RevisionNumber")
+            VALUES ('B', 'A', 'Anna', 'a', 1, 0, 1);
+            """,
+            this.Cancellation);
+
+        await mDb.Database.MigrateAsync(this.Cancellation);
+
+        Assert.AreEqual("1", await this.ScalarAsync("SELECT COUNT(*) FROM Responses WHERE Author = 'Anna'"));
+        Assert.AreEqual(
+            "0",
+            await this.ScalarAsync("SELECT COUNT(*) FROM pragma_table_info('Responses') WHERE name = 'IsFrozen'"));
+        Assert.AreEqual(triggers, await this.ScalarAsync(CountTriggers));
+    }
 }

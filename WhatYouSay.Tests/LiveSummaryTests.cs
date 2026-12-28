@@ -371,7 +371,6 @@ public class LiveSummaryTests : DatabaseTest
         Assert.AreEqual(leaf, summary.Roots.Single().Children.Single());
         Assert.IsNull(leaf.ArchivedAt);
         Assert.AreEqual(Quote, leaf.References.Single().Quote);
-        Assert.IsTrue((await db.Responses.SingleAsync(this.Cancellation)).IsFrozen);
         Assert.AreEqual(1, await db.NodeReactions.CountAsync(r => r.NodeId == 8, this.Cancellation));
         Assert.AreEqual(1, await db.NodeComments.CountAsync(c => c.NodeId == 8, this.Cancellation));
         Assert.AreEqual(

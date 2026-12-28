@@ -136,7 +136,6 @@ public class ReactionServiceTests : DatabaseTest
             Id = Guid.NewGuid(),
             TopicId = topic.Id,
             AuthTokenHash = Secrets.HashToken(token),
-            IsFrozen = true,
         }, "Another answer"));
 
         await mDb.SaveChangesAsync(this.Cancellation);
@@ -159,7 +158,6 @@ public class ReactionServiceTests : DatabaseTest
             Id = Guid.NewGuid(),
             Author = identity == ResponseIdentity.Anonymous ? null : "Anna",
             AuthTokenHash = Secrets.HashToken(token),
-            IsFrozen = true,
         }, "CI is slow"));
 
         var heading = new SummaryNode { Text = "Tooling" };

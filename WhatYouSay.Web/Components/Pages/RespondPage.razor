@@ -88,8 +88,7 @@ else
 
                     <ConfirmButton Label="Withdraw this response"
                                    Question="Withdraw this response? Any summary that quotes it loses the quote, and you cannot undo it."
-                                   Name="Intent" Value="withdraw"
-                                   Disabled="@(mLockedReason is not null)" Title="@mLockedReason" />
+                                   Name="Intent" Value="withdraw" />
 
                     <a class="push-end" href="@($"/topics/{Code}/respond")">Write a new response</a>
                 }

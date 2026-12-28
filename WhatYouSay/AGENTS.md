@@ -12,7 +12,7 @@ Throw `InvalidOperationException` for a rule a caller could have checked, and `S
 
 ## Invariants that span files
 
-- **A citation is located in a response's current revision, frozen or not.** Freezing is a separate admin choice, and closing a topic freezes nothing.
+- **A citation is located in a response's current revision, whether or not the topic is open.** Closing a topic stops new responses and edits, but people can still withdraw what they wrote.
 - **A summary's `Revision` moves on with every write to its overview or tree, and nothing else.** It is a concurrency token, so a write saved over one it never saw fails instead of replacing it.
 - **A summariser write archives the nodes it leaves out; only a person deletes one.** Every read of a current tree filters out archived nodes at the include, as withdrawn responses are filtered, and anything that loads them for display does so untracked.
 - **Only the live summary is both published and open to the summariser.** A topic has at most one, the database enforces that, and it stays published while it is live.

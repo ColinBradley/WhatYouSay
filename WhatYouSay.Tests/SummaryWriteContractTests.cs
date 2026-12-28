@@ -338,7 +338,6 @@ public class SummaryWriteContractTests : DatabaseTest
             Id = Guid.NewGuid(),
             Author = "Anna",
             AuthTokenHash = "a",
-            IsFrozen = true,
         }, AnnaSaid, DateTimeOffset.UtcNow);
 
         topic.Responses.Add(anna);

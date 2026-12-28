@@ -86,26 +86,6 @@ public class ResponseServiceTests : DatabaseTest
     }
 
     [TestMethod]
-    public async Task A_frozen_response_cannot_be_edited_or_withdrawn()
-    {
-        using var activity = TestTelemetry.Source.Start();
-
-        var topic = await this.OpenTopicAsync(ResponseIdentity.Optional);
-        var service = this.Service();
-
-        var response = await service.SubmitAsync(topic, Secrets.NewToken(), "original", "Anna", this.Cancellation);
-
-        await new TopicAdminService(mDb)
-            .SetResponsesFrozenAsync(topic, true, this.Cancellation);
-
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.EditAsync(topic, response, "changed", "Anna", this.Cancellation));
-
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.WithdrawAsync(topic, response, this.Cancellation));
-    }
-
-    [TestMethod]
     public async Task Editing_while_open_updates_the_body_and_stamps_it_edited()
     {
         using var activity = TestTelemetry.Source.Start();

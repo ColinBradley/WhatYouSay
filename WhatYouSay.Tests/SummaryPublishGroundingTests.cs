@@ -103,7 +103,6 @@ public class SummaryPublishGroundingTests : DatabaseTest
         {
             Id = Guid.CreateVersion7(),
             AuthTokenHash = Guid.NewGuid().ToString("n"),
-            IsFrozen = true,
         }, "CI is slow and the build takes twenty minutes.");
 
         var summary = new Summary() { Body = "Overview" };

@@ -16,7 +16,7 @@ The motivating event has about 30 topics with roughly 50 participants each over 
 |---|---|
 | Cadence | A local script owns waiting and polling, with a default interval of about 10 seconds. Do not depend on agent `/loop` features or minute-based scheduling. |
 | Hands-free use | Preparation happens before presenting. New feedback does not require owner review, topic closure, publication, or another prompt. |
-| Workflow restrictions | Freezing responses, reviewing drafts, pausing AI updates and locking a summary remain choices. They are not prerequisites for ordinary live use. |
+| Workflow restrictions | Closing a topic, reviewing drafts, pausing AI updates and locking a summary remain choices. They are not prerequisites for ordinary live use. |
 | Response feedback | Participants can toggle emoji reactions on responses. All observing clients receive count changes live. Existing summary-node reactions remain available. |
 | Reading order | Responses occupy the inline start; the summary occupies the inline end. On a narrow screen, responses precede the summary in document order. |
 | Projection | A QR code and short join URL sit at the block start of the response pane, followed by newest-first responses; the summary sits beside them. |
@@ -54,7 +54,7 @@ When a live update removes a node, retain the node and its human comments/reacti
 
 Existing topics retain their current visibility, locks and reviewed workflow on migration. An owner can enable live updates once. Raw-response visibility stays an explicit topic choice; upgrading or enabling automatic summaries must not expose private responses. A presentation setup makes that choice clear before the event.
 
-Stop accepting new responses, freeze existing responses, pause agent writes, and require review are separate actions. Stopping collection alone does not freeze existing text or prevent its owner from editing/withdrawing it. Explicitly frozen responses remain frozen until an owner deliberately allows editing again. Manual summaries and reviewed drafts continue to work.
+Closing a topic, pausing agent writes, and requiring review are separate choices. Closing stops new responses and edits, but people can still withdraw what they wrote. It replaced a separate freeze, which the work items below still mention. Manual summaries and reviewed drafts continue to work.
 
 All summary mutations carry a persisted summary revision. An agent submits the revision it read; an intervening human edit or another runner's accepted write rejects that replacement atomically. On conflict, the local runner discards its result and reads the latest tree before trying again. The owner can optionally pause AI while making changes. Continuing to grant AI editing permits subsequent intentional revisions; concurrency checks prevent lost writes, not permanent ownership of every human-written node.
 

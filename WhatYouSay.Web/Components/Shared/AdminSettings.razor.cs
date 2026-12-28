@@ -55,10 +55,6 @@ public partial class AdminSettings : IDisposable
 
     private string? mFixedReason;
 
-    private int mResponseCount;
-
-    private int mFrozenCount;
-
     private Summary? mLiveSummary;
 
     private Toast? mToast;
@@ -115,17 +111,6 @@ public partial class AdminSettings : IDisposable
         mTopic!.AreResponsesPublic
             ? null
             : "Responses are not public. Switch on \"Show the raw responses beside the summary\" first.";
-
-    private string? FreezeReason =>
-        mResponseCount switch
-        {
-            0 => "Nobody has responded yet.",
-            _ when mFrozenCount == mResponseCount => "Every response is already frozen.",
-            _ => null,
-        };
-
-    private string? ThawReason =>
-        mFrozenCount == 0 ? "No response is frozen." : null;
 
     private string? PauseReason =>
         (this.IsLive, mLiveSummary) switch
@@ -207,13 +192,10 @@ public partial class AdminSettings : IDisposable
 
         await using (var scope = this.Scopes.CreateAsyncScope())
         {
-            var topics = scope.ServiceProvider.GetRequiredService<TopicService>();
             var admin = scope.ServiceProvider.GetRequiredService<TopicAdminService>();
             var summaries = scope.ServiceProvider.GetRequiredService<SummaryService>();
 
             var topic = await this.RequireTopicAsync(scope.ServiceProvider);
-            var responseCount = await topics.CountResponsesAsync(topic.Id);
-            var frozenCount = await topics.CountFrozenResponsesAsync(topic.Id);
             var liveSummary = await summaries.FindLiveAsync(topic.Id);
             var canChangeIdentityAndTiming = await admin.CanChangeIdentityAndTimingAsync(topic);
 
@@ -223,8 +205,6 @@ public partial class AdminSettings : IDisposable
             }
 
             mTopic = topic;
-            mResponseCount = responseCount;
-            mFrozenCount = frozenCount;
             mLiveSummary = liveSummary;
             mCanChangeIdentityAndTiming = canChangeIdentityAndTiming;
         }
@@ -271,11 +251,6 @@ public partial class AdminSettings : IDisposable
     private Task SetAcceptingAsync(bool accepting)
     {
         return this.RunAsync(ResponsesSection, (admin, topic) => admin.SetAcceptingResponsesAsync(topic, accepting));
-    }
-
-    private Task SetFrozenAsync(bool frozen)
-    {
-        return this.RunAsync(ResponsesSection, (admin, topic) => admin.SetResponsesFrozenAsync(topic, frozen));
     }
 
     private Task SetPausedAsync(bool paused)

@@ -281,7 +281,7 @@ public class ResponseRevisionTests : DatabaseTest
 
         Assert.AreEqual("Anna", response.Author);
 
-        response.IsFrozen = false;
+        topic.IsAcceptingResponses = true;
         await new ResponseService(db).EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
 
         Assert.AreEqual(2, response.RevisionNumber);

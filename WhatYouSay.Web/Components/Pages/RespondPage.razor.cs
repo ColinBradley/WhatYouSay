@@ -10,9 +10,6 @@ namespace WhatYouSay.Web.Components.Pages;
 
 public partial class RespondPage
 {
-    internal const string FrozenReason =
-        "The topic's admin has frozen responses, so this can't be changed for now.";
-
     private const string NotYours =
         "That response is not one of yours on this topic, or it has been withdrawn.";
 
@@ -108,9 +105,12 @@ public partial class RespondPage
             mEditing = await this.Responses.FindOwnAsync(mTopic.Id, responseId, mToken);
         }
 
-        mLockedReason = mEditing is not null
-            ? (mEditing.IsFrozen ? FrozenReason : null)
-            : (mTopic.IsAcceptingResponses ? null : "This topic is not taking new responses.");
+        mLockedReason = (mTopic.IsAcceptingResponses, mEditing) switch
+        {
+            (true, _) => null,
+            (_, null) => "This topic is not taking new responses.",
+            _ => "This topic has closed, so you can't edit your response. You can still withdraw it.",
+        };
 
         if (!HttpMethods.IsGet(this.HttpContext.Request.Method))
         {
@@ -245,8 +245,8 @@ public partial class RespondPage
     {
         return this.Saved switch
         {
-            "new" => "Your answer is in. Add another while this topic is open, or change one of yours "
-                + "below until the admin freezes responses.",
+            "new" => "Your answer is in. While this topic is open, you can add another, or change one of "
+                + "yours below.",
             "edited" => "Saved. This replaces what you wrote before.",
             "withdrawn" => "Withdrawn. That response and any quotes of it are gone from this topic, "
                 + "though a summary written earlier may still reflect it. Your other responses are untouched.",
@@ -259,7 +259,7 @@ public partial class RespondPage
     {
         if (mEditing is not null)
         {
-            return "Edit your response";
+            return mLockedReason is null ? "Edit your response" : "Your response";
         }
 
         return mOwn.Count == 0 ? null : "Add another response";

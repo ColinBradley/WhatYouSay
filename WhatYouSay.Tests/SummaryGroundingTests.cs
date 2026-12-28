@@ -213,7 +213,7 @@ public class SummaryGroundingTests : DatabaseTest
 
     /// <summary>
     /// A citation names the revision it quotes, so a response its author can still edit is
-    /// as safe to cite as a frozen one.
+    /// as safe to cite as one on a closed topic.
     /// </summary>
     [TestMethod]
     public async Task An_editable_response_on_an_open_topic_can_be_cited()
@@ -230,7 +230,6 @@ public class SummaryGroundingTests : DatabaseTest
         var response = await mDb.Responses.SingleAsync(this.Cancellation);
 
         Assert.IsTrue(topic.IsAcceptingResponses);
-        Assert.IsFalse(response.IsFrozen);
 
         var summary = await this.Service().SaveDraftAsync(
             topic,
@@ -460,7 +459,6 @@ public class SummaryGroundingTests : DatabaseTest
             Id = Guid.NewGuid(),
             Author = "Anna",
             AuthTokenHash = "a",
-            IsFrozen = true,
         }, AnnaSaid, DateTimeOffset.UtcNow);
 
         var tom = Revised(new Response()
@@ -468,7 +466,6 @@ public class SummaryGroundingTests : DatabaseTest
             Id = Guid.NewGuid(),
             Author = "Tom",
             AuthTokenHash = "t",
-            IsFrozen = true,
         }, TomSaid, DateTimeOffset.UtcNow);
 
         topic.Responses.Add(anna);

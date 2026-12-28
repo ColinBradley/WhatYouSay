@@ -82,8 +82,8 @@ public class TopicAdminService
     }
 
     /// <summary>
-    /// Opens or closes the topic to new responses.
-    /// Closing freezes nothing, so responders can still edit and withdraw what they wrote.
+    /// Opens or closes the topic to new responses and to edits.
+    /// Responders can still withdraw what they wrote while it is closed.
     /// </summary>
     public async Task SetAcceptingResponsesAsync(
         Topic topic,
@@ -94,32 +94,6 @@ public class TopicAdminService
         using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
 
         topic.IsAcceptingResponses = accepting;
-
-        await mDb.SaveChangesAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// Freezes every response the topic has now, or lets responders edit them all again.
-    /// Responses that arrive after a freeze start editable.
-    /// </summary>
-    public async Task SetResponsesFrozenAsync(
-        Topic topic,
-        bool frozen,
-        CancellationToken cancellationToken = default
-    )
-    {
-        using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
-
-        // Through the tracker rather than ExecuteUpdate: a caller holding a Response over
-        // this call would otherwise still see its old state.
-        var changing = await mDb.Responses
-            .Where(r => r.TopicId == topic.Id && r.IsFrozen != frozen)
-            .ToListAsync(cancellationToken);
-
-        foreach (var response in changing)
-        {
-            response.IsFrozen = frozen;
-        }
 
         await mDb.SaveChangesAsync(cancellationToken);
     }
