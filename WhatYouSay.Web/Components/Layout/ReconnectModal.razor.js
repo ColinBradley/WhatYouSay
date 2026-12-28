@@ -8,6 +8,9 @@ retryButton.addEventListener("click", retry);
 const resumeButton = document.getElementById("components-resume-button");
 resumeButton.addEventListener("click", resume);
 
+const updatesStopped = document.getElementById("updates-stopped");
+updatesStopped.querySelector("button").addEventListener("click", () => location.reload());
+
 function handleReconnectStateChanged(event) {
     if (event.detail.state === "show") {
         reconnectModal.showModal();
@@ -66,4 +69,7 @@ async function retryWhenDocumentBecomesVisible() {
 function reload() {
     reconnectModal.close();
     location.reload();
+
+    // Still running a moment later means that they stayed. The page can't reconnect any more.
+    setTimeout(() => updatesStopped.hidden = false, 500);
 }
