@@ -345,6 +345,8 @@ public partial class AdminSettings : IDisposable
             var topic = await this.RequireTopicAsync(scope.ServiceProvider);
 
             // A form saves every field in it, so this stops it undoing a change that no load has shown yet.
+            mTopic = topic;
+            mLiveSummary = await scope.ServiceProvider.GetRequiredService<SummaryService>().FindLiveAsync(topic.Id);
             this.TakeForms(topic);
 
             await action(scope.ServiceProvider.GetRequiredService<TopicAdminService>(), topic);
