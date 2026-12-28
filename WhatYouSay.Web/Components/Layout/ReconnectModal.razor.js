@@ -68,6 +68,8 @@ async function retryWhenDocumentBecomesVisible() {
 // Closes the dialog first, because someone with unsaved work may choose to stay on the page.
 function reload() {
     reconnectModal.close();
+    reconnectModal.removeAttribute("class");
+    loadPagesInFull();
 
     addEventListener("beforeunload", (event) => {
         if (event.defaultPrevented) {
@@ -77,4 +79,18 @@ function reload() {
     }, { once: true });
 
     location.reload();
+}
+
+// Blazor changes pages without a full load, so nothing interactive on the next one would start either.
+function loadPagesInFull() {
+    const { pathname, search } = location;
+
+    document.body.setAttribute("data-disconnected", "");
+    document.body.setAttribute("data-enhance-nav", "false");
+
+    addEventListener("popstate", () => {
+        if (location.pathname !== pathname || location.search !== search) {
+            location.reload();
+        }
+    });
 }

@@ -41,8 +41,13 @@ addEventListener('beforeunload', (event) => {
 });
 
 document.addEventListener('submit', (event) => {
-    // An interactive form saves without leaving the page.
+    // An interactive form saves without leaving the page. Once disconnected, nothing handles it,
+    // so the browser would load the page again without saving.
     if (event.target.method !== 'post') {
+        if (isDisconnected()) {
+            event.preventDefault();
+        }
+
         return;
     }
 
@@ -81,11 +86,20 @@ window.navigation?.addEventListener('navigate', (event) => {
         && event.cancelable
         && event.destination.sameDocument
         && !differsBySection(event.destination.url)
-        && hasUnsavedWork()
-        && !confirm(question)) {
-        event.preventDefault();
+        && hasUnsavedWork()) {
+        if (confirm(question)) {
+            // A disconnected page loads the next one in full, which would ask again.
+            isLeaving = isDisconnected();
+        } else {
+            event.preventDefault();
+        }
     }
 });
+
+/** Whether the page has lost its connection for good. ReconnectModal marks it. */
+function isDisconnected() {
+    return document.body.hasAttribute('data-disconnected');
+}
 
 function opensElsewhere(event, link) {
     return event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
