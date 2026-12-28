@@ -1,16 +1,16 @@
 /* Clicks pass through, because the toast can cover a control. */
-toast-message {
+.toast {
     position: fixed;
     inset-block-start: calc(var(--header-height) + 1em);
     inset-inline-end: var(--page-edge);
     z-index: 20;
     max-width: min(24em, 100vw - 2 * var(--page-edge));
     pointer-events: none;
-    animation: toast-in 0.25s ease-out, toast-out 0.5s ease-in 6s forwards;
 }
 
-toast-message > .notice {
+.notice {
     box-shadow: 0 2px 8px light-dark(hsl(220 20% 40% / 0.3), hsl(220 40% 2% / 0.6));
+    animation: toast-in 0.25s ease-out, toast-out 0.5s ease-in 6s forwards;
 }
 
 @keyframes toast-in {
@@ -22,7 +22,7 @@ toast-message > .notice {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    toast-message {
+    .notice {
         animation: toast-out 0s 6s forwards;
     }
 }

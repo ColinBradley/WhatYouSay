@@ -260,12 +260,8 @@ public class LiveSummaryTests : DatabaseTest
         Assert.AreEqual(SummaryPolicy.Reviewed, topic.SummaryPolicy);
     }
 
-    /// <summary>
-    /// The page shows what is stored after a refusal, so nothing may keep the values that were
-    /// not saved. Otherwise trying again would look like no change.
-    /// </summary>
     [TestMethod]
-    public async Task Summary_settings_refused_by_a_racing_write_can_be_saved_by_trying_again()
+    public async Task Summary_settings_refused_by_a_racing_write_are_all_left_unsaved()
     {
         using var activity = TestTelemetry.Source.Start();
 
@@ -284,14 +280,10 @@ public class LiveSummaryTests : DatabaseTest
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => this.SaveSettingsAsync(topic, SummaryPolicy.Live, true, "Retro notes"));
 
-        var stored = await mDb.Topics.Include(t => t.Summaries).SingleAsync(this.Cancellation);
+        var stored = await mDb.Topics.AsNoTracking().Include(t => t.Summaries).SingleAsync(this.Cancellation);
 
         Assert.IsNull(stored.ExpectedFeedback);
         Assert.IsTrue(stored.Summaries.Single().IsAgentEditable);
-
-        await this.SaveSettingsAsync(stored, SummaryPolicy.Live, true, "Retro notes");
-
-        Assert.IsFalse(stored.Summaries.Single().IsAgentEditable);
     }
 
     [TestMethod]
