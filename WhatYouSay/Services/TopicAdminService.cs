@@ -82,23 +82,6 @@ public class TopicAdminService
     }
 
     /// <summary>
-    /// Opens or closes the topic to new responses and to edits.
-    /// Responders can still withdraw what they wrote while it is closed.
-    /// </summary>
-    public async Task SetAcceptingResponsesAsync(
-        Topic topic,
-        bool accepting,
-        CancellationToken cancellationToken = default
-    )
-    {
-        using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
-
-        topic.IsAcceptingResponses = accepting;
-
-        await mDb.SaveChangesAsync(cancellationToken);
-    }
-
-    /// <summary>
     /// Chooses whether the summariser's writes to the live summary are published straight away.
     /// </summary>
     /// <remarks>
@@ -237,12 +220,17 @@ public class TopicAdminService
         return !await mDb.Responses.AnyAsync(r => r.TopicId == topic.Id, cancellationToken);
     }
 
+    /// <summary>
+    /// Saves the topic's settings, which include whether it is open. A closed topic takes no new
+    /// responses or edits, but responders can still withdraw what they wrote.
+    /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The identity or timing differs from the topic's while <see cref="CanChangeIdentityAndTimingAsync"/>
     /// is false.
     /// </exception>
     public async Task UpdateSettingsAsync(
         Topic topic,
+        bool isAcceptingResponses,
         bool isPubliclyListed,
         bool areResponsesPublic,
         ResponseIdentity identity,
@@ -274,6 +262,7 @@ public class TopicAdminService
                 + "Nothing was saved.");
         }
 
+        topic.IsAcceptingResponses = isAcceptingResponses;
         topic.IsPubliclyListed = isPubliclyListed;
         topic.AreResponsesPublic = areResponsesPublic;
         topic.ResponseIdentity = identity;

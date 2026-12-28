@@ -282,13 +282,11 @@ public partial class AdminPage
 
                 await this.Admin.UpdateSettingsAsync(
                     mTopic!,
+                    posted.AcceptsResponses,
                     posted.IsPubliclyListed,
                     posted.AreResponsesPublic,
                     posted.Identity,
                     posted.RecordsTiming);
-
-                // Last, because a refused save must not open or close the topic.
-                await this.Admin.SetAcceptingResponsesAsync(mTopic!, posted.AcceptsResponses);
             },
             saved: "settings");
 

@@ -86,7 +86,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         foreach (var identity in new[] { ResponseIdentity.Optional, ResponseIdentity.Anonymous, ResponseIdentity.Required })
         {
-            await service.UpdateSettingsAsync(topic, true, false, identity, true, this.Cancellation);
+            await service.UpdateSettingsAsync(topic, true, true, false, identity, true, this.Cancellation);
             Assert.AreEqual(identity, topic.ResponseIdentity);
         }
     }
@@ -105,7 +105,7 @@ public class TopicAdminServiceTests : DatabaseTest
         await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "CI is slow", null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.UpdateSettingsAsync(topic, true, true, ResponseIdentity.Required, true, this.Cancellation));
+            () => service.UpdateSettingsAsync(topic, true, true, true, ResponseIdentity.Required, true, this.Cancellation));
 
         // A refused save changes none of the settings.
         Assert.AreEqual(ResponseIdentity.Optional, topic.ResponseIdentity);
@@ -124,18 +124,18 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var topic = created.Topic;
 
-        await service.SetAcceptingResponsesAsync(topic, false, this.Cancellation);
+        await this.SetAcceptingAsync(topic, false);
         Assert.IsFalse(topic.IsAcceptingResponses);
 
-        await service.SetAcceptingResponsesAsync(topic, true, this.Cancellation);
+        await this.SetAcceptingAsync(topic, true);
         Assert.IsTrue(topic.IsAcceptingResponses);
 
-        await service.SetAcceptingResponsesAsync(topic, false, this.Cancellation);
+        await this.SetAcceptingAsync(topic, false);
         topic.Summaries.Add(new Summary { Body = "Overview" });
         await mDb.SaveChangesAsync(this.Cancellation);
 
         // A quote names the revision it was taken from, so asking for more input threatens none.
-        await service.SetAcceptingResponsesAsync(topic, true, this.Cancellation);
+        await this.SetAcceptingAsync(topic, true);
 
         Assert.IsTrue(topic.IsAcceptingResponses);
     }

@@ -18,14 +18,14 @@ public class TopicLifecycleTests : DatabaseTest
         var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
         var original = own.Current.Body;
 
-        await this.Admin().SetAcceptingResponsesAsync(topic, false, this.Cancellation);
+        await this.SetAcceptingAsync(topic, false);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => responses.EditAsync(topic, own, "Rewritten", "Anna", this.Cancellation));
 
         Assert.AreEqual(original, own.Current.Body);
 
-        await this.Admin().SetAcceptingResponsesAsync(topic, true, this.Cancellation);
+        await this.SetAcceptingAsync(topic, true);
         await responses.EditAsync(topic, own, "Rewritten", "Anna", this.Cancellation);
 
         Assert.AreEqual("Rewritten", own.Current.Body);
@@ -39,7 +39,7 @@ public class TopicLifecycleTests : DatabaseTest
         var (topic, token) = await this.OpenTopicAsync();
         var responses = new ResponseService(mDb);
 
-        await this.Admin().SetAcceptingResponsesAsync(topic, false, this.Cancellation);
+        await this.SetAcceptingAsync(topic, false);
 
         var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
 
@@ -58,8 +58,8 @@ public class TopicLifecycleTests : DatabaseTest
         topic.Summaries.Add(new Summary { Body = "overview", CreatedBy = "agent" });
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        await this.Admin().SetAcceptingResponsesAsync(topic, false, this.Cancellation);
-        await this.Admin().SetAcceptingResponsesAsync(topic, true, this.Cancellation);
+        await this.SetAcceptingAsync(topic, false);
+        await this.SetAcceptingAsync(topic, true);
 
         Assert.IsTrue(topic.IsAcceptingResponses);
     }
@@ -74,14 +74,14 @@ public class TopicLifecycleTests : DatabaseTest
         mDb.Topics.Add(topic);
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        await this.Admin().UpdateSettingsAsync(topic, false, false, ResponseIdentity.Anonymous, true, this.Cancellation);
+        await this.Admin().UpdateSettingsAsync(topic, true, false, false, ResponseIdentity.Anonymous, true, this.Cancellation);
 
         Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
 
         await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "Said in confidence", null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => this.Admin().UpdateSettingsAsync(topic, false, false, ResponseIdentity.Required, true, this.Cancellation));
+            () => this.Admin().UpdateSettingsAsync(topic, true, false, false, ResponseIdentity.Required, true, this.Cancellation));
 
         Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
     }
