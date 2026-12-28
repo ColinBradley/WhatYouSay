@@ -8,7 +8,10 @@
             <div class="panels">
                 @foreach (var response in view.Own)
                 {
-                    var blocked = this.EditBlockedReason(response);
+                    var blocked = this.OpenBlockedReason(response);
+
+                    // The form only lets a response be withdrawn once the topic has closed.
+                    var action = view.Topic.IsAcceptingResponses ? "Edit" : "Withdraw";
 
                     <article @key="response.Id" class="panel stack wide">
                         <p class="verbatim">@response.Current.Body</p>
@@ -20,11 +23,11 @@
 
                             @if (blocked is null)
                             {
-                                <a class="push-end" href="@($"/topics/{this.Code}/respond?edit={response.Id}")">Edit</a>
+                                <a class="push-end" href="@($"/topics/{this.Code}/respond?edit={response.Id}")">@action</a>
                             }
                             else
                             {
-                                <button class="bare push-end" type="button" disabled title="@blocked">Edit</button>
+                                <button class="bare push-end" type="button" disabled title="@blocked">@action</button>
                             }
                         </div>
                     </article>

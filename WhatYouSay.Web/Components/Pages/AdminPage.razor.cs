@@ -40,8 +40,6 @@ public partial class AdminPage
 
     private int mResponseCount;
 
-    private int mFrozenCount;
-
     private int mSummaryCount;
 
     private Summary? mLiveSummary;
@@ -119,9 +117,6 @@ public partial class AdminPage
     [SupplyParameterFromForm(FormName = "admin-guidance")]
     public string? SummaryLengthTarget { get; set; }
 
-    [SupplyParameterFromForm(FormName = "admin-freeze")]
-    public bool FreezeResponses { get; set; }
-
     /// <summary>Which summary-updates button was pressed: pause, resume, review or live.</summary>
     [SupplyParameterFromForm(FormName = "admin-summary-updates")]
     public string? SummaryUpdates { get; set; }
@@ -153,17 +148,6 @@ public partial class AdminPage
         mTopic!.AreResponsesPublic
             ? null
             : "Responses are not public. Switch on \"Show the raw responses beside the summary\" first.";
-
-    private string? FreezeReason =>
-        mResponseCount switch
-        {
-            0 => "Nobody has responded yet.",
-            _ when mFrozenCount == mResponseCount => "Every response is already frozen.",
-            _ => null,
-        };
-
-    private string? ThawReason =>
-        mFrozenCount == 0 ? "No response is frozen." : null;
 
     private string? PauseReason =>
         (this.IsLive, mLiveSummary) switch
@@ -210,7 +194,6 @@ public partial class AdminPage
     {
         mRunnerSetup = RunnerSetup.For(mTopic!, this.SiteUrl, this.Address.IsConfigured);
         mResponseCount = await this.Topics.CountResponsesAsync(mTopic!.Id);
-        mFrozenCount = await this.Topics.CountFrozenResponsesAsync(mTopic.Id);
         mSummaryCount = (await this.Summaries.ListAllAsync(mTopic.Id)).Count;
         mLiveSummary = await this.Summaries.FindLiveAsync(mTopic.Id);
 
@@ -257,11 +240,6 @@ public partial class AdminPage
     private async Task ReopenAsync()
     {
         await this.GuardedAsync(ResponsesSection, () => this.Admin.SetAcceptingResponsesAsync(mTopic!, true));
-    }
-
-    private async Task SetFrozenAsync()
-    {
-        await this.GuardedAsync(ResponsesSection, () => this.Admin.SetResponsesFrozenAsync(mTopic!, this.FreezeResponses));
     }
 
     private async Task SetSummaryUpdatesAsync()

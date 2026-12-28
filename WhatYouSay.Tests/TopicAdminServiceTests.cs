@@ -134,8 +134,7 @@ public class TopicAdminServiceTests : DatabaseTest
         topic.Summaries.Add(new Summary { Body = "Overview" });
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        // A summary used to close a topic for good. The freeze lives on the response now,
-        // so more input can be asked for without threatening any quote already taken.
+        // A quote names the revision it was taken from, so asking for more input threatens none.
         await service.SetAcceptingResponsesAsync(topic, true, this.Cancellation);
 
         Assert.IsTrue(topic.IsAcceptingResponses);

@@ -220,7 +220,6 @@ public class CommentServiceTests : DatabaseTest
             Id = Guid.NewGuid(),
             Author = identity == ResponseIdentity.Anonymous ? null : "Ash",
             AuthTokenHash = Secrets.HashToken(token),
-            IsFrozen = true,
         }, "CI is slow and it costs me an hour a day.", topic.RecordsTiming ? sSubmitted : null));
 
         var summary = new Summary() { Body = "Overview", IsDraft = false, IsPublic = true };

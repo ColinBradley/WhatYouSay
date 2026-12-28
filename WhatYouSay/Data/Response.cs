@@ -16,11 +16,6 @@ public class Response
     /// <summary>SHA-256 of the plaintext token held in the responder's cookie.</summary>
     public required string AuthTokenHash { get; set; }
 
-    /// <summary>
-    /// Stops the responder editing or withdrawing the response. Only the admin sets or clears it.
-    /// </summary>
-    public bool IsFrozen { get; set; }
-
     public bool IsDeleted { get; set; }
 
     /// <summary>

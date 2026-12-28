@@ -87,9 +87,6 @@ public static class SeedData
                 Id = Guid.NewGuid(),
                 Author = anonymous ? null : author,
                 AuthTokenHash = Secrets.HashToken(Secrets.NewToken()),
-                // Closed seed topics arrive frozen as well, so the admin's freeze controls
-                // have something to undo.
-                IsFrozen = !acceptingResponses,
             };
 
             // Staggered so ordering is realistic where it is recorded at all.

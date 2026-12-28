@@ -85,7 +85,7 @@ else
                             {
                                 <div class="stack">
                                     <h3>Open to new responses</h3>
-                                    <p class="fine">After you close it, people can still edit or withdraw what they wrote.</p>
+                                    <p class="fine">Closing it stops new responses and edits. People can still withdraw what they wrote.</p>
                                 </div>
 
                                 <form method="post" action="@this.PageUrl" @formname="admin-close" @onsubmit="CloseAsync">
@@ -96,8 +96,8 @@ else
                             else
                             {
                                 <div class="stack">
-                                    <h3>Closed to new responses</h3>
-                                    <p class="fine">People can still edit or withdraw what they wrote, unless it is frozen.</p>
+                                    <h3>Closed to new responses and edits</h3>
+                                    <p class="fine">People can still withdraw what they wrote. Reopen it to let them edit again.</p>
                                 </div>
 
                                 <form method="post" action="@this.PageUrl" @formname="admin-reopen" @onsubmit="ReopenAsync">
@@ -105,30 +105,6 @@ else
                                     <button type="submit">Reopen</button>
                                 </form>
                             }
-                        </div>
-
-                        <div class="spread">
-                            <div class="stack">
-                                <h3>@mFrozenCount of @mResponseCount frozen</h3>
-                                <p class="fine">
-                                    Nobody can edit or withdraw a frozen response. Responses that arrive
-                                    after a freeze start editable.
-                                </p>
-                            </div>
-
-                            <form method="post" action="@this.PageUrl" @formname="admin-freeze" @onsubmit="SetFrozenAsync" class="controls">
-                                <AntiforgeryToken />
-
-                                <button type="submit" name="FreezeResponses" value="true"
-                                        disabled="@(this.FreezeReason is not null)" title="@this.FreezeReason">
-                                    Freeze
-                                </button>
-
-                                <button type="submit" name="FreezeResponses" value="false"
-                                        disabled="@(this.ThawReason is not null)" title="@this.ThawReason">
-                                    Allow editing
-                                </button>
-                            </form>
                         </div>
 
                         <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide">

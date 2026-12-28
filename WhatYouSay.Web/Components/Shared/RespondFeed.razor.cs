@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Components;
 using WhatYouSay.Data;
-using WhatYouSay.Web.Components.Pages;
 
 namespace WhatYouSay.Web.Components.Shared;
 
@@ -28,15 +27,8 @@ public partial class RespondFeed
     public Guid? EditingId { get; set; }
 
     /// <summary>
-    /// Why one of the responder's own responses cannot be opened for editing, or null when it can.
+    /// Why one of the responder's own responses cannot be opened in the form, or null when it can.
     /// </summary>
-    private string? EditBlockedReason(Response response)
-    {
-        if (response.Id == this.EditingId)
-        {
-            return "This is the response in the form above.";
-        }
-
-        return response.IsFrozen ? RespondPage.FrozenReason : null;
-    }
+    private string? OpenBlockedReason(Response response) =>
+        response.Id == this.EditingId ? "This is the response in the form above." : null;
 }

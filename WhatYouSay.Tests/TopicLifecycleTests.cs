@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WhatYouSay.Auth;
 using WhatYouSay.Data;
-using WhatYouSay.Data.Seed;
 using WhatYouSay.Services;
 
 namespace WhatYouSay.Tests;
@@ -10,89 +9,43 @@ namespace WhatYouSay.Tests;
 public class TopicLifecycleTests : DatabaseTest
 {
     [TestMethod]
-    public async Task Closing_freezes_nothing()
-    {
-        using var activity = TestTelemetry.Source.Start();
-
-        var (topic, _) = await this.OpenTopicAsync();
-
-        await this.Admin().SetAcceptingResponsesAsync(topic, false, this.Cancellation);
-
-        Assert.IsFalse(topic.IsAcceptingResponses);
-        Assert.IsFalse(await mDb.Responses.AnyAsync(r => r.IsFrozen, this.Cancellation));
-    }
-
-    [TestMethod]
-    public async Task A_closed_topic_still_lets_people_edit_and_withdraw_what_they_wrote()
+    public async Task Closing_stops_edits_until_the_topic_reopens()
     {
         using var activity = TestTelemetry.Source.Start();
 
         var (topic, token) = await this.OpenTopicAsync();
         var responses = new ResponseService(mDb);
+        var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
+        var original = own.Current.Body;
 
         await this.Admin().SetAcceptingResponsesAsync(topic, false, this.Cancellation);
-
-        var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
-
-        await responses.EditAsync(topic, own, "Reworded after closing", "Anna", this.Cancellation);
-
-        Assert.AreEqual("Reworded after closing", own.Current.Body);
-
-        await responses.WithdrawAsync(topic, own, this.Cancellation);
-
-        Assert.IsTrue(own.IsDeleted);
-    }
-
-    /// <summary>Freezing holds until the admin lifts it, whether or not the topic is open.</summary>
-    [TestMethod]
-    public async Task A_freeze_holds_until_the_admin_allows_editing_again()
-    {
-        using var activity = TestTelemetry.Source.Start();
-
-        var (topic, token) = await this.OpenTopicAsync();
-        var admin = this.Admin();
-        var responses = new ResponseService(mDb);
-
-        await admin.SetResponsesFrozenAsync(topic, true, this.Cancellation);
-
-        var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
-
-        Assert.IsTrue(own.IsFrozen);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => responses.EditAsync(topic, own, "Rewritten", "Anna", this.Cancellation));
 
-        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => responses.WithdrawAsync(topic, own, this.Cancellation));
+        Assert.AreEqual(original, own.Current.Body);
 
-        // Closing and reopening is a separate question and lifts nothing.
-        await admin.SetAcceptingResponsesAsync(topic, false, this.Cancellation);
-        await admin.SetAcceptingResponsesAsync(topic, true, this.Cancellation);
-
-        Assert.IsTrue(own.IsFrozen);
-
-        await admin.SetResponsesFrozenAsync(topic, false, this.Cancellation);
-
+        await this.Admin().SetAcceptingResponsesAsync(topic, true, this.Cancellation);
         await responses.EditAsync(topic, own, "Rewritten", "Anna", this.Cancellation);
 
         Assert.AreEqual("Rewritten", own.Current.Body);
     }
 
     [TestMethod]
-    public async Task A_response_arriving_after_a_freeze_starts_editable()
+    public async Task A_closed_topic_still_lets_people_withdraw_what_they_wrote()
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var (topic, _) = await this.OpenTopicAsync();
+        var (topic, token) = await this.OpenTopicAsync();
         var responses = new ResponseService(mDb);
 
-        await this.Admin().SetResponsesFrozenAsync(topic, true, this.Cancellation);
+        await this.Admin().SetAcceptingResponsesAsync(topic, false, this.Cancellation);
 
-        var later = await responses.SubmitAsync(topic, Secrets.NewToken(), "Arrived later", "Sam", this.Cancellation);
+        var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
 
-        Assert.IsFalse(later.IsFrozen);
+        await responses.WithdrawAsync(topic, own, this.Cancellation);
 
-        await responses.EditAsync(topic, later, "Reworded", "Sam", this.Cancellation);
+        Assert.IsTrue(own.IsDeleted);
     }
 
     [TestMethod]
@@ -145,24 +98,6 @@ public class TopicLifecycleTests : DatabaseTest
         Assert.IsFalse(draft.IsVisibleToPublic);
         Assert.IsFalse(privateFinal.IsVisibleToPublic);
         Assert.IsTrue(published.IsVisibleToPublic);
-    }
-
-    /// <summary>
-    /// The seeder freezes the responses of the topics it closes, so the admin's freeze
-    /// controls have something to undo.
-    /// </summary>
-    [TestMethod]
-    public async Task Every_seeded_closed_topic_arrives_frozen()
-    {
-        using var activity = TestTelemetry.Source.Start();
-
-        await SeedData.EnsureSeededAsync(mDb, this.Cancellation);
-
-        var thawed = await mDb.Responses
-            .Where(r => !r.Topic.IsAcceptingResponses && !r.IsFrozen)
-            .CountAsync(this.Cancellation);
-
-        Assert.AreEqual(0, thawed);
     }
 
     private TopicAdminService Admin()

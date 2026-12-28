@@ -101,7 +101,7 @@ public class ResponseService
     }
 
     /// <summary>
-    /// Changes the wording and author. A changed wording becomes a new revision, so citations
+    /// Changes the wording and author. Refused once the topic is closed. A changed wording becomes a new revision, so citations
     /// of the old one keep their text.
     /// Requires the response's revisions to be loaded, as <see cref="FindOwnAsync"/> does.
     /// </summary>
@@ -115,7 +115,12 @@ public class ResponseService
     {
         using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
 
-        RequireEditable(response, activity);
+        if (!topic.IsAcceptingResponses)
+        {
+            activity.RecordFailure("topic_closed");
+
+            throw new InvalidOperationException("This topic has closed, so responses can no longer be edited.");
+        }
 
         response.Revise(body, Now(topic));
         response.Author = topic.IsAnonymous ? null : NullIfBlank(author);
@@ -125,7 +130,10 @@ public class ResponseService
         WhatYouSayTelemetry.ResponseEdited(topic);
     }
 
-    /// <summary>Withdraws one response, leaving the responder's other responses as they were.</summary>
+    /// <summary>
+    /// Withdraws one response, leaving the responder's other responses as they were.
+    /// Allowed on a closed topic too, so that people keep control of what they wrote.
+    /// </summary>
     public async Task WithdrawAsync(
         Topic topic,
         Response response,
@@ -133,8 +141,6 @@ public class ResponseService
     )
     {
         using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
-
-        RequireEditable(response, activity);
 
         response.IsDeleted = true;
 
@@ -177,20 +183,6 @@ public class ResponseService
                 .Select(v => v.CreatedAt)
                 .FirstOrDefault())
             .ThenBy(r => r.Id);
-    }
-
-    private static void RequireEditable(Response response, System.Diagnostics.Activity? activity)
-    {
-        if (!response.IsFrozen)
-        {
-            return;
-        }
-
-        activity.RecordFailure("response_frozen");
-
-        throw new InvalidOperationException(
-            "The topic's admin has frozen this response, so it can't be changed until they allow "
-            + "editing again.");
     }
 
     /// <summary>Null on a topic that records no timing.</summary>

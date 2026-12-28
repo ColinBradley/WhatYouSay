@@ -15,11 +15,10 @@ Terms marked *planned* come from the [live feedback plan](plans/live-feedback-pl
 | Briefing | The plain-text job description served at `ai-summary-start`, written for a model to read. |
 | Carry forward | Sending a node in a draft by id alone, so its text and citations stay exactly as stored. |
 | Citation | A reference, seen from the node it supports. |
-| Close | Stop a topic accepting responses. Closing freezes nothing, so responders can still edit and withdraw. |
+| Close | Stop a topic accepting responses and edits. Responders can still withdraw what they wrote. The admin can reopen the topic. |
 | Comment | Text a reader attaches to a node of a summary. |
 | Current revision | A response's latest revision. New citations are only located in it. |
 | Draft | A summary not yet published. Only admins can read it. |
-| Freeze | Prevent a response's responder from editing or withdrawing it. Only the admin freezes a topic's responses, and a freeze holds until the admin allows editing again. |
 | Grounding | The rule that every branch of a summary tree ends in something a responder actually wrote. Ungrounded means a branch that doesn't. |
 | Guidance | What an admin tells the summariser about a topic: the feedback to expect, how to summarise it and a length to aim for. All optional. |
 | Highlight | A response that the presentation page shows beside the QR code for a short while. Picked at random from the ones not on screen, favouring those not seen for longest. |
