@@ -15,7 +15,10 @@ customElements.define('section-menu', class SectionMenu extends HTMLElement {
         addEventListener('popstate', this.#update);
         this.addEventListener('click', this.#updateAfterClick);
         addEventListener('resize', this.#update);
-        this.#update();
+
+        // The sections may not be on the page yet. Blazor adds the menu before them when the page becomes
+        // interactive, and measuring the page while it is that short would scroll it to the top.
+        requestAnimationFrame(this.#update);
     }
 
     disconnectedCallback() {
