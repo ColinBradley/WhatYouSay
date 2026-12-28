@@ -270,7 +270,8 @@ public class TopicAdminService
             };
 
             throw new InvalidOperationException(
-                $"Couldn't change the {settings}. Responses have already been recorded.");
+                $"Couldn't change the {settings}, because responses have already been recorded. "
+                + "Nothing was saved.");
         }
 
         topic.IsPubliclyListed = isPubliclyListed;
@@ -314,9 +315,13 @@ public class TopicAdminService
     {
         using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
 
+        expectedFeedback = NormaliseGuidance(expectedFeedback);
+        summarisingInstructions = NormaliseGuidance(summarisingInstructions);
+        summaryLengthTarget = NormaliseGuidance(summaryLengthTarget);
+
         string?[] values = [expectedFeedback, summarisingInstructions, summaryLengthTarget];
 
-        if (values.Any(value => value?.Trim().Length > MaxGuidanceLength))
+        if (values.Any(value => value?.Length > MaxGuidanceLength))
         {
             activity.RecordFailure("guidance_too_long");
 
@@ -325,19 +330,20 @@ public class TopicAdminService
                 + "all of it with every update.");
         }
 
-        topic.ExpectedFeedback = NullIfBlank(expectedFeedback);
-        topic.SummarisingInstructions = NullIfBlank(summarisingInstructions);
-        topic.SummaryLengthTarget = NullIfBlank(summaryLengthTarget);
+        topic.ExpectedFeedback = expectedFeedback;
+        topic.SummarisingInstructions = summarisingInstructions;
+        topic.SummaryLengthTarget = summaryLengthTarget;
 
         await mDb.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>
-    /// Saves everything an admin sets for the topic's summariser. A refused change saves none of it.
+    /// Saves everything an admin sets for the topic's summariser.
+    /// A refused change saves none of it, and stops the context tracking anything, because the
+    /// tracked entities would still hold the refused values. Load the topic again afterwards.
     /// </summary>
-    /// <param name="pause">
-    /// Whether to pause updates to the live summary. Null leaves that as it is. It does nothing
-    /// on a topic with no live summary.
+    /// <param name="isPaused">
+    /// Whether updates to the live summary are paused. It does nothing on a topic with no live summary.
     /// </param>
     /// <exception cref="InvalidOperationException">
     /// The guidance is too long, or the live summary changed during the save.
@@ -345,7 +351,7 @@ public class TopicAdminService
     public async Task UpdateSummarySettingsAsync(
         Topic topic,
         SummaryPolicy policy,
-        bool? pause,
+        bool isPaused,
         string? expectedFeedback,
         string? summarisingInstructions,
         string? summaryLengthTarget,
@@ -356,14 +362,23 @@ public class TopicAdminService
 
         await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
 
-        await this.UpdateGuidanceAsync(
-            topic, expectedFeedback, summarisingInstructions, summaryLengthTarget, cancellationToken);
-
-        await this.SetSummaryPolicyAsync(topic, policy, cancellationToken);
-
-        if (pause is { } isPaused && await this.FindLiveAsync(topic, cancellationToken) is { } live)
+        try
         {
-            await this.SetAgentEditableAsync(topic, live.Id, !isPaused, cancellationToken);
+            await this.UpdateGuidanceAsync(
+                topic, expectedFeedback, summarisingInstructions, summaryLengthTarget, cancellationToken);
+
+            await this.SetSummaryPolicyAsync(topic, policy, cancellationToken);
+
+            if (await this.FindLiveAsync(topic, cancellationToken) is { } live)
+            {
+                await this.SetAgentEditableAsync(topic, live.Id, !isPaused, cancellationToken);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            mDb.ChangeTracker.Clear();
+
+            throw;
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -372,8 +387,12 @@ public class TopicAdminService
     /// <summary>The longest each piece of summariser guidance may be, in characters.</summary>
     public const int MaxGuidanceLength = 4000;
 
-    private static string? NullIfBlank(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    /// <summary>
+    /// Null when the guidance is blank. Line endings become LF, because a browser posts CRLF but
+    /// counts each line break as one character towards the longest length it allows.
+    /// </summary>
+    private static string? NormaliseGuidance(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : ResponseBody.Normalise(value);
 
     /// <summary>Returns the new token; the old one stops working immediately.</summary>
     public async Task<string> RegenerateSummariserTokenAsync(

@@ -248,10 +248,6 @@ public class LiveSummaryTests : DatabaseTest
         Assert.IsFalse(live.IsAgentEditable);
         Assert.AreEqual("Retro notes", topic.ExpectedFeedback);
 
-        await this.SaveSettingsAsync(topic, SummaryPolicy.Live, null, "Other notes");
-
-        Assert.IsFalse(live.IsAgentEditable, "Saving without a choice about pausing should leave it as it was.");
-
         await this.SaveSettingsAsync(topic, SummaryPolicy.Live, false, "Other notes");
 
         Assert.IsTrue(live.IsAgentEditable);
@@ -264,6 +260,40 @@ public class LiveSummaryTests : DatabaseTest
         Assert.AreEqual(SummaryPolicy.Reviewed, topic.SummaryPolicy);
     }
 
+    /// <summary>
+    /// The page shows what is stored after a refusal, so nothing may keep the values that were
+    /// not saved. Otherwise trying again would look like no change.
+    /// </summary>
+    [TestMethod]
+    public async Task Summary_settings_refused_by_a_racing_write_can_be_saved_by_trying_again()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var (topic, anna, _) = await this.LiveTopicAsync();
+        var draft = Draft(Cites("CI is slow", anna, "22 minutes"));
+        var live = await this.Summaries().SaveDraftAsync(topic, draft, "agent", null, this.Cancellation);
+
+        await using (var racer = this.NewContext())
+        {
+            var same = await racer.Topics.SingleAsync(this.Cancellation);
+
+            await new SummaryService(racer).SaveDraftAsync(
+                same, draft with { BasedOnRevision = 1 }, "agent", live.Id, this.Cancellation);
+        }
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => this.SaveSettingsAsync(topic, SummaryPolicy.Live, true, "Retro notes"));
+
+        var stored = await mDb.Topics.Include(t => t.Summaries).SingleAsync(this.Cancellation);
+
+        Assert.IsNull(stored.ExpectedFeedback);
+        Assert.IsTrue(stored.Summaries.Single().IsAgentEditable);
+
+        await this.SaveSettingsAsync(stored, SummaryPolicy.Live, true, "Retro notes");
+
+        Assert.IsFalse(stored.Summaries.Single().IsAgentEditable);
+    }
+
     [TestMethod]
     public async Task Refused_guidance_leaves_the_other_summary_settings_unsaved()
     {
@@ -273,7 +303,7 @@ public class LiveSummaryTests : DatabaseTest
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => this.SaveSettingsAsync(
-                topic, SummaryPolicy.Reviewed, null, new string('x', TopicAdminService.MaxGuidanceLength + 1)));
+                topic, SummaryPolicy.Reviewed, false, new string('x', TopicAdminService.MaxGuidanceLength + 1)));
 
         var stored = await mDb.Topics.AsNoTracking().SingleAsync(this.Cancellation);
 
@@ -456,9 +486,9 @@ public class LiveSummaryTests : DatabaseTest
         return new SummaryService(mDb);
     }
 
-    private Task SaveSettingsAsync(Topic topic, SummaryPolicy policy, bool? pause, string expectedFeedback) =>
+    private Task SaveSettingsAsync(Topic topic, SummaryPolicy policy, bool isPaused, string expectedFeedback) =>
         this.Admin().UpdateSummarySettingsAsync(
-            topic, policy, pause, expectedFeedback, null, null, this.Cancellation);
+            topic, policy, isPaused, expectedFeedback, null, null, this.Cancellation);
 
     private TopicAdminService Admin()
     {

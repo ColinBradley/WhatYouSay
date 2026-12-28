@@ -81,10 +81,11 @@ else
 
                     <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide" data-guards-work>
                         <AntiforgeryToken />
+                        <input type="hidden" name="LoadedSettings" value="@mLoadedSettings" />
 
                         <label class="check">
                             <input type="checkbox" id="accepting" name="AcceptsResponses" value="true"
-                                   checked="@mTopic.IsAcceptingResponses" />
+                                   checked="@mSettings.AcceptsResponses" />
 
                             <span class="option">
                                 <span>Open to responses</span>
@@ -97,21 +98,21 @@ else
 
                         <label class="check">
                             <input type="checkbox" id="responsesPublic" name="AreResponsesPublic" value="true"
-                                   checked="@mTopic.AreResponsesPublic" />
+                                   checked="@mSettings.AreResponsesPublic" />
                             Show the raw responses beside the summary
                         </label>
 
                         <label class="check">
                             <input type="checkbox" id="listed" name="IsPubliclyListed" value="true"
-                                   checked="@mTopic.IsPubliclyListed" />
+                                   checked="@mSettings.IsPubliclyListed" />
                             Show on the home page
                         </label>
 
-                        <IdentityChoice Value="@mTopic.ResponseIdentity" DisabledReason="@mFixedReason" />
+                        <IdentityChoice Value="@mSettings.Identity" DisabledReason="@mFixedReason" />
 
                         <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
                             <input type="checkbox" id="timing" name="RecordsTiming" value="true"
-                                   checked="@mTopic.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
+                                   checked="@mSettings.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
                                    title="@mFixedReason" />
                             Record when responses arrive, and list them newest first
                         </label>
@@ -219,17 +220,13 @@ else
 
                     <form method="post" action="@this.PageUrl" @formname="admin-summary" @onsubmit="SaveSummarySettingsAsync" class="stack wide" data-guards-work>
                         <AntiforgeryToken />
-
-                        @if (this.PauseReason is null)
-                        {
-                            <input type="hidden" name="WasPaused" value="@(this.IsPaused ? "true" : "false")" />
-                        }
+                        <input type="hidden" name="LoadedSummary" value="@mLoadedSummary" />
 
                         <fieldset class="stack wide">
                             <legend>Updates from the summariser</legend>
 
                             <label class="check">
-                                <input type="radio" name="Policy" value="@SummaryPolicy.Live" checked="@this.IsLive" />
+                                <input type="radio" name="Policy" value="@SummaryPolicy.Live" checked="@(mSummary.Policy == SummaryPolicy.Live)" />
 
                                 <span class="option">
                                     <span>Publish updates live</span>
@@ -238,7 +235,7 @@ else
                             </label>
 
                             <label class="check">
-                                <input type="radio" name="Policy" value="@SummaryPolicy.Reviewed" checked="@(!this.IsLive)" />
+                                <input type="radio" name="Policy" value="@SummaryPolicy.Reviewed" checked="@(mSummary.Policy == SummaryPolicy.Reviewed)" />
 
                                 <span class="option">
                                     <span>Require review</span>
@@ -251,7 +248,7 @@ else
                         </fieldset>
 
                         <label class="check @(this.PauseReason is null ? null : "quiet")" title="@this.PauseReason">
-                            <input type="checkbox" name="PausesSummariser" value="true" checked="@this.IsPaused"
+                            <input type="checkbox" name="PausesSummariser" value="true" checked="@mSummary.IsPaused"
                                    disabled="@(this.PauseReason is not null)" title="@this.PauseReason" />
 
                             <span class="option">
@@ -271,20 +268,20 @@ else
                         <div class="field">
                             <label for="expected-feedback">Feedback you expect</label>
                             <textarea id="expected-feedback" name="ExpectedFeedback" rows="3"
-                                      maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.ExpectedFeedback</textarea>
+                                      maxlength="@TopicAdminService.MaxGuidanceLength">@mSummary.ExpectedFeedback</textarea>
                         </div>
 
                         <div class="field">
                             <label for="summarising-instructions">How to summarise it</label>
                             <textarea id="summarising-instructions" name="SummarisingInstructions" rows="4"
-                                      maxlength="@TopicAdminService.MaxGuidanceLength">@mTopic.SummarisingInstructions</textarea>
+                                      maxlength="@TopicAdminService.MaxGuidanceLength">@mSummary.SummarisingInstructions</textarea>
                         </div>
 
                         <div class="field">
                             <label for="length-target">Length to aim for</label>
                             <input id="length-target" name="SummaryLengthTarget" type="text"
                                    maxlength="@TopicAdminService.MaxGuidanceLength"
-                                   value="@mTopic.SummaryLengthTarget" />
+                                   value="@mSummary.SummaryLengthTarget" />
                         </div>
 
                         <button class="primary" type="submit">Save summary settings</button>

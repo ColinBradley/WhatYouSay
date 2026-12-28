@@ -44,6 +44,14 @@ public partial class AdminPage
 
     private Summary? mLiveSummary;
 
+    private SettingsForm mSettings = default!;
+
+    private string mLoadedSettings = string.Empty;
+
+    private SummaryForm mSummary = default!;
+
+    private string mLoadedSummary = string.Empty;
+
     private IReadOnlyList<Crumb> mCrumbs = [];
 
     [Inject]
@@ -76,6 +84,10 @@ public partial class AdminPage
 
     [SupplyParameterFromForm(FormName = "admin-signin")]
     public string? Password { get; set; }
+
+    /// <summary>The fingerprint of the stored settings when the posted form was loaded.</summary>
+    [SupplyParameterFromForm(FormName = "admin-settings")]
+    public string? LoadedSettings { get; set; }
 
     [SupplyParameterFromForm(FormName = "admin-settings")]
     public bool AcceptsResponses { get; set; }
@@ -123,12 +135,9 @@ public partial class AdminPage
     [SupplyParameterFromForm(FormName = "admin-summary")]
     public SummaryPolicy? Policy { get; set; }
 
-    /// <summary>
-    /// Whether updates were paused when the posted form was loaded. Null when the form had
-    /// pausing disabled.
-    /// </summary>
+    /// <summary>The fingerprint of the stored summary settings when the posted form was loaded.</summary>
     [SupplyParameterFromForm(FormName = "admin-summary")]
-    public bool? WasPaused { get; set; }
+    public string? LoadedSummary { get; set; }
 
     [SupplyParameterFromForm(FormName = "admin-summary")]
     public bool PausesSummariser { get; set; }
@@ -213,6 +222,11 @@ public partial class AdminPage
         mFixedReason = mCanChangeIdentityAndTiming
             ? null
             : "This can't be changed. Responses have already been recorded.";
+
+        mSettings = SettingsForm.From(mTopic);
+        mLoadedSettings = mSettings.Fingerprint();
+        mSummary = SummaryForm.From(mTopic, this.IsPaused);
+        mLoadedSummary = mSummary.Fingerprint();
     }
 
     private async Task SignInAsync()
@@ -251,21 +265,40 @@ public partial class AdminPage
         // somebody may have responded since the form was loaded, and the service refuses a change.
         var offered = this.Identity is not null;
 
+        var posted = new SettingsForm()
+        {
+            AcceptsResponses = this.AcceptsResponses,
+            AreResponsesPublic = this.AreResponsesPublic,
+            IsPubliclyListed = this.IsPubliclyListed,
+            Identity = this.Identity ?? mTopic!.ResponseIdentity,
+            RecordsTiming = offered ? this.RecordsTiming : mTopic!.RecordsTiming,
+        };
+
         await this.GuardedAsync(
             ResponsesSection,
             async () =>
             {
+                RequireCurrent(this.LoadedSettings, mLoadedSettings);
+
                 await this.Admin.UpdateSettingsAsync(
                     mTopic!,
-                    this.IsPubliclyListed,
-                    this.AreResponsesPublic,
-                    this.Identity ?? mTopic!.ResponseIdentity,
-                    offered ? this.RecordsTiming : mTopic!.RecordsTiming);
+                    posted.IsPubliclyListed,
+                    posted.AreResponsesPublic,
+                    posted.Identity,
+                    posted.RecordsTiming);
 
                 // Last, because a refused save must not open or close the topic.
-                await this.Admin.SetAcceptingResponsesAsync(mTopic!, this.AcceptsResponses);
+                await this.Admin.SetAcceptingResponsesAsync(mTopic!, posted.AcceptsResponses);
             },
             saved: "settings");
+
+        if (mError is not null)
+        {
+            // Names and timing go back to the stored ones once they are fixed, since the form then disables them.
+            mSettings = mCanChangeIdentityAndTiming
+                ? posted
+                : posted with { Identity = mTopic!.ResponseIdentity, RecordsTiming = mTopic.RecordsTiming };
+        }
     }
 
     private async Task SavePresentationAsync()
@@ -286,17 +319,49 @@ public partial class AdminPage
 
     private async Task SaveSummarySettingsAsync()
     {
-        // The summary editor can pause updates too. So only a change made on this form counts,
-        // or saving guidance from a page loaded earlier would resume the summariser.
-        bool? pause = this.WasPaused is { } was && was != this.PausesSummariser ? this.PausesSummariser : null;
+        var posted = new SummaryForm()
+        {
+            Policy = this.Policy ?? mTopic!.SummaryPolicy,
+            IsPaused = this.PausesSummariser,
+            ExpectedFeedback = this.ExpectedFeedback,
+            SummarisingInstructions = this.SummarisingInstructions,
+            SummaryLengthTarget = this.SummaryLengthTarget,
+        };
 
-        await this.GuardedAsync(SummarySection, () => this.Admin.UpdateSummarySettingsAsync(
-            mTopic!,
-            this.Policy ?? mTopic!.SummaryPolicy,
-            pause,
-            this.ExpectedFeedback,
-            this.SummarisingInstructions,
-            this.SummaryLengthTarget), saved: "summary");
+        await this.GuardedAsync(
+            SummarySection,
+            async () =>
+            {
+                RequireCurrent(this.LoadedSummary, mLoadedSummary);
+
+                await this.Admin.UpdateSummarySettingsAsync(
+                    mTopic!,
+                    posted.Policy,
+                    posted.IsPaused,
+                    posted.ExpectedFeedback,
+                    posted.SummarisingInstructions,
+                    posted.SummaryLengthTarget);
+            },
+            saved: "summary");
+
+        if (mError is not null)
+        {
+            mSummary = posted;
+        }
+    }
+
+    /// <summary>
+    /// Refuses a form whose settings have changed since the page was loaded. The form posts every
+    /// setting in it, so saving would silently undo that change.
+    /// </summary>
+    private static void RequireCurrent(string? loaded, string stored)
+    {
+        if (loaded != stored)
+        {
+            throw new InvalidOperationException(
+                "Someone changed these settings after you opened this page, so nothing was saved. "
+                + "Open this page again to see their settings, or save again to replace them with yours.");
+        }
     }
 
     private async Task RegenerateTokenAsync()
@@ -333,6 +398,10 @@ public partial class AdminPage
         catch (InvalidOperationException refused)
         {
             mError = refused.Message;
+
+            // The topic may have changed since this request loaded it.
+            mTopic = await this.Topics.FindByCodeAsync(this.Code) ?? mTopic;
+            await this.LoadDashboardAsync();
 
             return;
         }
