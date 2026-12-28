@@ -26,4 +26,9 @@ public partial class TopicReader
 
     [Parameter]
     public bool IsAdmin { get; set; }
+
+    /// <summary>The respond page's absolute URL.</summary>
+    [Parameter]
+    [EditorRequired]
+    public string RespondUrl { get; set; } = string.Empty;
 }

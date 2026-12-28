@@ -755,6 +755,11 @@ dialog::backdrop {
         padding-block-end: 0;
     }
 
+    /* A notice between the title band and the split gets a row of its own, so the split still takes the rest. */
+    .fills-window:has(> .notice) {
+        grid-template-rows: auto auto minmax(20em, 1fr);
+    }
+
     .fills-window > .split {
         grid-template-rows: minmax(0, 1fr);
     }

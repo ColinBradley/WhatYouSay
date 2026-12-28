@@ -1,0 +1,37 @@
+@if (this.View.Topic.IsAcceptingResponses)
+{
+    @if (this.IsAdmin)
+    {
+        <div class="notice accent stack wide">
+            <label for="respond-link">
+                <strong>Share this link with the people you want to hear from.</strong>
+                It takes them straight to the page where they respond. Only admins see this note.
+            </label>
+
+            <div class="controls">
+                <input id="respond-link" value="@this.RespondUrl" readonly />
+                <CopyButton Label="Copy link" Source="respond-link" />
+            </div>
+        </div>
+    }
+    else if (this.View.Own.Count == 0)
+    {
+        <div class="notice accent">
+            You haven&rsquo;t responded yet. <a href="@this.RespondPath">Add your response</a> while this topic is open.
+        </div>
+    }
+    else
+    {
+        <div class="notice good">
+            @(this.View.Own.Count == 1 ? "Your response has" : "Your responses have") been recorded.
+            This topic is still open. Until it closes, you can
+            <a href="@this.RespondPath">change what you wrote or add another response</a>.
+        </div>
+    }
+}
+else if (this.View.Summary is null)
+{
+    <div class="notice">
+        This topic has closed and its summary is pending. The summary will appear on this page when it&rsquo;s ready.
+    </div>
+}
