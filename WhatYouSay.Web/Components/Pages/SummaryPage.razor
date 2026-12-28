@@ -14,5 +14,6 @@ else
     @* Static SSR ends here, so the responder cookie is written while there is still a
        response to write it to. *@
     <TopicReader TopicId="@mTopic.Id" Code="@Code" SummaryId="@SummaryId"
-                 ReactorToken="@mReactorToken" IsAdmin="@mIsAdmin" @rendermode="InteractiveServer" />
+                 ReactorToken="@mReactorToken" IsAdmin="@mIsAdmin" RespondUrl="@mRespondUrl"
+                 @rendermode="InteractiveServer" />
 }

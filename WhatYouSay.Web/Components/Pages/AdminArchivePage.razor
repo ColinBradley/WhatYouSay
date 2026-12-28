@@ -68,7 +68,7 @@ else
                         @foreach (var comment in node.Comments)
                         {
                             <div class="panel node-comment stack @(comment.IsHidden ? "is-hidden" : null)">
-                                <div>@comment.Body</div>
+                                <p>@comment.Body</p>
 
                                 <div class="controls fine">
                                     <Byline Author="@comment.Author" />
