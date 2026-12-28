@@ -1,0 +1,38 @@
+@if (this.View.Topic.IsAcceptingResponses)
+{
+    @if (this.IsAdmin)
+    {
+        <div class="notice accent">
+            <strong>Share this link with the people you want to hear from:</strong>
+            <span class="share">
+                <a id="respond-link" href="@this.RespondUrl">@this.RespondUrl</a>
+                <CopyButton Label="Copy link" Source="respond-link" ShowsIcon="true" />
+            </span>
+        </div>
+    }
+    else if (this.View.Own.Count == 0)
+    {
+        <div class="notice accent">
+            You haven&rsquo;t responded yet. <a href="@this.RespondPath">Add your response</a> while this topic is open.
+        </div>
+    }
+    else
+    {
+        <div class="notice good">
+            @if (this.View.Own is [var only])
+            {
+                <text>Your response has been recorded. You can <a href="@($"{this.RespondPath}?edit={only.Id}")">edit it</a> until this topic closes.</text>
+            }
+            else
+            {
+                <text>Your responses have been recorded. You can <a href="@this.RespondPath">edit them</a> until this topic closes.</text>
+            }
+        </div>
+    }
+}
+else if (this.View.Summary is null)
+{
+    <div class="notice">
+        This topic has closed and its summary is pending. The summary will appear on this page when it&rsquo;s ready.
+    </div>
+}
