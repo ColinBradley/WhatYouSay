@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
 using WhatYouSay.Web.Auth;
@@ -21,6 +22,8 @@ public partial class AdminPage
     internal const string ConnectSection = "connect";
 
     private Topic? mTopic;
+
+    private string? mSavedMessage;
 
     private bool mIsAdmin;
 
@@ -81,6 +84,13 @@ public partial class AdminPage
 
     [SupplyParameterFromForm(FormName = "admin-settings")]
     public ResponseIdentity? Identity { get; set; }
+
+    /// <summary>
+    /// The form that was just saved. It outlasts the redirect after the post, so that the
+    /// reloaded page can confirm it.
+    /// </summary>
+    [SupplyParameterFromTempData]
+    public string? Saved { get; set; }
 
     /// <summary>
     /// Whether the posted form let the admin choose about responses. The topic may have changed
@@ -168,6 +178,10 @@ public partial class AdminPage
 
     protected override async Task OnInitializedAsync()
     {
+        // A value left here is kept for the next page too, which would confirm the same save again.
+        mSavedMessage = this.SavedMessage();
+        this.Saved = null;
+
         mTopic = await this.Topics.FindByCodeAsync(this.Code);
 
         if (mTopic is null)
@@ -276,7 +290,7 @@ public partial class AdminPage
             this.IsPubliclyListed,
             this.AreResponsesPublic,
             this.Identity ?? mTopic!.ResponseIdentity,
-            offered ? this.RecordsTiming : mTopic!.RecordsTiming));
+            offered ? this.RecordsTiming : mTopic!.RecordsTiming), saved: "settings");
     }
 
     private async Task SavePresentationAsync()
@@ -292,7 +306,7 @@ public partial class AdminPage
                 Responses = this.OffersResponses ? this.PresentsResponses : mTopic!.PresentsResponses,
                 JoinPanel = this.PresentsJoinPanel,
                 Highlight = this.OffersResponses ? this.PresentsHighlight : mTopic!.PresentsHighlight,
-            }));
+            }), saved: "presentation");
     }
 
     private async Task SaveGuidanceAsync()
@@ -301,7 +315,7 @@ public partial class AdminPage
             mTopic!,
             this.ExpectedFeedback,
             this.SummarisingInstructions,
-            this.SummaryLengthTarget));
+            this.SummaryLengthTarget), saved: "guidance");
     }
 
     private async Task RegenerateTokenAsync()
@@ -323,7 +337,8 @@ public partial class AdminPage
     /// Runs an admin's change, then reloads the page at the section that the change was made in.
     /// A refused change shows its reason at the top of the page instead.
     /// </summary>
-    private async Task GuardedAsync(string section, Func<Task> action)
+    /// <param name="saved">What the reloaded page confirms, as <see cref="Saved"/>. Null confirms nothing.</param>
+    private async Task GuardedAsync(string section, Func<Task> action, string? saved = null)
     {
         if (mTopic is null || !await this.Session.CanAdministerAsync(mTopic.Id))
         {
@@ -342,7 +357,19 @@ public partial class AdminPage
         }
 
         this.Live.Publish(mTopic.Id);
+        this.Saved = saved;
         this.Navigation.NavigateTo(this.SectionUrl(section));
+    }
+
+    private string? SavedMessage()
+    {
+        return this.Saved switch
+        {
+            "settings" => "Settings saved.",
+            "presentation" => "Presentation saved.",
+            "guidance" => "Guidance saved.",
+            _ => null,
+        };
     }
 
     /// <summary>A link to one section. A bare fragment would resolve against the site's base address.</summary>

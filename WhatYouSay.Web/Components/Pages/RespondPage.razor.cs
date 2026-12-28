@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using WhatYouSay.Auth;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
@@ -17,6 +18,8 @@ public partial class RespondPage
         "That response is not one of yours on this topic, or it has been withdrawn.";
 
     private Topic? mTopic;
+
+    private string? mSavedMessage;
 
     private string mToken = string.Empty;
 
@@ -63,7 +66,11 @@ public partial class RespondPage
     [SupplyParameterFromForm]
     public Guid? ResponseId { get; set; }
 
-    [SupplyParameterFromQuery(Name = "saved")]
+    /// <summary>
+    /// The outcome of the last post. It outlasts the redirect after the post, so that the
+    /// reloaded page can confirm it.
+    /// </summary>
+    [SupplyParameterFromTempData]
     public string? Saved { get; set; }
 
     /// <summary>
@@ -75,6 +82,10 @@ public partial class RespondPage
 
     protected override async Task OnInitializedAsync()
     {
+        // A value left here is kept for the next page too, which would confirm the same save again.
+        mSavedMessage = this.SavedMessage();
+        this.Saved = null;
+
         mTopic = await this.Topics.FindByCodeAsync(this.Code);
 
         if (mTopic is null)
@@ -211,13 +222,14 @@ public partial class RespondPage
     }
 
     /// <summary>
-    /// Publishes a saved change, then redirects to show its outcome. The outcome travels in the
-    /// query string because the post redirects, which is what stops a refresh resubmitting it.
+    /// Publishes a saved change, then redirects to show its outcome. The redirect stops a refresh
+    /// resubmitting the post.
     /// </summary>
     private void Reload(Topic topic, string outcome)
     {
         this.Live.Publish(topic.Id);
-        this.Navigation.NavigateTo($"/topics/{this.Code}/respond?saved={outcome}");
+        this.Saved = outcome;
+        this.Navigation.NavigateTo($"/topics/{this.Code}/respond");
     }
 
     private bool Validate(Topic topic)
