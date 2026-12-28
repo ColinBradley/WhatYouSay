@@ -68,8 +68,13 @@ async function retryWhenDocumentBecomesVisible() {
 // Closes the dialog first, because someone with unsaved work may choose to stay on the page.
 function reload() {
     reconnectModal.close();
-    location.reload();
 
-    // Still running a moment later means that they stayed. The page can't reconnect any more.
-    setTimeout(() => updatesStopped.hidden = false, 500);
+    addEventListener("beforeunload", (event) => {
+        if (event.defaultPrevented) {
+            // Still running a moment later means that they stayed. The page can't reconnect any more.
+            setTimeout(() => updatesStopped.hidden = false, 500);
+        }
+    }, { once: true });
+
+    location.reload();
 }

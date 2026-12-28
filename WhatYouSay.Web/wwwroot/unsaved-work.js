@@ -80,7 +80,7 @@ window.navigation?.addEventListener('navigate', (event) => {
     if (event.navigationType === 'traverse'
         && event.cancelable
         && event.destination.sameDocument
-        && !isWithinPage(event.destination.url)
+        && !differsBySection(event.destination.url)
         && hasUnsavedWork()
         && !confirm(question)) {
         event.preventDefault();
@@ -92,10 +92,18 @@ function opensElsewhere(event, link) {
         || link.hasAttribute('download') || (link.target && link.target !== '_self');
 }
 
-/** Whether the address is a section of the current page. Without a fragment, Blazor loads the page again. */
+/** Whether following a link to the address stays on the page. Without a fragment, Blazor loads the page again. */
 function isWithinPage(address) {
+    return new URL(address).hash !== '' && isSamePage(address);
+}
+
+/** Whether going back to the address only moves to another section, which keeps what was typed. */
+function differsBySection(address) {
+    return new URL(address).hash !== location.hash && isSamePage(address);
+}
+
+function isSamePage(address) {
     const url = new URL(address);
 
-    return url.hash !== ''
-        && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search;
+    return url.origin === location.origin && url.pathname === location.pathname && url.search === location.search;
 }
