@@ -127,3 +127,23 @@ internal sealed record SummaryForm
         };
     }
 }
+
+/// <summary>The forms on the admin page, and a token that is shown only once.</summary>
+internal sealed record UnsavedWork
+{
+    public required SettingsForm Settings { get; init; }
+
+    public required SettingsForm StoredSettings { get; init; }
+
+    public required PresentationForm Presentation { get; init; }
+
+    public required PresentationForm StoredPresentation { get; init; }
+
+    public required SummaryForm Summary { get; init; }
+
+    public required SummaryForm StoredSummary { get; init; }
+
+    public string? NewToken { get; init; }
+
+    public string? Prompt { get; init; }
+}
