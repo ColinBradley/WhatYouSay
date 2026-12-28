@@ -13,6 +13,10 @@ public partial class IdentityChoice
     [EditorRequired]
     public ResponseIdentity Value { get; set; }
 
+    /// <summary>Raised with the new choice in an interactive component. A static page reads the posted form.</summary>
+    [Parameter]
+    public EventCallback<ResponseIdentity> ValueChanged { get; set; }
+
     /// <summary>Why the choice is disabled, shown as a tooltip. Null when it can be changed.</summary>
     [Parameter]
     public string? DisabledReason { get; set; }

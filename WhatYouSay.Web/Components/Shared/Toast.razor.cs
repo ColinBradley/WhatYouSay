@@ -1,15 +1,22 @@
-using Microsoft.AspNetCore.Components;
-
 namespace WhatYouSay.Web.Components.Shared;
 
 /// <summary>
-/// A short confirmation at the top corner of the page, which fades away by itself.
-/// Use it on a static page, for the outcome of a form post that redirected.
+/// Short confirmations at the top corner of the page, which fade away by themselves. For an
+/// interactive component, which keeps a reference to it and calls <see cref="Show"/>.
 /// Anything the reader must act on or remember belongs in a notice on the page instead.
 /// </summary>
 public partial class Toast
 {
-    [Parameter]
-    [EditorRequired]
-    public string Message { get; set; } = string.Empty;
+    private string? mMessage;
+
+    private int mShown;
+
+    /// <summary>Shows a message in place of any earlier one.</summary>
+    public void Show(string message)
+    {
+        mMessage = message;
+        mShown++;
+
+        this.StateHasChanged();
+    }
 }

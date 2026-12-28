@@ -19,9 +19,9 @@ else
             </Status>
         </PageHeader>
 
-        @if (mSavedMessage is not null)
+        @if (mError is null && this.SavedMessage() is { } saved)
         {
-            <div class="notice good banner flash" role="status">@mSavedMessage</div>
+            <div class="notice good banner flash" role="status">@saved</div>
         }
 
         <form method="post" @formname="respond" @onsubmit="SubmitAsync" class="fields">

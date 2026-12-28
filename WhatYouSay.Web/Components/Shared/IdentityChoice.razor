@@ -8,6 +8,7 @@
         <label class="check @(this.DisabledReason is null ? null : "quiet")" title="@this.DisabledReason">
             <input type="radio" name="Identity" id="@($"identity-{identity}")" value="@identity"
                    checked="@(this.Value == identity)" disabled="@(this.DisabledReason is not null)"
+                   @onchange="() => ValueChanged.InvokeAsync(identity)"
                    title="@this.DisabledReason" />
 
             <span class="option">

@@ -15,8 +15,6 @@ public partial class RespondPage
 
     private Topic? mTopic;
 
-    private string? mSavedMessage;
-
     private string mToken = string.Empty;
 
     /// <summary>The response the form is editing. Null when the form is for a first response.</summary>
@@ -50,10 +48,6 @@ public partial class RespondPage
     [Parameter]
     public string Code { get; set; } = string.Empty;
 
-    /// <summary>Holds the outcome of a post until the page that follows the redirect confirms it.</summary>
-    [CascadingParameter]
-    private ITempData TempData { get; set; } = default!;
-
     [CascadingParameter]
     public HttpContext HttpContext { get; set; } = default!;
 
@@ -70,6 +64,9 @@ public partial class RespondPage
     [SupplyParameterFromForm]
     public Guid? ResponseId { get; set; }
 
+    [SupplyParameterFromQuery(Name = "saved")]
+    public string? Saved { get; set; }
+
     /// <summary>
     /// The id of the response to open for editing. A string rather than a Guid, so a mangled
     /// link reaches the page and is reported there instead of failing to bind.
@@ -77,14 +74,8 @@ public partial class RespondPage
     [SupplyParameterFromQuery(Name = "edit")]
     public string? Edit { get; set; }
 
-    /// <summary>Names the topic, so that opening another topic's page doesn't confirm this one's post.</summary>
-    private string SavedKey =>
-        $"respond-saved-{this.Code}";
-
     protected override async Task OnInitializedAsync()
     {
-        mSavedMessage = SavedMessage(this.TempData.Get(this.SavedKey) as string);
-
         mTopic = await this.Topics.FindByCodeAsync(this.Code);
 
         if (mTopic is null)
@@ -245,15 +236,17 @@ public partial class RespondPage
     }
 
     /// <summary>
-    /// Publishes a saved change, then redirects to show its outcome. The redirect stops a refresh
-    /// resubmitting the post. The page then opens the response that <paramref name="edited"/> names,
-    /// or the responder's newest when it is null.
+    /// Publishes a saved change, then redirects to show its outcome. The outcome travels in the
+    /// query string because the post redirects, which is what stops a refresh resubmitting it.
+    /// The page then opens the response that <paramref name="edited"/> names, or the responder's
+    /// newest when it is null.
     /// </summary>
     private void Reload(Topic topic, string outcome, Guid? edited = null)
     {
         this.Live.Publish(topic.Id);
-        this.TempData[this.SavedKey] = outcome;
-        this.Navigation.NavigateTo($"/topics/{this.Code}/respond{(edited is null ? null : $"?edit={edited}")}");
+        var opened = edited is null ? null : $"&edit={edited}";
+
+        this.Navigation.NavigateTo($"/topics/{this.Code}/respond?saved={outcome}{opened}");
     }
 
     private bool Validate(Topic topic)
@@ -277,9 +270,9 @@ public partial class RespondPage
         return true;
     }
 
-    private static string? SavedMessage(string? outcome)
+    private string? SavedMessage()
     {
-        return outcome switch
+        return this.Saved switch
         {
             "new" => "Your answer is in. While this topic is open, you can come back here to change it.",
             "edited" => "Saved. This replaces what you wrote before.",
