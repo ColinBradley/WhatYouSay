@@ -86,9 +86,17 @@ else
                         Save changes
                     </button>
 
-                    <ConfirmButton Label="Withdraw this response"
-                                   Question="Withdraw this response? Any summary that quotes it loses the quote, and you cannot undo it."
-                                   Name="Intent" Value="withdraw" />
+                    @if (mIsReplacing)
+                    {
+                        @* Withdrawing would remove the stored response, while the form shows the unsent one. *@
+                        <a href="@($"/topics/{Code}/respond")">Keep my earlier response</a>
+                    }
+                    else
+                    {
+                        <ConfirmButton Label="Withdraw this response"
+                                       Question="Withdraw this response? Any summary that quotes it loses the quote, and you cannot undo it."
+                                       Name="Intent" Value="withdraw" />
+                    }
                 }
             </div>
         </form>
