@@ -1,0 +1,308 @@
+@using WhatYouSay.Data
+@using WhatYouSay.Services
+@using WhatYouSay.Web.Presentation
+
+@if (mTopic is null)
+{
+    <p class="quiet">Loading&hellip;</p>
+}
+else
+{
+    <div class="sectioned">
+        <section-menu role="navigation" aria-label="Sections">
+            <a href="@this.SectionUrl(ResponsesSection)">Responses</a>
+            <a href="@this.SectionUrl(PresentingSection)">Presenting</a>
+            <a href="@this.SectionUrl(SummarySection)">Summary</a>
+            <a href="@this.SectionUrl(ConnectSection)">Connect</a>
+        </section-menu>
+
+        <div class="sections">
+            <section id="@ResponsesSection" class="panel stack wide">
+                <h2>Responses</h2>
+
+                <form @onsubmit="SaveSettingsAsync" class="stack wide" data-unsaved="@(mSettings != mStoredSettings)">
+                    <label class="check">
+                        <input type="checkbox" id="accepting" @bind="mSettings.AcceptsResponses" />
+
+                        <span class="option">
+                            <span>Open to responses</span>
+                            <span class="fine">
+                                Untick this to close the topic. That stops new responses and edits, but
+                                people can still withdraw what they wrote.
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="check">
+                        <input type="checkbox" id="responsesPublic" @bind="mSettings.AreResponsesPublic" />
+                        Show the raw responses beside the summary
+                    </label>
+
+                    <label class="check">
+                        <input type="checkbox" id="listed" @bind="mSettings.IsPubliclyListed" />
+                        Show on the home page
+                    </label>
+
+                    <IdentityChoice @bind-Value="mSettings.Identity" DisabledReason="@mFixedReason" />
+
+                    <label class="check @(mCanChangeIdentityAndTiming ? null : "quiet")" title="@mFixedReason">
+                        <input type="checkbox" id="timing" @bind="mSettings.RecordsTiming" disabled="@(!mCanChangeIdentityAndTiming)"
+                               title="@mFixedReason" />
+                        Record when responses arrive, and list them newest first
+                    </label>
+
+                    <button class="primary" type="submit" disabled="@(!this.RendererInfo.IsInteractive)">Save settings</button>
+                </form>
+
+                @if (mErrorSection == ResponsesSection)
+                {
+                    <div class="notice danger" role="alert">@mError</div>
+                }
+            </section>
+
+            <section id="@PresentingSection" class="panel stack wide">
+                <h2>Presenting</h2>
+
+                <p class="fine">
+                    One page to project for the whole session. It updates live, and shows only what
+                    the public can see. Saving changes a page that is already open.
+                </p>
+
+                <form @onsubmit="SavePresentationAsync" class="stack wide" data-unsaved="@(mPresentation != mStoredPresentation)">
+                    <label class="check">
+                        <input type="checkbox" @bind="mPresentation.JoinPanel" />
+                        QR code for joining
+                    </label>
+
+                    @* Indented, because it only applies while the QR code is shown. *@
+                    <div style="padding-inline-start: var(--tree-indent)">
+                        <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
+                            <input type="checkbox" @bind:get="@(mPresentation.Highlight && this.PrivateReason is null)"
+                                   @bind:set="@(shows => mPresentation.Highlight = shows)"
+                                   disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
+                            Random response beside it
+                        </label>
+                    </div>
+
+                    <label class="check @(this.PrivateReason is null ? null : "quiet")" title="@this.PrivateReason">
+                        <input type="checkbox" @bind:get="@(mPresentation.Responses && this.PrivateReason is null)"
+                               @bind:set="@(shows => mPresentation.Responses = shows)"
+                               disabled="@(this.PrivateReason is not null)" title="@this.PrivateReason" />
+                        <span>
+                            Responses
+                            <span class="fine">@(mTopic.RecordsTiming ? "newest first" : "in no particular order")</span>
+                        </span>
+                    </label>
+
+                    <label class="check">
+                        <input type="checkbox" @bind="mPresentation.Overview" />
+                        Summary overview
+                    </label>
+
+                    <label class="check">
+                        <input type="checkbox" @bind="mPresentation.NoteTree" />
+                        Summary points
+                    </label>
+
+                    <div class="controls links">
+                        <button class="primary" type="submit" disabled="@(!this.RendererInfo.IsInteractive)">Save presentation</button>
+                        <a href="@($"/topics/{Code}/present")" data-enhance-nav="false">Open the presentation page</a>
+                    </div>
+                </form>
+
+                @if (!this.Address.IsConfigured)
+                {
+                    <div class="notice warn fine stack">
+                        <p>
+                            <strong>Phones may not reach this site.</strong> No public address is
+                            configured, so the QR code uses the address this browser opened the
+                            site at.
+                        </p>
+
+                        <details>
+                            <summary>How to fix it</summary>
+
+                            Set <code>@PublicAddress.SettingName</code> to the address that phones use,
+                            such as <code>https://feedback.example.com</code>, in
+                            <code>appsettings.json</code> or as an environment variable. Then restart
+                            the site.
+                        </details>
+                    </div>
+                }
+
+                @if (mErrorSection == PresentingSection)
+                {
+                    <div class="notice danger" role="alert">@mError</div>
+                }
+            </section>
+
+            <section id="@SummarySection" class="panel stack wide">
+                <h2>Summary</h2>
+
+                @if (mLiveSummary is not null)
+                {
+                    <p class="fine">
+                        <a href="@($"/topics/{Code}/summary/{mLiveSummary.Id}")">View</a> or
+                        <a href="@($"/topics/{Code}/admin/summaries/{mLiveSummary.Id}")">edit</a>
+                        the live summary@(this.IsPaused ? ", which is paused" : null).
+                    </p>
+                }
+                else if (this.IsLive)
+                {
+                    <p class="fine">
+                        There is no live summary yet. The summariser&rsquo;s first new summary
+                        becomes it, or you can make one live from
+                        <a href="@($"/topics/{Code}/admin/summaries")">Summaries</a>.
+                    </p>
+                }
+
+                <form @onsubmit="SaveSummarySettingsAsync" class="stack wide" data-unsaved="@(mSummary != mStoredSummary)">
+                    <fieldset class="stack wide">
+                        <legend>Updates from the summariser</legend>
+
+                        <label class="check">
+                            <input type="radio" name="Policy" checked="@(mSummary.Policy == SummaryPolicy.Live)"
+                                   @onchange="() => mSummary.Policy = SummaryPolicy.Live" />
+
+                            <span class="option">
+                                <span>Publish updates live</span>
+                                <span class="fine">Readers see each update to the live summary as soon as it is accepted.</span>
+                            </span>
+                        </label>
+
+                        <label class="check">
+                            <input type="radio" name="Policy" checked="@(mSummary.Policy == SummaryPolicy.Reviewed)"
+                                   @onchange="() => mSummary.Policy = SummaryPolicy.Reviewed" />
+
+                            <span class="option">
+                                <span>Require review</span>
+                                <span class="fine">
+                                    The summariser writes drafts, and nobody sees one until you publish it.
+                                    A live summary stays published, but stops updating.
+                                </span>
+                            </span>
+                        </label>
+                    </fieldset>
+
+                    <label class="check @(this.PauseReason is null ? null : "quiet")" title="@this.PauseReason">
+                        <input type="checkbox" @bind="mSummary.IsPaused"
+                               disabled="@(this.PauseReason is not null)" title="@this.PauseReason" />
+
+                        <span class="option">
+                            <span>Pause live updates</span>
+                            <span class="fine">The summariser can&rsquo;t change the live summary while this is ticked.</span>
+                        </span>
+                    </label>
+
+                    <div class="stack">
+                        <h3>Guidance</h3>
+                        <p class="fine">
+                            Optional. The summariser reads it every time it writes. A change counts
+                            as new feedback.
+                        </p>
+                    </div>
+
+                    <div class="field">
+                        <label for="expected-feedback">Feedback you expect</label>
+                        <textarea id="expected-feedback" rows="3" @bind="mSummary.ExpectedFeedback" @bind:event="oninput"
+                                  maxlength="@TopicAdminService.MaxGuidanceLength"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="summarising-instructions">How to summarise it</label>
+                        <textarea id="summarising-instructions" rows="4" @bind="mSummary.SummarisingInstructions" @bind:event="oninput"
+                                  maxlength="@TopicAdminService.MaxGuidanceLength"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="length-target">Length to aim for</label>
+                        <input id="length-target" type="text" @bind="mSummary.LengthTarget" @bind:event="oninput"
+                               maxlength="@TopicAdminService.MaxGuidanceLength" />
+                    </div>
+
+                    <button class="primary" type="submit" disabled="@(!this.RendererInfo.IsInteractive)">Save summary settings</button>
+                </form>
+
+                @if (mErrorSection == SummarySection)
+                {
+                    <div class="notice danger" role="alert">@mError</div>
+                }
+            </section>
+
+            <section id="@ConnectSection" class="panel stack wide">
+                <h2>Connect a summariser</h2>
+
+                <div class="divided">
+                    <div class="stack wide">
+                        <div class="spread">
+                            <div class="stack">
+                                <h3>Token and prompt</h3>
+                                <p class="fine">
+                                    A new token comes with a prompt to paste into an assistant. Both are
+                                    shown here once, and the old token stops working immediately.
+                                </p>
+                            </div>
+
+                            <button @onclick="RegenerateTokenAsync">Regenerate token</button>
+                        </div>
+
+                        @if (mNewToken is not null)
+                        {
+                            <div class="notice warn stack wide">
+                                <div class="loud">Copy these now &mdash; they are not shown again.</div>
+
+                                <div class="field">
+                                    <label for="new-token">Token</label>
+                                    <textarea id="new-token" rows="2" readonly value="@mNewToken"></textarea>
+                                </div>
+
+                                <CopyButton Label="Copy token" Source="new-token" />
+
+                                <div class="field">
+                                    <label for="summariser-prompt">Prompt</label>
+
+                                    <p class="fine">
+                                        Paste it into any chat whose assistant can make an HTTP request. It
+                                        carries the token, so treat it like the token itself.
+                                    </p>
+
+                                    <textarea id="summariser-prompt" class="script" rows="9" readonly value="@mPrompt"></textarea>
+                                </div>
+
+                                <CopyButton Label="Copy prompt" Source="summariser-prompt" />
+                            </div>
+                        }
+                    </div>
+
+                    <details>
+                        <summary>
+                            <h3>Set up the summary runner</h3>
+                            <span class="fine">keeps the live summary up to date during a session</span>
+                        </summary>
+
+                        <div class="stack wide">
+                            <p class="fine">
+                                The runner is a small script on the presenter&rsquo;s computer, which uses
+                                their own Claude Code. Start it before the session. Follow these steps, or
+                                paste them into Claude Code and ask it to help. They leave out the token,
+                                which the presenter sets in their own terminal.
+                            </p>
+
+                            <textarea id="runner-setup" class="script" rows="14" readonly
+                                      aria-label="Setup steps" value="@mRunnerSetup"></textarea>
+
+                            <CopyButton Label="Copy setup steps" Source="runner-setup" />
+                        </div>
+                    </details>
+                </div>
+
+                @if (mErrorSection == ConnectSection)
+                {
+                    <div class="notice danger" role="alert">@mError</div>
+                }
+            </section>
+        </div>
+    </div>
+
+    <Toast @ref="mToast" />
+}

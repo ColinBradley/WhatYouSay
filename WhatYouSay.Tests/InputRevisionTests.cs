@@ -121,7 +121,7 @@ public class InputRevisionTests : DatabaseTest
         await admin.UpdateGuidanceAsync(topic, "Questions", "Group by team", null, this.Cancellation);
         var changed = await this.InputRevisionAsync(topic);
 
-        await admin.UpdateGuidanceAsync(topic, "Questions", " Group by team\r\n", "", this.Cancellation);
+        await admin.UpdateGuidanceAsync(topic, "Questions", " Group by team ", "", this.Cancellation);
 
         Assert.IsGreaterThan(before, changed);
         Assert.AreEqual(changed, await this.InputRevisionAsync(topic));

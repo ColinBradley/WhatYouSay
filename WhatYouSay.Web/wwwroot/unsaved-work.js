@@ -1,8 +1,8 @@
 /**
- * Asks before leaving a page while a form marked data-guards-work holds unsaved work.
- *
- * A form holds unsaved work when a field differs from what the server sent. Add data-unsaved when
- * the server sends back values that it refused to save.
+ * Asks before leaving a page while a form holds unsaved work, which is when either:
+ * - It is marked data-guards-work, and a field differs from what the server sent.
+ * - It is marked data-unsaved. An interactive form is while it differs from what is stored, and a
+ *   static form is when the server sends back values that it refused to save.
  */
 
 const question = 'Leave this page? Changes you made will not be saved.';
@@ -12,7 +12,7 @@ let isLeaving = false;
 
 /** @param {HTMLFormElement} [except] A form whose own work is about to be saved. */
 function hasUnsavedWork(except) {
-    return [...document.querySelectorAll('form[data-guards-work]')]
+    return [...document.querySelectorAll('form[data-guards-work], form[data-unsaved]')]
         .some(form => form !== except && (form.hasAttribute('data-unsaved') || [...form.elements].some(isChanged)));
 }
 
@@ -41,6 +41,11 @@ addEventListener('beforeunload', (event) => {
 });
 
 document.addEventListener('submit', (event) => {
+    // An interactive form saves without leaving the page.
+    if (event.target.method !== 'post') {
+        return;
+    }
+
     if (hasUnsavedWork(event.target) && !confirm(question)) {
         event.preventDefault();
     } else {

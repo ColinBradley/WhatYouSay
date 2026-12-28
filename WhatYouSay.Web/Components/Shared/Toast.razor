@@ -1,3 +1,8 @@
-<toast-message role="status">
-    <div class="notice good">@Message</div>
-</toast-message>
+@* Always on the page, because a screen reader announces a message added to a status, but not a status
+   that arrives with one. The key makes a repeated message fade in again. *@
+<div class="toast" role="status">
+    @if (mMessage is not null)
+    {
+        <div @key="mShown" class="notice good">@mMessage</div>
+    }
+</div>
