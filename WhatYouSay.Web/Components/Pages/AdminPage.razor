@@ -79,7 +79,7 @@ else
                 <section id="@ResponsesSection" class="panel stack wide">
                     <h2>Responses</h2>
 
-                    <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide">
+                    <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide" data-guards-work>
                         <AntiforgeryToken />
 
                         <label class="check">
@@ -128,7 +128,7 @@ else
                         the public can see. Saving changes a page that is already open.
                     </p>
 
-                    <form method="post" action="@this.PageUrl" @formname="admin-presentation" @onsubmit="SavePresentationAsync" class="stack wide">
+                    <form method="post" action="@this.PageUrl" @formname="admin-presentation" @onsubmit="SavePresentationAsync" class="stack wide" data-guards-work>
                         <AntiforgeryToken />
                         <input type="hidden" name="OffersResponses" value="@(this.PrivateReason is null ? "true" : "false")" />
 
@@ -217,7 +217,7 @@ else
                         </p>
                     }
 
-                    <form method="post" action="@this.PageUrl" @formname="admin-summary" @onsubmit="SaveSummarySettingsAsync" class="stack wide">
+                    <form method="post" action="@this.PageUrl" @formname="admin-summary" @onsubmit="SaveSummarySettingsAsync" class="stack wide" data-guards-work>
                         <AntiforgeryToken />
 
                         @if (this.PauseReason is null)
