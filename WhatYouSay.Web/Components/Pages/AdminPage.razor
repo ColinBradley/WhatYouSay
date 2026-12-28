@@ -79,7 +79,8 @@ else
                 <section id="@ResponsesSection" class="panel stack wide">
                     <h2>Responses</h2>
 
-                    <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide" data-guards-work>
+                    <form method="post" action="@this.PageUrl" @formname="admin-settings" @onsubmit="SaveSettingsAsync" class="stack wide"
+                          data-guards-work data-unsaved="@(mRefusedSection == ResponsesSection)">
                         <AntiforgeryToken />
                         <input type="hidden" name="LoadedSettings" value="@mLoadedSettings" />
 
@@ -218,7 +219,8 @@ else
                         </p>
                     }
 
-                    <form method="post" action="@this.PageUrl" @formname="admin-summary" @onsubmit="SaveSummarySettingsAsync" class="stack wide" data-guards-work>
+                    <form method="post" action="@this.PageUrl" @formname="admin-summary" @onsubmit="SaveSummarySettingsAsync" class="stack wide"
+                          data-guards-work data-unsaved="@(mRefusedSection == SummarySection)">
                         <AntiforgeryToken />
                         <input type="hidden" name="LoadedSummary" value="@mLoadedSummary" />
 

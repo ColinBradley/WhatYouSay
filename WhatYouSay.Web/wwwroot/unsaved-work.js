@@ -5,12 +5,15 @@
  * the server sends back values that it refused to save.
  */
 
-/** The form being submitted, whose own work is about to be saved. */
-let submitting = null;
+const question = 'Leave this page? Changes you made will not be saved.';
 
-function hasUnsavedWork() {
+/** Whether the page is about to unload for something that needs no more asking. */
+let isLeaving = false;
+
+/** @param {HTMLFormElement} [except] A form whose own work is about to be saved. */
+function hasUnsavedWork(except) {
     return [...document.querySelectorAll('form[data-guards-work]')]
-        .some(form => form !== submitting && (form.hasAttribute('data-unsaved') || [...form.elements].some(isChanged)));
+        .some(form => form !== except && (form.hasAttribute('data-unsaved') || [...form.elements].some(isChanged)));
 }
 
 function isChanged(field) {
@@ -26,44 +29,68 @@ function isChanged(field) {
     return field.matches('input, textarea') && field.value !== field.defaultValue.replace(/\r\n?/g, '\n');
 }
 
-document.addEventListener('submit', event => submitting = event.target);
-
+// Only covers a reload, closing the tab and leaving the site by its address.
+// Everything else asks below, because iOS never shows this question.
 addEventListener('beforeunload', (event) => {
-    if (hasUnsavedWork()) {
+    if (!isLeaving && hasUnsavedWork()) {
         event.preventDefault();
     }
 
-    // The person may choose to stay, and then edit the form again.
-    submitting = null;
+    // The page stays if the server answers with a download.
+    isLeaving = false;
 });
 
-// Blazor follows links by fetching the next page, which never raises beforeunload.
-// Opting the link out makes the browser follow it instead. Capturing runs this before Blazor.
+document.addEventListener('submit', (event) => {
+    if (hasUnsavedWork(event.target) && !confirm(question)) {
+        event.preventDefault();
+    } else {
+        isLeaving = true;
+    }
+});
+
+// Capturing asks before Blazor follows the link by fetching the next page.
 document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
 
-    if (link && !link.hasAttribute('data-enhance-nav') && !isSamePage(link.href) && hasUnsavedWork()) {
-        link.setAttribute('data-enhance-nav', 'false');
-        setTimeout(() => link.removeAttribute('data-enhance-nav'));
+    if (!link || opensElsewhere(event, link) || isWithinPage(link.href) || !hasUnsavedWork()) {
+        return;
     }
+
+    if (!confirm(question)) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        return;
+    }
+
+    // Blazor would keep the page's elements, and what was typed in them, where the next page has the same ones.
+    // Opting the link out makes the browser load the next page instead.
+    isLeaving = true;
+    link.setAttribute('data-enhance-nav', 'false');
 }, { capture: true });
 
-// Going back to a page that Blazor fetched never raises beforeunload either.
+// Going back to a page that Blazor fetched never raises beforeunload.
 // A browser without the Navigation API goes back without asking.
 window.navigation?.addEventListener('navigate', (event) => {
     if (event.navigationType === 'traverse'
         && event.cancelable
         && event.destination.sameDocument
-        && !isSamePage(event.destination.url)
+        && !isWithinPage(event.destination.url)
         && hasUnsavedWork()
-        && !confirm('Leave this page? Changes you made may not be saved.')) {
+        && !confirm(question)) {
         event.preventDefault();
     }
 });
 
-/** Whether the address differs from the current one by its fragment at most. */
-function isSamePage(address) {
+function opensElsewhere(event, link) {
+    return event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+        || link.hasAttribute('download') || (link.target && link.target !== '_self');
+}
+
+/** Whether the address is a section of the current page. Without a fragment, Blazor loads the page again. */
+function isWithinPage(address) {
     const url = new URL(address);
 
-    return url.origin === location.origin && url.pathname === location.pathname && url.search === location.search;
+    return url.hash !== ''
+        && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search;
 }

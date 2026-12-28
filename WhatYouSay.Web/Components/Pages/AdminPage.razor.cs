@@ -28,6 +28,9 @@ public partial class AdminPage
 
     private string? mError;
 
+    /// <summary>The section whose form was refused. The form still shows what was posted.</summary>
+    private string? mRefusedSection;
+
     private string? mNewToken;
 
     private string? mPrompt;
@@ -398,6 +401,7 @@ public partial class AdminPage
         catch (InvalidOperationException refused)
         {
             mError = refused.Message;
+            mRefusedSection = section;
 
             // The topic may have changed since this request loaded it.
             mTopic = await this.Topics.FindByCodeAsync(this.Code) ?? mTopic;
