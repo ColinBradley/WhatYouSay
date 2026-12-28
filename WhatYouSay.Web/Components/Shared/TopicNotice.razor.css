@@ -1,0 +1,8 @@
+/* Keeps the copy button beside the link when the address wraps. */
+.share {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}

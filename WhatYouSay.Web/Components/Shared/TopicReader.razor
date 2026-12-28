@@ -1,5 +1,5 @@
 <TopicFeed TopicId="@this.TopicId" Code="@this.Code" SummaryId="@this.SummaryId"
-           ReactorToken="@this.ReactorToken" IsAdmin="@this.IsAdmin" Context="view">
+           ReactorToken="@this.ReactorToken" IsAdmin="@this.IsAdmin" IncludesOwn="true" Context="view">
     @* With two columns that scroll, the page itself does not need to. *@
     <div class="page @(view.ResponsesArePublic ? "fills-window" : null)">
         <PageHeader Title="@view.Topic.Title" Subtitle="@view.Topic.Description">
@@ -28,6 +28,11 @@
                 </div>
             </ChildContent>
         </PageHeader>
+
+        @if (this.SummaryId is null)
+        {
+            <TopicNotice IsAdmin="@this.IsAdmin" RespondUrl="@this.RespondUrl" />
+        }
 
         @* Responses come first in reading order, so they take the inline start and come first
            when the columns stack. *@
