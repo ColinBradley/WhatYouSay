@@ -101,8 +101,8 @@ public class ResponseService
     }
 
     /// <summary>
-    /// Changes the wording and author. Refused once the topic is closed. A changed wording becomes a new revision, so citations
-    /// of the old one keep their text.
+    /// Changes the wording and author. Refused once the topic is closed.
+    /// A changed wording becomes a new revision, so citations of the old one keep their text.
     /// Requires the response's revisions to be loaded, as <see cref="FindOwnAsync"/> does.
     /// </summary>
     public async Task EditAsync(

@@ -136,7 +136,7 @@ public static class SummariserBriefing
     )
     {
         var api = $"{baseUrl}/api/topics/{topic.Code}";
-        var status = topic.IsAcceptingResponses ? "still open" : "closed to new responses";
+        var status = topic.IsAcceptingResponses ? "still open" : "closed to new responses and edits";
         var live = topic.SummaryPolicy == SummaryPolicy.Live;
 
         // Doubled braces open an interpolation here, which leaves the single braces of the
