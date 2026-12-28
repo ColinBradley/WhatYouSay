@@ -142,6 +142,11 @@ p, ul, ol, blockquote, figure, dl, pre {
     margin: 0;
 }
 
+/* Lines longer than this are hard to read. */
+p, blockquote, .prose, .verbatim, .node-text, .notice, .fine {
+    max-width: var(--prose-measure);
+}
+
 a {
     color: var(--accent);
     text-decoration-thickness: from-font;
@@ -418,7 +423,6 @@ fieldset {
 }
 
 .prose {
-    max-width: var(--prose-measure);
     line-height: var(--prose-line-height);
 }
 
@@ -450,7 +454,6 @@ p.prose {
 }
 
 p.fine {
-    max-width: var(--prose-measure);
     text-wrap: pretty;
 }
 
@@ -753,6 +756,11 @@ dialog::backdrop {
         grid-row: 2;
         grid-template-rows: auto minmax(20em, 1fr);
         padding-block-end: 0;
+    }
+
+    /* A notice between the title band and the split gets a row of its own, so the split still takes the rest. */
+    .fills-window:has(> .notice) {
+        grid-template-rows: auto auto minmax(20em, 1fr);
     }
 
     .fills-window > .split {

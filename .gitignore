@@ -489,3 +489,9 @@ $RECYCLE.BIN/
 # OpenTelemetry self-diagnostics (opt-in, local debugging only)
 OTEL_DIAGNOSTICS.json
 *.log
+
+# What a UX testing session's log.md is written from
+ux-testing/rounds/**/log.jsonl
+
+# Security problems stay private until they are fixed
+ux-testing/rounds/**/hacker*/

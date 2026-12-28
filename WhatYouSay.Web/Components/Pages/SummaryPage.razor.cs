@@ -5,6 +5,7 @@ using WhatYouSay.Services;
 using WhatYouSay.Telemetry;
 using WhatYouSay.Web.Auth;
 using WhatYouSay.Web.Components.Shared;
+using WhatYouSay.Web.Presentation;
 using WhatYouSay.Web.Telemetry;
 
 namespace WhatYouSay.Web.Components.Pages;
@@ -21,6 +22,8 @@ public partial class SummaryPage
 
     private string mReactorToken = string.Empty;
 
+    private string mRespondUrl = string.Empty;
+
     private IReadOnlyList<Crumb> mCrumbs = [];
 
     [Inject]
@@ -31,6 +34,12 @@ public partial class SummaryPage
 
     [Inject]
     private AdminSession Session { get; set; } = default!;
+
+    [Inject]
+    private PublicAddress Address { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
 
     [Parameter]
     public string Code { get; set; } = string.Empty;
@@ -63,6 +72,7 @@ public partial class SummaryPage
                 new Crumb { Text = "Version" },
             ];
 
+        mRespondUrl = this.Address.Resolve($"topics/{mTopic.Code}/respond", this.Navigation.BaseUri).AbsoluteUri;
         mIsAdmin = await this.Session.CanAdministerAsync(mTopic.Id);
 
         // On arrival, not on a first reaction: by then the circuit has started and there is no
