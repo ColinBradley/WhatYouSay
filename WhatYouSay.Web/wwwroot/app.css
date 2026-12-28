@@ -142,6 +142,11 @@ p, ul, ol, blockquote, figure, dl, pre {
     margin: 0;
 }
 
+/* Lines longer than this are hard to read. Adds no specificity, so a class can set its own width. */
+:where(p, blockquote, .prose, .verbatim, .node-text, .notice, .fine) {
+    max-width: var(--prose-measure);
+}
+
 a {
     color: var(--accent);
     text-decoration-thickness: from-font;
@@ -418,7 +423,6 @@ fieldset {
 }
 
 .prose {
-    max-width: var(--prose-measure);
     line-height: var(--prose-line-height);
 }
 
@@ -450,7 +454,6 @@ p.prose {
 }
 
 p.fine {
-    max-width: var(--prose-measure);
     text-wrap: pretty;
 }
 
