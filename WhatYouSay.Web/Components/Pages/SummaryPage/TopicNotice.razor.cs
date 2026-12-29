@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
+using WhatYouSay.Web.Components.Shared;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.SummaryPage;
 
 /// <summary>
 /// Tells the topic page's viewer what to do next, or what the topic is waiting for.

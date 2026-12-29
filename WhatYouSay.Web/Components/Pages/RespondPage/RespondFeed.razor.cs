@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.RespondPage;
 
 /// <summary>
 /// The respond page below its form: everyone's responses, where the topic's responses are public.

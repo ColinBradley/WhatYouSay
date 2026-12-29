@@ -1,6 +1,6 @@
 using WhatYouSay.Web.Components.Shared;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.StyleTilePage;
 
 public partial class StyleTilePage
 {

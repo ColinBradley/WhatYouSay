@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.AdminSummaryEditPage;
 
 public partial class SummaryEditToolbar
 {

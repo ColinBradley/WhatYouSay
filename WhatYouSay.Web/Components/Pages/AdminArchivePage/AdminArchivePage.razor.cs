@@ -3,17 +3,15 @@ using WhatYouSay.Data;
 using WhatYouSay.Services;
 using WhatYouSay.Web.Auth;
 using WhatYouSay.Web.Components.Shared;
-using WhatYouSay.Web.Live;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.AdminArchivePage;
 
-public partial class AdminResponsesPage
+/// <summary>Lists the nodes the summariser has archived from one summary, with the feedback each gathered.</summary>
+public partial class AdminArchivePage
 {
     private Topic? mTopic;
 
-    private IReadOnlyList<Response> mResponses = [];
-
-    private IReadOnlyDictionary<Guid, ReactionTally> mTallies = new Dictionary<Guid, ReactionTally>();
+    private IReadOnlyList<SummaryNode> mNodes = [];
 
     private IReadOnlyList<Crumb> mCrumbs = [];
 
@@ -21,16 +19,7 @@ public partial class AdminResponsesPage
     private TopicService Topics { get; set; } = default!;
 
     [Inject]
-    private ResponseService Responses { get; set; } = default!;
-
-    [Inject]
-    private ReactionService Reactions { get; set; } = default!;
-
-    [Inject]
-    private TopicAdminService Admin { get; set; } = default!;
-
-    [Inject]
-    private TopicLiveUpdates Live { get; set; } = default!;
+    private SummaryService Summaries { get; set; } = default!;
 
     [Inject]
     private AdminSession Session { get; set; } = default!;
@@ -41,8 +30,8 @@ public partial class AdminResponsesPage
     [Parameter]
     public string Code { get; set; } = string.Empty;
 
-    [SupplyParameterFromForm]
-    public Guid? ResponseId { get; set; }
+    [Parameter]
+    public Guid Id { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -67,26 +56,19 @@ public partial class AdminResponsesPage
             Breadcrumb.Home(),
             Breadcrumb.Topic(mTopic.Code, mTopic.Title),
             new Crumb { Text = "Admin", Href = $"/topics/{mTopic.Code}/admin" },
-            new Crumb { Text = "Responses" },
+            new Crumb { Text = "Summaries", Href = $"/topics/{mTopic.Code}/admin/summaries" },
+            new Crumb { Text = "Edit", Href = $"/topics/{mTopic.Code}/admin/summaries/{this.Id}" },
+            new Crumb { Text = "Archived" },
         ];
 
-        mResponses = await this.Responses.ListAsync(mTopic);
-        mTallies = await this.Reactions.TallyResponsesAsync(mTopic, null);
+        mNodes = await this.Summaries.ListArchivedAsync(mTopic, this.Id);
     }
 
-    private async Task DeleteAsync()
+    private static IEnumerable<(ReactionKind Kind, int Count)> ReactionCounts(SummaryNode node)
     {
-        if (mTopic is null
-            || this.ResponseId is not { } id
-            || !await this.Session.CanAdministerAsync(mTopic.Id))
-        {
-            return;
-        }
-
-        await this.Admin.DeleteResponseAsync(mTopic, id);
-
-        this.Live.Publish(mTopic.Id);
-
-        this.Navigation.NavigateTo($"/topics/{this.Code}/admin/responses");
+        return node.Reactions
+            .GroupBy(reaction => reaction.Kind)
+            .OrderBy(group => group.Key)
+            .Select(group => (group.Key, group.Count()));
     }
 }

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Net.Codecrete.QrCodeGenerator;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.PresentPage;
 
 /// <summary>A QR code that takes a phone to the respond page, with space beside it for other content.</summary>
 public partial class JoinPanel

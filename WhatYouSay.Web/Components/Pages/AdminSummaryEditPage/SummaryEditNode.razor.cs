@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using WhatYouSay.Data;
+using WhatYouSay.Web.Components.Shared;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.AdminSummaryEditPage;
 
 /// <summary>
 /// One editable node and its subtree. Talks to <see cref="SummaryEditor"/> directly rather

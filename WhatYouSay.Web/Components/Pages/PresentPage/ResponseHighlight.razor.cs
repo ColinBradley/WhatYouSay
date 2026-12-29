@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
+using WhatYouSay.Web.Components.Shared;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.PresentPage;
 
 /// <summary>
 /// One response at a time, chosen at random from those that the page's list is not showing.
@@ -81,7 +82,7 @@ public partial class ResponseHighlight : IDisposable
         {
             // Null when the browser could not say, which counts as nothing listed.
             var listed = await this.JS.TryInvokeModuleAsync<Guid[]>(
-                "./Components/Shared/ResponseHighlight.razor.js",
+                "./Components/Pages/PresentPage/ResponseHighlight.razor.js",
                 "listedResponses") ?? [];
 
             if (stopping.IsCancellationRequested)

@@ -5,7 +5,7 @@ using WhatYouSay.Services;
 using WhatYouSay.Web.Auth;
 using WhatYouSay.Web.Components.Shared;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.CreateTopicPage;
 
 public partial class CreateTopicPage
 {

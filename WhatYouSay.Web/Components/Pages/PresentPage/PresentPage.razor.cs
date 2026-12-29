@@ -8,7 +8,7 @@ using WhatYouSay.Web.Components.Shared;
 using WhatYouSay.Web.Presentation;
 using WhatYouSay.Web.Telemetry;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.PresentPage;
 
 /// <summary>
 /// The static shell around <see cref="PresentReader"/>. Builds the join URL, mints the responder
