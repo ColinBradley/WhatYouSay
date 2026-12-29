@@ -20,12 +20,6 @@ public partial class RespondPage
     /// <summary>The response the form is editing. Null when the form is for a first response.</summary>
     private Response? mEditing;
 
-    /// <summary>
-    /// Whether the form holds a refused second response, which saving would put in place of
-    /// <see cref="mEditing"/>.
-    /// </summary>
-    private bool mIsReplacing;
-
     /// <summary>Why the form's fields and buttons are disabled, or null when they are not.</summary>
     private string? mLockedReason;
 
@@ -63,6 +57,13 @@ public partial class RespondPage
     /// <summary>The response a save or withdrawal targets. Absent when adding a new one.</summary>
     [SupplyParameterFromForm]
     public Guid? ResponseId { get; set; }
+
+    /// <summary>
+    /// Whether the form holds a refused second response, which saving would put in place of
+    /// <see cref="mEditing"/>. Posted with the form, so a save that is refused keeps it.
+    /// </summary>
+    [SupplyParameterFromForm]
+    public bool IsReplacing { get; set; }
 
     [SupplyParameterFromQuery(Name = "saved")]
     public string? Saved { get; set; }
@@ -105,6 +106,8 @@ public partial class RespondPage
             // It must not change the response that took its place.
             mEditing = own;
         }
+
+        this.IsReplacing &= mEditing is not null;
 
         mLockedReason = (mTopic.IsAcceptingResponses, mEditing) switch
         {
@@ -165,7 +168,7 @@ public partial class RespondPage
             if (!this.IsSameAs(existing))
             {
                 mEditing = existing;
-                mIsReplacing = true;
+                this.IsReplacing = true;
                 mError = "You have already responded to this topic. Your earlier response is below, and saving "
                     + "replaces it with this one.";
 

@@ -38,6 +38,11 @@ else
                 <input type="hidden" name="ResponseId" value="@mEditing.Id" />
             }
 
+            @if (this.IsReplacing)
+            {
+                <input type="hidden" name="IsReplacing" value="true" />
+            }
+
             @if (mLockedReason is not null)
             {
                 <div class="notice">@mLockedReason</div>
@@ -87,7 +92,7 @@ else
                         Save changes
                     </button>
 
-                    @if (mIsReplacing)
+                    @if (this.IsReplacing)
                     {
                         @* Withdrawing would remove the stored response, while the form shows the unsent one. *@
                         <a href="@($"/topics/{Code}/respond")">Keep my earlier response</a>
@@ -102,7 +107,7 @@ else
             </div>
         </form>
 
-        @if (mIsReplacing)
+        @if (this.IsReplacing)
         {
             <section class="stack wide">
                 <h2>Your earlier response</h2>
