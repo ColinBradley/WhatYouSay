@@ -17,8 +17,8 @@ public static class TopicPathRedaction
 
     /// <summary>Null when there is nothing to redact, so callers can skip the write.</summary>
     public static string? Redact(string path) =>
-        RedactFirstSegment(path, ApiPrefix, ApiPlaceholder)
-            ?? RedactFirstSegment(path, TopicPrefix, TopicPlaceholder);
+        RedactFirstSegment(path: path, prefix: ApiPrefix, placeholder: ApiPlaceholder)
+            ?? RedactFirstSegment(path: path, prefix: TopicPrefix, placeholder: TopicPlaceholder);
 
     private static string? RedactFirstSegment(string path, string prefix, string placeholder)
     {

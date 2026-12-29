@@ -494,7 +494,7 @@ public partial class SummaryEditor : IAsyncDisposable
 
         await this.RunAsync((services, topic) =>
             services.GetRequiredService<SummaryEditService>()
-                .AddReferenceAsync(topic, this.SummaryId, node.Id, response, quote));
+                .AddReferenceAsync(topic, summaryId: this.SummaryId, node.Id, responseId: response, quote));
 
         this.StateHasChanged();
     }
@@ -510,7 +510,7 @@ public partial class SummaryEditor : IAsyncDisposable
     {
         return this.RunAsync((services, topic) =>
             services.GetRequiredService<CommentService>()
-                .SetHiddenAsync(topic, commentId, null, hidden, asAdmin: true));
+                .SetHiddenAsync(topic, commentId, null, hidden: hidden, asAdmin: true));
     }
 
     private Task<bool> SaveBodyAsync()

@@ -14,8 +14,8 @@ public class TopicAdminServiceTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var created = await this.Service().CreateAsync(
-            "Sprint 48 retro", "How did it go?", "hunter2",
-            ResponseIdentity.Required, true, false, this.Cancellation);
+            title: "Sprint 48 retro", prompt: "How did it go?", adminPassword: "hunter2",
+            ResponseIdentity.Required, isPubliclyListed: true, areResponsesPublic: false, this.Cancellation);
 
         var stored = await mDb.Topics.SingleAsync(this.Cancellation);
 
@@ -31,8 +31,8 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "How did it go?", "hunter2",
-            ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "How did it go?", adminPassword: "hunter2",
+            ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         Assert.IsFalse(created.Topic.AdminPasswordHash.Contains("hunter2", StringComparison.Ordinal));
         Assert.IsTrue(service.CheckPassword(created.Topic, "hunter2"));
@@ -50,8 +50,8 @@ public class TopicAdminServiceTests : DatabaseTest
         for (var i = 0; i < 20; i++)
         {
             var created = await service.CreateAsync(
-                $"Topic {i}", "Prompt", "pw",
-                ResponseIdentity.Optional, false, false, this.Cancellation
+                title: $"Topic {i}", prompt: "Prompt", adminPassword: "pw",
+                ResponseIdentity.Optional, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation
             );
 
             Assert.IsTrue(codes.Add(created.Topic.Code));
@@ -65,7 +65,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var replacement = await service.RegenerateSummariserTokenAsync(created.Topic, this.Cancellation);
 
@@ -80,7 +80,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var topic = created.Topic;
 
@@ -105,11 +105,11 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Optional, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Optional, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var topic = created.Topic;
 
-        await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "CI is slow", null, this.Cancellation);
+        await new ResponseService(mDb).SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "CI is slow", author: null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => service.UpdateSettingsAsync(
@@ -134,7 +134,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var topic = created.Topic;
 
@@ -161,7 +161,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation
         );
 
         var response = Revised(new Response()
@@ -187,10 +187,10 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var mine = await service.CreateAsync(
-            "Mine", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation
+            title: "Mine", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation
         );
         var theirs = await service.CreateAsync(
-            "Theirs", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation
+            title: "Theirs", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation
         );
 
         var response = Revised(new Response()
@@ -215,7 +215,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var summary = new Summary { Body = "Overview" };
         created.Topic.Summaries.Add(summary);
@@ -237,7 +237,7 @@ public class TopicAdminServiceTests : DatabaseTest
 
         var service = this.Service();
         var created = await service.CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         Assert.IsTrue(created.Topic.PresentsOverview);
         Assert.IsTrue(created.Topic.PresentsNoteTree);

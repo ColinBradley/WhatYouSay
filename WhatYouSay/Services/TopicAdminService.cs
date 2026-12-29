@@ -78,7 +78,7 @@ public class TopicAdminService
 
     public bool CheckPassword(Topic topic, string password)
     {
-        return Secrets.VerifyPassword(topic.AdminPasswordHash, password);
+        return Secrets.VerifyPassword(hash: topic.AdminPasswordHash, password: password);
     }
 
     /// <summary>

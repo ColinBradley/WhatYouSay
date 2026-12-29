@@ -12,7 +12,7 @@ public class QuoteLocatorTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var location = QuoteLocator.Locate(Body, "22 minutes");
+        var location = QuoteLocator.Locate(body: Body, quote: "22 minutes");
 
         Assert.IsNotNull(location);
         Assert.AreEqual("22 minutes", Body[location.Value.StartIndex..location.Value.EndIndex]);
@@ -23,8 +23,8 @@ public class QuoteLocatorTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        Assert.IsNull(QuoteLocator.Locate(Body, "45 minutes"));
-        Assert.IsNull(QuoteLocator.Locate(Body, string.Empty));
+        Assert.IsNull(QuoteLocator.Locate(body: Body, quote: "45 minutes"));
+        Assert.IsNull(QuoteLocator.Locate(body: Body, quote: string.Empty));
     }
 
     [TestMethod]
@@ -32,9 +32,9 @@ public class QuoteLocatorTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var location = QuoteLocator.Locate(Body, "22 minutes")!.Value;
+        var location = QuoteLocator.Locate(body: Body, quote: "22 minutes")!.Value;
 
-        Assert.IsTrue(QuoteLocator.Matches(Body, "22 minutes", location.StartIndex, location.EndIndex));
+        Assert.IsTrue(QuoteLocator.Matches(body: Body, quote: "22 minutes", startIndex: location.StartIndex, endIndex: location.EndIndex));
     }
 
     [TestMethod]
@@ -42,10 +42,10 @@ public class QuoteLocatorTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var location = QuoteLocator.Locate(Body, "22 minutes")!.Value;
+        var location = QuoteLocator.Locate(body: Body, quote: "22 minutes")!.Value;
 
-        Assert.IsFalse(QuoteLocator.Matches(Body, "22 minutes", location.StartIndex + 1, location.EndIndex + 1));
-        Assert.IsFalse(QuoteLocator.Matches(Body, "22 minutes", location.StartIndex, location.EndIndex - 1));
+        Assert.IsFalse(QuoteLocator.Matches(body: Body, quote: "22 minutes", startIndex: location.StartIndex + 1, endIndex: location.EndIndex + 1));
+        Assert.IsFalse(QuoteLocator.Matches(body: Body, quote: "22 minutes", startIndex: location.StartIndex, endIndex: location.EndIndex - 1));
     }
 
     [TestMethod]
@@ -57,6 +57,6 @@ public class QuoteLocatorTests
 
         // The rendering path slices the body on the strength of this check, so it has to
         // survive nonsense rather than throw an IndexOutOfRange at the user.
-        Assert.IsFalse(QuoteLocator.Matches(Body, "22 minutes", start, end));
+        Assert.IsFalse(QuoteLocator.Matches(body: Body, quote: "22 minutes", startIndex: start, endIndex: end));
     }
 }

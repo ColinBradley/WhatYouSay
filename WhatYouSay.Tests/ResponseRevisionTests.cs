@@ -38,7 +38,7 @@ public class ResponseRevisionTests : DatabaseTest
 
         var (topic, response) = await this.SubmittedAsync();
 
-        await new ResponseService(mDb).EditAsync(topic, response, "one\r\ntwo", "Anna", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: "one\r\ntwo", author: "Anna", this.Cancellation);
 
         var revisions = await mDb.ResponseRevisions
             .OrderBy(v => v.Number)
@@ -58,7 +58,7 @@ public class ResponseRevisionTests : DatabaseTest
 
         var (topic, response) = await this.SubmittedAsync();
 
-        await new ResponseService(mDb).EditAsync(topic, response, AnnaSaid, "Anna B", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: AnnaSaid, author: "Anna B", this.Cancellation);
 
         Assert.AreEqual(1, await mDb.ResponseRevisions.CountAsync(this.Cancellation));
         Assert.AreEqual("Anna B", response.Author);
@@ -72,7 +72,7 @@ public class ResponseRevisionTests : DatabaseTest
         var (topic, response) = await this.SubmittedAsync();
 
         // Trailing whitespace normalises away, so this is the same wording.
-        await new ResponseService(mDb).EditAsync(topic, response, AnnaSaid + "\r\n", "Anna", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: AnnaSaid + "\r\n", author: "Anna", this.Cancellation);
 
         Assert.AreEqual(1, await mDb.ResponseRevisions.CountAsync(this.Cancellation));
         Assert.AreEqual(ResponseRevision.First, response.RevisionNumber);
@@ -86,15 +86,15 @@ public class ResponseRevisionTests : DatabaseTest
         var (topic, response) = await this.SubmittedAsync();
         var (summaryId, nodeId) = await this.HandWrittenSummaryAsync(topic);
 
-        await this.Edits().AddReferenceAsync(topic, summaryId, nodeId, response.Id, "twenty minutes", this.Cancellation);
-        await new ResponseService(mDb).EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
+        await this.Edits().AddReferenceAsync(topic, summaryId: summaryId, nodeId, responseId: response.Id, "twenty minutes", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: AnnaLater, author: "Anna", this.Cancellation);
 
         var reference = await this.OnlyReferenceAsync(summaryId);
 
         Assert.AreEqual(ResponseRevision.First, reference.RevisionNumber);
         Assert.IsFalse(reference.IsOnCurrentRevision);
         Assert.AreEqual(AnnaSaid, reference.Revision.Body);
-        Assert.IsTrue(QuoteLocator.Matches(reference.Revision.Body, reference.Quote, reference.StartIndex, reference.EndIndex));
+        Assert.IsTrue(QuoteLocator.Matches(body: reference.Revision.Body, quote: reference.Quote, startIndex: reference.StartIndex, endIndex: reference.EndIndex));
     }
 
     [TestMethod]
@@ -122,13 +122,13 @@ public class ResponseRevisionTests : DatabaseTest
             null,
             this.Cancellation);
 
-        await new ResponseService(mDb).EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: AnnaLater, author: "Anna", this.Cancellation);
 
         var reference = await this.OnlyReferenceAsync(summary.Id);
 
         Assert.IsFalse(reference.IsOnCurrentRevision);
         Assert.AreEqual("twenty minutes", reference.Quote);
-        Assert.IsTrue(QuoteLocator.Matches(reference.Revision.Body, reference.Quote, reference.StartIndex, reference.EndIndex));
+        Assert.IsTrue(QuoteLocator.Matches(body: reference.Revision.Body, quote: reference.Quote, startIndex: reference.StartIndex, endIndex: reference.EndIndex));
     }
 
     [TestMethod]
@@ -139,8 +139,8 @@ public class ResponseRevisionTests : DatabaseTest
         var (topic, response) = await this.SubmittedAsync();
         var (summaryId, nodeId) = await this.HandWrittenSummaryAsync(topic);
 
-        await new ResponseService(mDb).EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
-        await this.Edits().AddReferenceAsync(topic, summaryId, nodeId, response.Id, "real bottleneck", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: AnnaLater, author: "Anna", this.Cancellation);
+        await this.Edits().AddReferenceAsync(topic, summaryId: summaryId, nodeId, responseId: response.Id, "real bottleneck", this.Cancellation);
 
         var reference = await this.OnlyReferenceAsync(summaryId);
 
@@ -156,10 +156,10 @@ public class ResponseRevisionTests : DatabaseTest
         var (topic, response) = await this.SubmittedAsync();
         var (summaryId, nodeId) = await this.HandWrittenSummaryAsync(topic);
 
-        await new ResponseService(mDb).EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: AnnaLater, author: "Anna", this.Cancellation);
 
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
-            () => this.Edits().AddReferenceAsync(topic, summaryId, nodeId, response.Id, "twenty minutes", this.Cancellation));
+            () => this.Edits().AddReferenceAsync(topic, summaryId: summaryId, nodeId, responseId: response.Id, "twenty minutes", this.Cancellation));
 
         Assert.AreEqual("quote_not_found", rejection.Reason);
     }
@@ -173,8 +173,8 @@ public class ResponseRevisionTests : DatabaseTest
         var (_, nodeId) = await this.HandWrittenSummaryAsync(topic);
         var service = new ResponseService(mDb);
 
-        await service.SubmitAsync(topic, Secrets.NewToken(), "Tom's answer", "Tom", this.Cancellation);
-        await service.EditAsync(topic, edited, AnnaLater, "Anna", this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Tom's answer", author: "Tom", this.Cancellation);
+        await service.EditAsync(topic, edited, body: AnnaLater, author: "Anna", this.Cancellation);
 
         var untouched = await mDb.Responses.SingleAsync(r => r.Id != edited.Id, this.Cancellation);
 
@@ -201,9 +201,9 @@ public class ResponseRevisionTests : DatabaseTest
         var (summaryId, nodeId) = await this.HandWrittenSummaryAsync(topic);
         var responses = new ResponseService(mDb);
 
-        await this.Edits().AddReferenceAsync(topic, summaryId, nodeId, response.Id, "twenty minutes", this.Cancellation);
-        await responses.EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
-        await this.Edits().AddReferenceAsync(topic, summaryId, nodeId, response.Id, "real bottleneck", this.Cancellation);
+        await this.Edits().AddReferenceAsync(topic, summaryId: summaryId, nodeId, responseId: response.Id, "twenty minutes", this.Cancellation);
+        await responses.EditAsync(topic, response, body: AnnaLater, author: "Anna", this.Cancellation);
+        await this.Edits().AddReferenceAsync(topic, summaryId: summaryId, nodeId, responseId: response.Id, "real bottleneck", this.Cancellation);
         await responses.WithdrawAsync(topic, response, this.Cancellation);
 
         await using var fresh = this.NewContext();
@@ -271,7 +271,7 @@ public class ResponseRevisionTests : DatabaseTest
         Assert.AreEqual(responseId, reference.ResponseId);
         Assert.AreEqual(ResponseRevision.First, reference.RevisionNumber);
         Assert.IsTrue(reference.IsOnCurrentRevision);
-        Assert.IsTrue(QuoteLocator.Matches(reference.Revision.Body, reference.Quote, reference.StartIndex, reference.EndIndex));
+        Assert.IsTrue(QuoteLocator.Matches(body: reference.Revision.Body, quote: reference.Quote, startIndex: reference.StartIndex, endIndex: reference.EndIndex));
 
         // The next edit becomes revision 2 instead of colliding with the backfilled revision 1.
         var topic = await db.Topics.SingleAsync(this.Cancellation);
@@ -282,7 +282,7 @@ public class ResponseRevisionTests : DatabaseTest
         Assert.AreEqual("Anna", response.Author);
 
         topic.IsAcceptingResponses = true;
-        await new ResponseService(db).EditAsync(topic, response, AnnaLater, "Anna", this.Cancellation);
+        await new ResponseService(db).EditAsync(topic, response, body: AnnaLater, author: "Anna", this.Cancellation);
 
         Assert.AreEqual(2, response.RevisionNumber);
     }
@@ -300,7 +300,7 @@ public class ResponseRevisionTests : DatabaseTest
         mDb.Topics.Add(topic);
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        await new ResponseService(mDb).SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
 
         return (topic, await mDb.Responses.SingleAsync(this.Cancellation));
     }

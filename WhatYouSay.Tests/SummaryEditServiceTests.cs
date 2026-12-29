@@ -154,7 +154,7 @@ public class SummaryEditServiceTests : DatabaseTest
         var leaf = summary.Roots.First().Children.Single();
 
         await this.Service().AddReferenceAsync(
-            topic, summary.Id, leaf.Id, response.Id, "nineteen hours", this.Cancellation);
+            topic, summaryId: summary.Id, leaf.Id, responseId: response.Id, "nineteen hours", this.Cancellation);
 
         var reloaded = await this.Service().LoadAsync(topic, summary.Id, this.Cancellation);
         var reference = reloaded!.Nodes.Single(node => node.Id == leaf.Id).References.Single();
@@ -173,7 +173,7 @@ public class SummaryEditServiceTests : DatabaseTest
 
         var failure = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Service().AddReferenceAsync(
-                topic, summary.Id, leaf.Id, response.Id, "nineteen hours’ worth", this.Cancellation
+                topic, summaryId: summary.Id, leaf.Id, responseId: response.Id, "nineteen hours’ worth", this.Cancellation
             )
         );
 

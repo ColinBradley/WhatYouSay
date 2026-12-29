@@ -39,6 +39,11 @@ dotnet_diagnostic.IDE0305.severity = silent
 # IDE0290: Use primary constructor
 dotnet_diagnostic.IDE0290.severity = none
 
+# WYS0001: Use a raw string for text that contains quotes
+# EF writes the migrations, and it escapes quotes.
+[**/Migrations/*.cs]
+dotnet_diagnostic.WYS0001.severity = none
+
 [*.{razor,cshtml}]
 indent_style = space
 indent_size = 4

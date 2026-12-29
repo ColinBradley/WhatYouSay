@@ -55,12 +55,12 @@ public partial class CreateTopicPage
         }
 
         var created = await this.Admin.CreateAsync(
-            this.Title,
-            this.Prompt,
-            this.Password,
+            title: this.Title,
+            prompt: this.Prompt,
+            adminPassword: this.Password,
             this.Identity,
-            this.IsPubliclyListed,
-            this.AreResponsesPublic);
+            isPubliclyListed: this.IsPubliclyListed,
+            areResponsesPublic: this.AreResponsesPublic);
 
         // The admin page then doesn't ask for the password that was just set.
         this.Session.Grant(created.Topic.Id);

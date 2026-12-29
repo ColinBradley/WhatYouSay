@@ -41,7 +41,7 @@ public static class ResponseHighlighting
     )
     {
         var usable = references
-            .Where(r => QuoteLocator.Matches(body, r.Quote, r.StartIndex, r.EndIndex))
+            .Where(r => QuoteLocator.Matches(body: body, quote: r.Quote, startIndex: r.StartIndex, endIndex: r.EndIndex))
             .OrderBy(r => r.StartIndex)
             .ThenByDescending(r => r.EndIndex)
             .ToList();

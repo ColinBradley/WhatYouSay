@@ -15,7 +15,7 @@ public class HighlightRotationTests
 
         for (var turn = 0; turn < responses.Count; turn++)
         {
-            current = rotation.Next(responses, [], current);
+            current = rotation.Next(responses: responses, listed: [], current);
             shown.Add(current!.Value);
         }
 
@@ -32,7 +32,7 @@ public class HighlightRotationTests
 
         for (var turn = 0; turn < 50; turn++)
         {
-            current = rotation.Next(responses, listed, current);
+            current = rotation.Next(responses: responses, listed: listed, current);
 
             CollectionAssert.DoesNotContain(listed, current!.Value);
         }
@@ -48,7 +48,7 @@ public class HighlightRotationTests
 
         for (var turn = 0; turn < 200; turn++)
         {
-            current = rotation.Next(responses, [], current);
+            current = rotation.Next(responses: responses, listed: [], current);
 
             // Four of the nine are up for the pick, so the five seen most recently never are.
             CollectionAssert.DoesNotContain(shown.TakeLast(5).ToList(), current!.Value);
@@ -66,12 +66,12 @@ public class HighlightRotationTests
 
         for (var turn = 0; turn < 20; turn++)
         {
-            current = rotation.Next(responses, [], current);
+            current = rotation.Next(responses: responses, listed: [], current);
         }
 
         var arrived = Guid.NewGuid();
 
-        Assert.AreEqual(arrived, rotation.Next([arrived, .. responses], [], current));
+        Assert.AreEqual(arrived, rotation.Next(responses: [arrived, .. responses], listed: [], current));
     }
 
     [TestMethod]
@@ -80,8 +80,8 @@ public class HighlightRotationTests
         var responses = Ids(1);
         var rotation = new HighlightRotation();
 
-        Assert.AreEqual(responses[0], rotation.Next(responses, [], null));
-        Assert.AreEqual(responses[0], rotation.Next(responses, [], responses[0]));
+        Assert.AreEqual(responses[0], rotation.Next(responses: responses, listed: [], null));
+        Assert.AreEqual(responses[0], rotation.Next(responses: responses, listed: [], responses[0]));
     }
 
     [TestMethod]
@@ -90,8 +90,8 @@ public class HighlightRotationTests
         var responses = Ids(3);
         var rotation = new HighlightRotation();
 
-        Assert.IsNull(rotation.Next(responses, responses, responses[0]));
-        Assert.IsNull(rotation.Next([], [], null));
+        Assert.IsNull(rotation.Next(responses: responses, listed: responses, responses[0]));
+        Assert.IsNull(rotation.Next(responses: [], listed: [], null));
     }
 
     [TestMethod]
@@ -99,13 +99,13 @@ public class HighlightRotationTests
     {
         var responses = Ids(4);
         var rotation = new HighlightRotation();
-        var withdrawn = rotation.Next(responses, [], null)!.Value;
+        var withdrawn = rotation.Next(responses: responses, listed: [], null)!.Value;
         var left = responses.Where(id => id != withdrawn).ToList();
         Guid? current = withdrawn;
 
         for (var turn = 0; turn < 20; turn++)
         {
-            current = rotation.Next(left, [], current);
+            current = rotation.Next(responses: left, listed: [], current);
 
             Assert.AreNotEqual(withdrawn, current);
         }

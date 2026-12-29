@@ -55,7 +55,7 @@ public partial class AdminPage
         mCrumbs =
         [
             Breadcrumb.Home(),
-            Breadcrumb.Topic(mTopic.Code, mTopic.Title),
+            Breadcrumb.Topic(code: mTopic.Code, title: mTopic.Title),
             new Crumb { Text = "Admin" },
         ];
 

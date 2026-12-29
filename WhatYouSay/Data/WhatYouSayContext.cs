@@ -71,7 +71,9 @@ public class WhatYouSayContext : DbContext
             // A withdrawn one is left out, so its author can respond again.
             response.HasIndex(r => new { r.TopicId, r.AuthTokenHash })
                 .IsUnique()
-                .HasFilter("\"IsDeleted\" = 0");
+                .HasFilter("""
+                    "IsDeleted" = 0
+                    """);
 
             response.HasOne(r => r.Topic)
                 .WithMany(s => s.Responses)
@@ -101,7 +103,9 @@ public class WhatYouSayContext : DbContext
             // racing to create the live summary cannot both succeed.
             summary.HasIndex(s => s.TopicId, "IX_Summaries_LiveTopicId")
                 .IsUnique()
-                .HasFilter("\"IsLive\" = 1");
+                .HasFilter("""
+                    "IsLive" = 1
+                    """);
 
             summary.HasOne(s => s.Topic)
                 .WithMany(s => s.Summaries)

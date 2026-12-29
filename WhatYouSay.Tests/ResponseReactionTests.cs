@@ -141,7 +141,7 @@ public class ResponseReactionTests : DatabaseTest
         var reactor = Secrets.NewToken();
 
         await this.Service().ToggleOnResponseAsync(topic, response.Id, reactor, ReactionKind.Important, this.Cancellation);
-        await new ResponseService(mDb).EditAsync(topic, response, "CI is slow, and flaky too.", "Anna", this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, response, body: "CI is slow, and flaky too.", author: "Anna", this.Cancellation);
 
         await using var fresh = this.NewContext();
 
@@ -261,7 +261,7 @@ public class ResponseReactionTests : DatabaseTest
         await mDb.SaveChangesAsync(this.Cancellation);
 
         var response = await new ResponseService(mDb).SubmitAsync(
-            topic, Secrets.NewToken(), "CI is slow", "Anna", this.Cancellation);
+            topic, responderToken: Secrets.NewToken(), body: "CI is slow", author: "Anna", this.Cancellation);
 
         return (topic, response);
     }

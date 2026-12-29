@@ -19,7 +19,7 @@ public class CommentServiceTests : DatabaseTest
 
         var (topic, summary, node, token) = await this.SeededAsync();
 
-        await this.Service().AddAsync(topic, node.Id, token, "That is not what I meant.", "Ash", this.Cancellation);
+        await this.Service().AddAsync(topic, node.Id, commenterToken: token, body: "That is not what I meant.", author: "Ash", this.Cancellation);
 
         var comment = (await this.Service().ListAsync(topic, summary.Id, null, false, this.Cancellation)).Single();
 
@@ -36,7 +36,7 @@ public class CommentServiceTests : DatabaseTest
         var (topic, summary, node, _) = await this.SeededAsync();
 
         await this.Service().AddAsync(
-            topic, node.Id, Secrets.NewToken(), "Passing through.", "Sam", this.Cancellation);
+            topic, node.Id, commenterToken: Secrets.NewToken(), body: "Passing through.", author: "Sam", this.Cancellation);
 
         var comment = (await this.Service().ListAsync(topic, summary.Id, null, false, this.Cancellation)).Single();
 
@@ -52,7 +52,7 @@ public class CommentServiceTests : DatabaseTest
         var (topic, _, node, token) = await this.SeededAsync();
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => this.Service().AddAsync(topic, node.Id, token, "   ", null, this.Cancellation));
+            () => this.Service().AddAsync(topic, node.Id, commenterToken: token, body: "   ", author: null, this.Cancellation));
     }
 
     [TestMethod]
@@ -63,9 +63,9 @@ public class CommentServiceTests : DatabaseTest
         var (topic, summary, node, token) = await this.SeededAsync();
         var service = this.Service();
 
-        var id = await service.AddAsync(topic, node.Id, token, "Never mind.", "Ash", this.Cancellation);
+        var id = await service.AddAsync(topic, node.Id, commenterToken: token, body: "Never mind.", author: "Ash", this.Cancellation);
 
-        await service.SetHiddenAsync(topic, id, token, true, asAdmin: false, this.Cancellation);
+        await service.SetHiddenAsync(topic, id, token, hidden: true, asAdmin: false, this.Cancellation);
 
         Assert.IsEmpty(await service.ListAsync(topic, summary.Id, null, false, this.Cancellation));
         Assert.IsNotEmpty(await service.ListAsync(topic, summary.Id, token, false, this.Cancellation));
@@ -80,10 +80,10 @@ public class CommentServiceTests : DatabaseTest
         var (topic, _, node, token) = await this.SeededAsync();
         var service = this.Service();
 
-        var id = await service.AddAsync(topic, node.Id, token, "Stands.", null, this.Cancellation);
+        var id = await service.AddAsync(topic, node.Id, commenterToken: token, body: "Stands.", author: null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.SetHiddenAsync(topic, id, Secrets.NewToken(), true, false, this.Cancellation));
+            () => service.SetHiddenAsync(topic, id, Secrets.NewToken(), hidden: true, asAdmin: false, this.Cancellation));
     }
 
     [TestMethod]
@@ -93,7 +93,7 @@ public class CommentServiceTests : DatabaseTest
 
         var (topic, _, node, token) = await this.SeededAsync(ResponseIdentity.Anonymous, ResponseTiming.NotRecorded);
 
-        await this.Service().AddAsync(topic, node.Id, token, "Said in confidence.", "Ash", this.Cancellation);
+        await this.Service().AddAsync(topic, node.Id, commenterToken: token, body: "Said in confidence.", author: "Ash", this.Cancellation);
 
         var stored = await mDb.NodeComments.SingleAsync(this.Cancellation);
 
@@ -108,7 +108,7 @@ public class CommentServiceTests : DatabaseTest
 
         var (topic, _, node, token) = await this.SeededAsync();
 
-        await this.Service().AddAsync(topic, node.Id, token, "Goes with it.", null, this.Cancellation);
+        await this.Service().AddAsync(topic, node.Id, commenterToken: token, body: "Goes with it.", author: null, this.Cancellation);
 
         mDb.SummaryNodes.Remove(await mDb.SummaryNodes.SingleAsync(n => n.Id == node.Id, this.Cancellation));
         await mDb.SaveChangesAsync(this.Cancellation);
@@ -132,8 +132,8 @@ public class CommentServiceTests : DatabaseTest
 
         var service = this.Service();
 
-        await service.AddAsync(topic, node.Id, token, "Not quite.", "Ash", this.Cancellation);
-        await service.AddAsync(topic, node.Id, token, "Also this.", "Ash", this.Cancellation);
+        await service.AddAsync(topic, node.Id, commenterToken: token, body: "Not quite.", author: "Ash", this.Cancellation);
+        await service.AddAsync(topic, node.Id, commenterToken: token, body: "Also this.", author: "Ash", this.Cancellation);
 
         var comments = await service.ListAsync(topic, summary.Id, null, true, this.Cancellation);
 
@@ -156,7 +156,7 @@ public class CommentServiceTests : DatabaseTest
         mDb.Responses.Add(Revised(NewResponse(elsewhere, Secrets.HashToken(token)), "Said elsewhere."));
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        await this.Service().AddAsync(topic, node.Id, token, "Not quite.", null, this.Cancellation);
+        await this.Service().AddAsync(topic, node.Id, commenterToken: token, body: "Not quite.", author: null, this.Cancellation);
 
         var comment = (await this.Service().ListAsync(topic, summary.Id, null, false, this.Cancellation)).Single();
 

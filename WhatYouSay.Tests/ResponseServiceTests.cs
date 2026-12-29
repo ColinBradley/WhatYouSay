@@ -16,7 +16,7 @@ public class ResponseServiceTests : DatabaseTest
         var topic = await this.OpenTopicAsync(ResponseIdentity.Optional);
         var token = Secrets.NewToken();
 
-        await this.Service().SubmitAsync(topic, token, "Thai please", "Anna", this.Cancellation);
+        await this.Service().SubmitAsync(topic, responderToken: token, body: "Thai please", author: "Anna", this.Cancellation);
 
         var stored = await mDb.Responses.SingleAsync(this.Cancellation);
 
@@ -33,7 +33,7 @@ public class ResponseServiceTests : DatabaseTest
         var service = this.Service();
         var token = Secrets.NewToken();
 
-        var submitted = await service.SubmitAsync(topic, token, "Thai please", "Anna", this.Cancellation);
+        var submitted = await service.SubmitAsync(topic, responderToken: token, body: "Thai please", author: "Anna", this.Cancellation);
 
         var found = await service.FindOwnAsync(topic, token, this.Cancellation);
 
@@ -49,7 +49,7 @@ public class ResponseServiceTests : DatabaseTest
 
         var topic = await this.OpenTopicAsync(ResponseIdentity.Anonymous);
 
-        await this.Service().SubmitAsync(topic, Secrets.NewToken(), "Meetings, mostly", "Colin", this.Cancellation);
+        await this.Service().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Meetings, mostly", author: "Colin", this.Cancellation);
 
         var stored = await mDb.Responses.SingleAsync(this.Cancellation);
 
@@ -64,7 +64,7 @@ public class ResponseServiceTests : DatabaseTest
 
         var topic = await this.OpenTopicAsync(ResponseIdentity.Required);
 
-        await this.Service().SubmitAsync(topic, Secrets.NewToken(), "CI is slow", "Anna", this.Cancellation);
+        await this.Service().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "CI is slow", author: "Anna", this.Cancellation);
 
         var stored = await mDb.Responses.SingleAsync(this.Cancellation);
 
@@ -82,7 +82,7 @@ public class ResponseServiceTests : DatabaseTest
         await mDb.SaveChangesAsync(this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => this.Service().SubmitAsync(topic, Secrets.NewToken(), "too late", null, this.Cancellation));
+            () => this.Service().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "too late", author: null, this.Cancellation));
     }
 
     [TestMethod]
@@ -93,9 +93,9 @@ public class ResponseServiceTests : DatabaseTest
         var topic = await this.OpenTopicAsync(ResponseIdentity.Optional);
         var service = this.Service();
 
-        var response = await service.SubmitAsync(topic, Secrets.NewToken(), "original", "Anna", this.Cancellation);
+        var response = await service.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "original", author: "Anna", this.Cancellation);
 
-        await service.EditAsync(topic, response, "  changed  ", "Anna", this.Cancellation);
+        await service.EditAsync(topic, response, body: "  changed  ", author: "Anna", this.Cancellation);
 
         Assert.AreEqual("changed", response.Current.Body);
         Assert.IsTrue(response.IsEdited);
@@ -111,7 +111,7 @@ public class ResponseServiceTests : DatabaseTest
         var service = this.Service();
 
         var token = Secrets.NewToken();
-        var response = await service.SubmitAsync(topic, token, "never mind", null, this.Cancellation);
+        var response = await service.SubmitAsync(topic, responderToken: token, body: "never mind", author: null, this.Cancellation);
 
         await service.WithdrawAsync(topic, response, this.Cancellation);
 
@@ -127,7 +127,7 @@ public class ResponseServiceTests : DatabaseTest
 
         var topic = await this.OpenTopicAsync(ResponseIdentity.Anonymous);
 
-        await this.Service().SubmitAsync(topic, Secrets.NewToken(), "Meetings, mostly", null, this.Cancellation);
+        await this.Service().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Meetings, mostly", author: null, this.Cancellation);
 
         var stored = await mDb.Responses.SingleAsync(this.Cancellation);
 
@@ -148,7 +148,7 @@ public class ResponseServiceTests : DatabaseTest
 
         for (var i = 0; i < Count; i++)
         {
-            await service.SubmitAsync(topic, Secrets.NewToken(), i.ToString(), null, this.Cancellation);
+            await service.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: i.ToString(), author: null, this.Cancellation);
         }
 
         var listed = await service.ListAsync(topic, this.Cancellation);

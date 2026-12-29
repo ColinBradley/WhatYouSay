@@ -103,14 +103,14 @@ public partial class AdminSettings : IDisposable
 
     /// <summary>The site's address with no trailing slash, for the commands an admin copies.</summary>
     private string SiteUrl =>
-        this.Address.Resolve(string.Empty, this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
+        this.Address.Resolve(path: string.Empty, requestBase: this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
 
     /// <summary>
     /// The prompt that carries the new token. Made afresh each time, because it also describes the
     /// topic's settings, which can change while it is shown.
     /// </summary>
     private string? Prompt =>
-        mNewToken is null ? null : SummariserPrompt.For(mTopic!, this.SiteUrl, mNewToken);
+        mNewToken is null ? null : SummariserPrompt.For(mTopic!, baseUrl: this.SiteUrl, token: mNewToken);
 
     /// <summary>Why the presentation page cannot show responses, or null when it can.</summary>
     private string? PrivateReason =>
@@ -229,9 +229,9 @@ public partial class AdminSettings : IDisposable
         var presentation = PresentationForm.From(topic);
         var summary = SummaryForm.From(topic, this.IsPaused);
 
-        mSettings = mSettings.Rebase(mStoredSettings, settings);
-        mPresentation = mPresentation.Rebase(mStoredPresentation, presentation);
-        mSummary = mSummary.Rebase(mStoredSummary, summary);
+        mSettings = mSettings.Rebase(before: mStoredSettings, now: settings);
+        mPresentation = mPresentation.Rebase(before: mStoredPresentation, now: presentation);
+        mSummary = mSummary.Rebase(before: mStoredSummary, now: summary);
 
         mStoredSettings = settings;
         mStoredPresentation = presentation;

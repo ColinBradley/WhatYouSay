@@ -22,7 +22,7 @@ public class LiveWriteTests : DatabaseTest
         var input = await this.InputRevisionAsync(topic);
 
         var live = await this.Summaries().SaveLiveAsync(
-            topic, Draft(input, null, Cites("CI is slow", anna, "22 minutes")), this.Cancellation);
+            topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), this.Cancellation);
 
         Assert.IsTrue(live.IsLive);
         Assert.IsTrue(live.IsVisibleToPublic);
@@ -39,13 +39,13 @@ public class LiveWriteTests : DatabaseTest
         var first = await this.FirstWriteAsync(topic, anna);
         var kept = first.Nodes.Single();
 
-        await this.Responses().SubmitAsync(topic, Secrets.NewToken(), "Flaky tests too.", "Sam", this.Cancellation);
+        await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Flaky tests too.", author: "Sam", this.Cancellation);
 
         var input = await this.InputRevisionAsync(topic);
 
         var second = await this.Summaries().SaveLiveAsync(
             topic,
-            Draft(input, first.Revision, Carry(kept.Id), Cites("On-call hurts", tom, "fourteen pages")),
+            Draft(inputRevision: input, basedOnRevision: first.Revision, Carry(kept.Id), Cites(text: "On-call hurts", tom, quote: "fourteen pages")),
             this.Cancellation);
 
         Assert.AreEqual(first.Id, second.Id);
@@ -74,7 +74,7 @@ public class LiveWriteTests : DatabaseTest
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
                 topic,
-                Draft(live.AppliedInputRevision, 1, Cites("On-call hurts", tom, "fourteen pages")),
+                Draft(inputRevision: live.AppliedInputRevision, basedOnRevision: 1, Cites(text: "On-call hurts", tom, quote: "fourteen pages")),
                 this.Cancellation));
 
         await using var fresh = this.NewContext();
@@ -99,11 +99,11 @@ public class LiveWriteTests : DatabaseTest
         var (topic, anna, tom) = await this.LiveTopicAsync();
         var read = await this.ReadAsync(topic);
 
-        await this.Responses().SubmitAsync(topic, Secrets.NewToken(), "Flaky tests too.", "Sam", this.Cancellation);
+        await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Flaky tests too.", author: "Sam", this.Cancellation);
 
         var live = await this.Summaries().SaveLiveAsync(
             topic,
-            Draft(read.Topic.InputRevision, null, Cites("CI is slow", anna, "22 minutes"), Cites("On-call hurts", tom, "fourteen pages")),
+            Draft(inputRevision: read.Topic.InputRevision, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes"), Cites(text: "On-call hurts", tom, quote: "fourteen pages")),
             this.Cancellation);
 
         var after = await this.ReadAsync(topic);
@@ -125,13 +125,13 @@ public class LiveWriteTests : DatabaseTest
         // The other runner's first write lands between this one's checks and its save.
         var race = new BeforeFirstSave(
             () => this.Summaries().SaveLiveAsync(
-                topic, Draft(input, null, Cites("CI is slow", anna, "22 minutes")), this.Cancellation));
+                topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), this.Cancellation));
 
         await using var racing = this.NewContext(race);
 
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => new SummaryService(racing).SaveLiveAsync(
-                topic, Draft(input, null, Cites("On-call hurts", tom, "fourteen pages")), this.Cancellation));
+                topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "On-call hurts", tom, quote: "fourteen pages")), this.Cancellation));
 
         await using var fresh = this.NewContext();
 
@@ -155,7 +155,7 @@ public class LiveWriteTests : DatabaseTest
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
                 topic,
-                Draft(live.AppliedInputRevision, null, Cites("On-call hurts", tom, "fourteen pages")),
+                Draft(inputRevision: live.AppliedInputRevision, basedOnRevision: null, Cites(text: "On-call hurts", tom, quote: "fourteen pages")),
                 this.Cancellation));
 
         Assert.AreEqual("live_summary_exists", rejection.Reason);
@@ -169,7 +169,7 @@ public class LiveWriteTests : DatabaseTest
 
         var (topic, anna, tom) = await this.LiveTopicAsync();
         var live = await this.FirstWriteAsync(topic, anna);
-        var sam = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), "Flaky tests too.", "Sam", this.Cancellation);
+        var sam = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Flaky tests too.", author: "Sam", this.Cancellation);
         var input = await this.InputRevisionAsync(topic);
 
         await this.Responses().WithdrawAsync(topic, tom, this.Cancellation);
@@ -178,7 +178,7 @@ public class LiveWriteTests : DatabaseTest
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
                 topic,
-                Draft(input, live.Revision, Cites("On-call hurts", tom, "fourteen pages"), Cites("Flaky tests", sam, "Flaky tests")),
+                Draft(inputRevision: input, basedOnRevision: live.Revision, Cites(text: "On-call hurts", tom, quote: "fourteen pages"), Cites(text: "Flaky tests", sam, quote: "Flaky tests")),
                 this.Cancellation));
 
         await using var fresh = this.NewContext();
@@ -199,7 +199,7 @@ public class LiveWriteTests : DatabaseTest
         var (topic, anna, _) = await this.LiveTopicAsync();
         var live = await this.FirstWriteAsync(topic, anna);
 
-        await this.Responses().EditAsync(topic, anna, "CI is slow. Deploys are worse.", "Anna", this.Cancellation);
+        await this.Responses().EditAsync(topic, anna, body: "CI is slow. Deploys are worse.", author: "Anna", this.Cancellation);
 
         var input = await this.InputRevisionAsync(topic);
 
@@ -207,10 +207,10 @@ public class LiveWriteTests : DatabaseTest
             () => this.Summaries().SaveLiveAsync(
                 topic,
                 Draft(
-                    input,
-                    live.Revision,
-                    Cites("Deploys are worse", anna, "Deploys are worse", revision: 1),
-                    Cites("CI fails", anna, "fails often", revision: 9)),
+                    inputRevision: input,
+                    basedOnRevision: live.Revision,
+                    Cites(text: "Deploys are worse", anna, quote: "Deploys are worse", revision: 1),
+                    Cites(text: "CI fails", anna, quote: "fails often", revision: 9)),
                 this.Cancellation));
 
         Assert.AreEqual("quote_not_found", rejection.Reason);
@@ -227,10 +227,10 @@ public class LiveWriteTests : DatabaseTest
         var (topic, anna, _) = await this.LiveTopicAsync();
         var input = await this.InputRevisionAsync(topic);
 
-        await this.Responses().EditAsync(topic, anna, "CI is slow. Deploys are worse.", "Anna", this.Cancellation);
+        await this.Responses().EditAsync(topic, anna, body: "CI is slow. Deploys are worse.", author: "Anna", this.Cancellation);
 
         var live = await this.Summaries().SaveLiveAsync(
-            topic, Draft(input, null, Cites("Runs fail often", anna, "fails often", revision: 1)), this.Cancellation);
+            topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "Runs fail often", anna, quote: "fails often", revision: 1)), this.Cancellation);
 
         var reference = live.Nodes.Single().References.Single();
 
@@ -248,11 +248,11 @@ public class LiveWriteTests : DatabaseTest
 
         var unnamedInput = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
-                topic, Draft(null, null, Cites("CI is slow", anna, "22 minutes")), this.Cancellation));
+                topic, Draft(inputRevision: null, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), this.Cancellation));
 
         var unnamedRevision = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
-                topic, Draft(input, null, Cites("CI is slow", anna, "22 minutes", revision: null)), this.Cancellation));
+                topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes", revision: null)), this.Cancellation));
 
         Assert.AreEqual("input_revision_required", unnamedInput.Reason);
         Assert.AreEqual("revision_required", unnamedRevision.Reason);
@@ -269,13 +269,13 @@ public class LiveWriteTests : DatabaseTest
 
         var future = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
-                topic, Draft(input + 1, null, Cites("CI is slow", anna, "22 minutes")), this.Cancellation));
+                topic, Draft(inputRevision: input + 1, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), this.Cancellation));
 
         var live = await this.FirstWriteAsync(topic, anna);
 
         var past = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
-                topic, Draft(input - 1, live.Revision, Cites("CI is slow", anna, "22 minutes")), this.Cancellation));
+                topic, Draft(inputRevision: input - 1, basedOnRevision: live.Revision, Cites(text: "CI is slow", anna, quote: "22 minutes")), this.Cancellation));
 
         Assert.AreEqual("input_revision_out_of_range", future.Reason);
         Assert.AreEqual("input_revision_out_of_range", past.Reason);
@@ -291,7 +291,7 @@ public class LiveWriteTests : DatabaseTest
 
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.Summaries().SaveLiveAsync(
-                topic, Draft(input, null, Cites("CI is slow", anna, "22 minutes")), this.Cancellation));
+                topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), this.Cancellation));
 
         Assert.AreEqual("summaries_reviewed", rejection.Reason);
         Assert.IsFalse(await mDb.Summaries.AnyAsync(this.Cancellation));
@@ -329,7 +329,7 @@ public class LiveWriteTests : DatabaseTest
 
         var (topic, anna, tom) = await this.LiveTopicAsync();
 
-        await new TopicAdminService(mDb).UpdateGuidanceAsync(topic, "Retro notes", "Group by theme", "Short", this.Cancellation);
+        await new TopicAdminService(mDb).UpdateGuidanceAsync(topic, expectedFeedback: "Retro notes", summarisingInstructions: "Group by theme", summaryLengthTarget: "Short", this.Cancellation);
         await new ReactionService(mDb).ToggleOnResponseAsync(topic, tom.Id, Secrets.NewToken(), ReactionKind.Important, this.Cancellation);
 
         var live = await this.FirstWriteAsync(topic, anna);
@@ -338,10 +338,10 @@ public class LiveWriteTests : DatabaseTest
         var commenter = Secrets.NewToken();
 
         await new ReactionService(mDb).ToggleAsync(topic, node.Id, Secrets.NewToken(), ReactionKind.Disagree, this.Cancellation);
-        await comments.AddAsync(topic, node.Id, commenter, "Only on main.", "Kim", this.Cancellation);
+        await comments.AddAsync(topic, node.Id, commenterToken: commenter, body: "Only on main.", author: "Kim", this.Cancellation);
 
-        var hidden = await comments.AddAsync(topic, node.Id, commenter, "Never mind.", "Kim", this.Cancellation);
-        await comments.SetHiddenAsync(topic, hidden, null, true, true, this.Cancellation);
+        var hidden = await comments.AddAsync(topic, node.Id, commenterToken: commenter, body: "Never mind.", author: "Kim", this.Cancellation);
+        await comments.SetHiddenAsync(topic, hidden, null, hidden: true, asAdmin: true, this.Cancellation);
 
         var read = await this.ReadAsync(topic);
 
@@ -365,12 +365,12 @@ public class LiveWriteTests : DatabaseTest
         var (topic, anna, tom) = await this.LiveTopicAsync();
         var live = await this.FirstWriteAsync(topic, anna);
 
-        await new CommentService(mDb).AddAsync(topic, live.Nodes.Single().Id, Secrets.NewToken(), "Old point.", null, this.Cancellation);
+        await new CommentService(mDb).AddAsync(topic, live.Nodes.Single().Id, commenterToken: Secrets.NewToken(), body: "Old point.", author: null, this.Cancellation);
 
         var input = await this.InputRevisionAsync(topic);
 
         await this.Summaries().SaveLiveAsync(
-            topic, Draft(input, live.Revision, Cites("On-call hurts", tom, "fourteen pages")), this.Cancellation);
+            topic, Draft(inputRevision: input, basedOnRevision: live.Revision, Cites(text: "On-call hurts", tom, quote: "fourteen pages")), this.Cancellation);
 
         await using var fresh = this.NewContext();
 
@@ -406,7 +406,7 @@ public class LiveWriteTests : DatabaseTest
         var (topic, anna, _) = await this.LiveTopicAsync();
         var versions = new List<string>() { await this.VersionAsync(topic) };
 
-        await this.Responses().EditAsync(topic, anna, AnnaSaid + " Still.", "Anna", this.Cancellation);
+        await this.Responses().EditAsync(topic, anna, body: AnnaSaid + " Still.", author: "Anna", this.Cancellation);
         versions.Add(await this.VersionAsync(topic));
 
         var live = await this.FirstWriteAsync(topic, anna);
@@ -460,7 +460,7 @@ public class LiveWriteTests : DatabaseTest
         var input = await this.InputRevisionAsync(topic);
 
         return await this.Summaries().SaveLiveAsync(
-            topic, Draft(input, null, Cites("CI is slow", response, "22 minutes")), this.Cancellation);
+            topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "CI is slow", response, quote: "22 minutes")), this.Cancellation);
     }
 
     /// <summary>An open topic with two editable responses, submitted as a responder would.</summary>
@@ -474,8 +474,8 @@ public class LiveWriteTests : DatabaseTest
         mDb.Topics.Add(topic);
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
-        var tom = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), TomSaid, "Tom", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
+        var tom = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: TomSaid, author: "Tom", this.Cancellation);
 
         return (topic, anna, tom);
     }
@@ -499,7 +499,7 @@ public class LiveWriteTests : DatabaseTest
     /// <summary>A node quoting <paramref name="response"/>, by default from its current revision.</summary>
     private static NodeDraft Cites(string text, Response response, string quote)
     {
-        return Cites(text, response, quote, response.RevisionNumber);
+        return Cites(text: text, response, quote: quote, response.RevisionNumber);
     }
 
     private static NodeDraft Cites(string text, Response response, string quote, int? revision)

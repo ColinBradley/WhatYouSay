@@ -91,7 +91,7 @@ public static class QuoteLocator
             return new QuoteMismatch { Nearest = null, Detail = "The quote is empty." };
         }
 
-        var nearest = FindNearest(body, quote);
+        var nearest = FindNearest(body: body, quote: quote);
 
         if (nearest is null)
         {
@@ -102,7 +102,7 @@ public static class QuoteLocator
             };
         }
 
-        return new QuoteMismatch { Nearest = nearest, Detail = Compare(quote, nearest) };
+        return new QuoteMismatch { Nearest = nearest, Detail = Compare(quote: quote, nearest: nearest) };
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public static class QuoteLocator
 
         if (at >= 0)
         {
-            return Slice(body, map, at, foldedQuote.Length);
+            return Slice(body, map, start: at, length: foldedQuote.Length);
         }
 
         // Nothing matched whole, so anchor on the longest prefix that does and return the
@@ -135,7 +135,7 @@ public static class QuoteLocator
 
             if (at >= 0)
             {
-                return Slice(body, map, at, Math.Min(foldedQuote.Length, foldedBody.Length - at));
+                return Slice(body, map, start: at, length: Math.Min(foldedQuote.Length, foldedBody.Length - at));
             }
         }
 

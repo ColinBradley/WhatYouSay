@@ -38,7 +38,7 @@ public static class ActivitySourceExtensions
 
         var sourcePath = SourcePath(callerFilePath);
 
-        activity.SetTag("code.function.name", QualifiedFunctionName(sourcePath, callerMemberName, typeName));
+        activity.SetTag("code.function.name", QualifiedFunctionName(sourcePath: sourcePath, memberName: callerMemberName, typeName: typeName));
         activity.SetTag("code.file.path", sourcePath);
         activity.SetTag("code.line.number", callerLineNumber);
 

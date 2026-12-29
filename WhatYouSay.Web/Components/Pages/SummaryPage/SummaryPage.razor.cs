@@ -68,11 +68,11 @@ public partial class SummaryPage
             :
             [
                 Breadcrumb.Home(),
-                Breadcrumb.Topic(mTopic.Code, mTopic.Title),
+                Breadcrumb.Topic(code: mTopic.Code, title: mTopic.Title),
                 new Crumb { Text = "Version" },
             ];
 
-        mRespondUrl = this.Address.Resolve($"topics/{mTopic.Code}/respond", this.Navigation.BaseUri).AbsoluteUri;
+        mRespondUrl = this.Address.Resolve(path: $"topics/{mTopic.Code}/respond", requestBase: this.Navigation.BaseUri).AbsoluteUri;
         mIsAdmin = await this.Session.CanAdministerAsync(mTopic.Id);
 
         // On arrival, not on a first reaction: by then the circuit has started and there is no

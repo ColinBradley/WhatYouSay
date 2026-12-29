@@ -21,12 +21,12 @@ public class TopicLifecycleTests : DatabaseTest
         await this.SetAcceptingAsync(topic, false);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => responses.EditAsync(topic, own, "Rewritten", "Anna", this.Cancellation));
+            () => responses.EditAsync(topic, own, body: "Rewritten", author: "Anna", this.Cancellation));
 
         Assert.AreEqual(original, own.Current.Body);
 
         await this.SetAcceptingAsync(topic, true);
-        await responses.EditAsync(topic, own, "Rewritten", "Anna", this.Cancellation);
+        await responses.EditAsync(topic, own, body: "Rewritten", author: "Anna", this.Cancellation);
 
         Assert.AreEqual("Rewritten", own.Current.Body);
     }
@@ -85,7 +85,7 @@ public class TopicLifecycleTests : DatabaseTest
 
         Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
 
-        await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "Said in confidence", null, this.Cancellation);
+        await new ResponseService(mDb).SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Said in confidence", author: null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => this.Admin().UpdateSettingsAsync(
