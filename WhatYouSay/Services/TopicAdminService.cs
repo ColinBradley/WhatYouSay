@@ -82,23 +82,6 @@ public class TopicAdminService
     }
 
     /// <summary>
-    /// Opens or closes the topic to new responses and to edits.
-    /// Responders can still withdraw what they wrote while it is closed.
-    /// </summary>
-    public async Task SetAcceptingResponsesAsync(
-        Topic topic,
-        bool accepting,
-        CancellationToken cancellationToken = default
-    )
-    {
-        using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
-
-        topic.IsAcceptingResponses = accepting;
-
-        await mDb.SaveChangesAsync(cancellationToken);
-    }
-
-    /// <summary>
     /// Chooses whether the summariser's writes to the live summary are published straight away.
     /// </summary>
     /// <remarks>
@@ -237,12 +220,17 @@ public class TopicAdminService
         return !await mDb.Responses.AnyAsync(r => r.TopicId == topic.Id, cancellationToken);
     }
 
+    /// <summary>
+    /// Saves the topic's settings, which include whether it is open. A closed topic takes no new
+    /// responses or edits, but responders can still withdraw what they wrote.
+    /// </summary>
     /// <exception cref="InvalidOperationException">
     /// The identity or timing differs from the topic's while <see cref="CanChangeIdentityAndTimingAsync"/>
     /// is false.
     /// </exception>
     public async Task UpdateSettingsAsync(
         Topic topic,
+        bool isAcceptingResponses,
         bool isPubliclyListed,
         bool areResponsesPublic,
         ResponseIdentity identity,
@@ -270,9 +258,11 @@ public class TopicAdminService
             };
 
             throw new InvalidOperationException(
-                $"Couldn't change the {settings}. Responses have already been recorded.");
+                $"Couldn't change the {settings}, because responses have already been recorded. "
+                + "Nothing was saved.");
         }
 
+        topic.IsAcceptingResponses = isAcceptingResponses;
         topic.IsPubliclyListed = isPubliclyListed;
         topic.AreResponsesPublic = areResponsesPublic;
         topic.ResponseIdentity = identity;
@@ -330,6 +320,46 @@ public class TopicAdminService
         topic.SummaryLengthTarget = NullIfBlank(summaryLengthTarget);
 
         await mDb.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Saves everything an admin sets for the topic's summariser. A refused change saves none of it.
+    /// </summary>
+    /// <param name="isPaused">
+    /// Whether updates to the live summary are paused. It does nothing on a topic with no live summary.
+    /// </param>
+    /// <exception cref="InvalidOperationException">
+    /// The guidance is too long, or the live summary changed during the save.
+    /// </exception>
+    public async Task UpdateSummarySettingsAsync(
+        Topic topic,
+        SummaryPolicy policy,
+        bool isPaused,
+        string? expectedFeedback,
+        string? summarisingInstructions,
+        string? summaryLengthTarget,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var activity = WhatYouSayTelemetry.Source.Start().SetTopic(topic);
+
+        await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
+
+        await this.UpdateGuidanceAsync(
+            topic,
+            expectedFeedback: expectedFeedback,
+            summarisingInstructions: summarisingInstructions,
+            summaryLengthTarget: summaryLengthTarget,
+            cancellationToken);
+
+        await this.SetSummaryPolicyAsync(topic, policy, cancellationToken);
+
+        if (await this.FindLiveAsync(topic, cancellationToken) is { } live)
+        {
+            await this.SetAgentEditableAsync(topic, live.Id, !isPaused, cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     /// <summary>The longest each piece of summariser guidance may be, in characters.</summary>

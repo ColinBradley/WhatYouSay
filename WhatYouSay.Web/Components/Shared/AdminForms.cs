@@ -5,6 +5,8 @@ namespace WhatYouSay.Web.Components.Shared;
 /// <summary>What the admin has chosen in the settings form, saved or not.</summary>
 internal sealed record SettingsForm
 {
+    public bool AcceptsResponses { get; set; }
+
     public bool AreResponsesPublic { get; set; }
 
     public bool IsPubliclyListed { get; set; }
@@ -17,6 +19,7 @@ internal sealed record SettingsForm
     {
         return new SettingsForm()
         {
+            AcceptsResponses = topic.IsAcceptingResponses,
             AreResponsesPublic = topic.AreResponsesPublic,
             IsPubliclyListed = topic.IsPubliclyListed,
             Identity = topic.ResponseIdentity,
@@ -32,6 +35,7 @@ internal sealed record SettingsForm
     {
         return new SettingsForm()
         {
+            AcceptsResponses = UnsavedOr(this.AcceptsResponses, before.AcceptsResponses, now.AcceptsResponses),
             AreResponsesPublic = UnsavedOr(this.AreResponsesPublic, before.AreResponsesPublic, now.AreResponsesPublic),
             IsPubliclyListed = UnsavedOr(this.IsPubliclyListed, before.IsPubliclyListed, now.IsPubliclyListed),
             Identity = UnsavedOr(this.Identity, before.Identity, now.Identity),
@@ -83,20 +87,26 @@ internal sealed record PresentationForm
     }
 }
 
-/// <summary>What the admin has typed in the guidance form, saved or not.</summary>
-internal sealed record GuidanceForm
+/// <summary>What the admin has chosen in the summary form, saved or not.</summary>
+internal sealed record SummaryForm
 {
+    public SummaryPolicy Policy { get; set; }
+
+    public bool IsPaused { get; set; }
+
     public string? ExpectedFeedback { get; set; }
 
     public string? SummarisingInstructions { get; set; }
 
     public string? LengthTarget { get; set; }
 
-    public static GuidanceForm From(Topic topic)
+    public static SummaryForm From(Topic topic, bool isPaused)
     {
         // Clearing a text box leaves an empty string, so nothing stored has to look the same.
-        return new GuidanceForm()
+        return new SummaryForm()
         {
+            Policy = topic.SummaryPolicy,
+            IsPaused = isPaused,
             ExpectedFeedback = topic.ExpectedFeedback ?? string.Empty,
             SummarisingInstructions = topic.SummarisingInstructions ?? string.Empty,
             LengthTarget = topic.SummaryLengthTarget ?? string.Empty,
@@ -104,10 +114,12 @@ internal sealed record GuidanceForm
     }
 
     /// <inheritdoc cref="SettingsForm.Rebase"/>
-    public GuidanceForm Rebase(GuidanceForm before, GuidanceForm now)
+    public SummaryForm Rebase(SummaryForm before, SummaryForm now)
     {
-        return new GuidanceForm()
+        return new SummaryForm()
         {
+            Policy = SettingsForm.UnsavedOr(this.Policy, before.Policy, now.Policy),
+            IsPaused = SettingsForm.UnsavedOr(this.IsPaused, before.IsPaused, now.IsPaused),
             ExpectedFeedback = SettingsForm.UnsavedOr(this.ExpectedFeedback, before.ExpectedFeedback, now.ExpectedFeedback),
             SummarisingInstructions = SettingsForm.UnsavedOr(
                 this.SummarisingInstructions, before.SummarisingInstructions, now.SummarisingInstructions),
@@ -127,11 +139,9 @@ internal sealed record UnsavedWork
 
     public required PresentationForm StoredPresentation { get; init; }
 
-    public required GuidanceForm Guidance { get; init; }
+    public required SummaryForm Summary { get; init; }
 
-    public required GuidanceForm StoredGuidance { get; init; }
+    public required SummaryForm StoredSummary { get; init; }
 
     public string? NewToken { get; init; }
-
-    public string? Prompt { get; init; }
 }

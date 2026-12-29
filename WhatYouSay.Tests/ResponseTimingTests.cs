@@ -141,10 +141,24 @@ public class ResponseTimingTests : DatabaseTest
 
         var topic = created.Topic;
 
-        await admin.UpdateSettingsAsync(topic, false, false, ResponseIdentity.Required, false, this.Cancellation);
+        await admin.UpdateSettingsAsync(
+            topic,
+            isAcceptingResponses: true,
+            isPubliclyListed: false,
+            areResponsesPublic: false,
+            identity: ResponseIdentity.Required,
+            recordsTiming: false,
+            this.Cancellation);
         Assert.AreEqual(ResponseTiming.NotRecorded, topic.ResponseTiming);
 
-        await admin.UpdateSettingsAsync(topic, false, false, ResponseIdentity.Required, true, this.Cancellation);
+        await admin.UpdateSettingsAsync(
+            topic,
+            isAcceptingResponses: true,
+            isPubliclyListed: false,
+            areResponsesPublic: false,
+            identity: ResponseIdentity.Required,
+            recordsTiming: true,
+            this.Cancellation);
         Assert.AreEqual(ResponseTiming.Recorded, topic.ResponseTiming);
 
         // A withdrawn response still fixes the setting, because it was given under it.
@@ -156,12 +170,26 @@ public class ResponseTimingTests : DatabaseTest
         Assert.IsFalse(await admin.CanChangeIdentityAndTimingAsync(topic, this.Cancellation));
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => admin.UpdateSettingsAsync(topic, false, false, ResponseIdentity.Required, false, this.Cancellation));
+            () => admin.UpdateSettingsAsync(
+                topic,
+                isAcceptingResponses: true,
+                isPubliclyListed: false,
+                areResponsesPublic: false,
+                identity: ResponseIdentity.Required,
+                recordsTiming: false,
+                this.Cancellation));
 
         Assert.AreEqual(ResponseTiming.Recorded, topic.ResponseTiming);
 
         // The other settings still save when identity and timing are passed unchanged.
-        await admin.UpdateSettingsAsync(topic, true, false, ResponseIdentity.Required, true, this.Cancellation);
+        await admin.UpdateSettingsAsync(
+            topic,
+            isAcceptingResponses: true,
+            isPubliclyListed: true,
+            areResponsesPublic: false,
+            identity: ResponseIdentity.Required,
+            recordsTiming: true,
+            this.Cancellation);
 
         Assert.IsTrue(topic.IsPubliclyListed);
     }
