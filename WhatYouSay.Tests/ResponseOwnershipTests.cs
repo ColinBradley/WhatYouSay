@@ -1,74 +1,78 @@
+using Microsoft.EntityFrameworkCore;
 using WhatYouSay.Auth;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
 
 namespace WhatYouSay.Tests;
 
-/// <summary>One responder token owning several responses on a topic.</summary>
+/// <summary>What a responder token owns: one live response on each topic.</summary>
 [TestClass]
 public class ResponseOwnershipTests : DatabaseTest
 {
     [TestMethod]
-    public async Task One_token_can_post_several_responses()
+    public async Task A_second_response_from_one_token_is_refused()
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var (topic, token, posted) = await this.ThreePostedAsync();
-
-        var own = await this.Service().ListOwnAsync(topic, token, this.Cancellation);
-
-        Assert.AreSequenceEqual(
-            posted.Select(r => r.Id).Order().ToArray(),
-            own.Select(r => r.Id).Order().ToArray());
-
-        Assert.IsTrue(posted.All(r => r.AuthTokenHash == Secrets.HashToken(token)));
-    }
-
-    [TestMethod]
-    public async Task Editing_one_response_leaves_the_others_alone()
-    {
-        using var activity = TestTelemetry.Source.Start();
-
-        var (topic, token, posted) = await this.ThreePostedAsync();
+        var topic = await this.OpenTopicAsync();
+        var token = Secrets.NewToken();
         var service = this.Service();
 
-        var target = await service.FindOwnAsync(topic.Id, posted[1].Id, token, this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
 
-        await service.EditAsync(topic, target!, "Changed my mind.", "Anna", this.Cancellation);
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => service.SubmitAsync(topic, responderToken: token, body: "Reviews take a day.", author: "Anna", this.Cancellation));
 
-        await using var fresh = this.NewContext();
+        var own = await service.FindOwnAsync(topic, token, this.Cancellation);
 
-        var own = await new ResponseService(fresh).ListOwnAsync(topic, token, this.Cancellation);
-
-        Assert.HasCount(3, own);
-        Assert.AreEqual("Changed my mind.", own.Single(r => r.Id == posted[1].Id).Current.Body);
-        Assert.IsTrue(own.Where(r => r.Id != posted[1].Id).All(r => !r.IsEdited));
+        Assert.AreEqual("CI is slow.", own?.Current.Body);
+        Assert.HasCount(1, await service.ListAsync(topic, this.Cancellation));
     }
 
     [TestMethod]
-    public async Task Withdrawing_one_response_keeps_ownership_of_the_others()
+    public async Task The_limit_is_per_token_and_per_topic()
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var (topic, token, posted) = await this.ThreePostedAsync();
+        var topic = await this.OpenTopicAsync();
+        var other = await this.OpenTopicAsync();
+        var token = Secrets.NewToken();
         var service = this.Service();
 
-        await service.WithdrawAsync(topic, posted[0], this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Reviews take a day.", author: "Tom", this.Cancellation);
+        await service.SubmitAsync(other, responderToken: token, body: "Pairing worked.", author: "Anna", this.Cancellation);
 
-        var own = await service.ListOwnAsync(topic, token, this.Cancellation);
-
-        Assert.HasCount(2, own);
-        Assert.DoesNotContain(r => r.Id == posted[0].Id, own);
-        Assert.IsNull(await service.FindOwnAsync(topic.Id, posted[0].Id, token, this.Cancellation));
-        Assert.IsNotNull(await service.FindOwnAsync(topic.Id, posted[1].Id, token, this.Cancellation));
+        Assert.HasCount(2, await service.ListAsync(topic, this.Cancellation));
+        Assert.HasCount(1, await service.ListAsync(other, this.Cancellation));
     }
 
     [TestMethod]
-    public async Task Withdrawing_a_response_keeps_the_tokens_reactions_and_lets_it_post_again()
+    public async Task The_database_refuses_a_second_live_response_too()
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var (topic, token, posted) = await this.ThreePostedAsync();
+        var topic = await this.OpenTopicAsync();
+        var hash = Secrets.HashToken(Secrets.NewToken());
+
+        for (var i = 0; i < 2; i++)
+        {
+            var response = new Response() { Id = Guid.NewGuid(), TopicId = topic.Id, AuthTokenHash = hash };
+
+            mDb.Responses.Add(Revised(response, "CI is slow."));
+        }
+
+        await Assert.ThrowsExactlyAsync<DbUpdateException>(() => mDb.SaveChangesAsync(this.Cancellation));
+    }
+
+    [TestMethod]
+    public async Task Withdrawing_the_response_keeps_the_tokens_reactions_and_lets_it_post_again()
+    {
+        using var activity = TestTelemetry.Source.Start();
+
+        var topic = await this.OpenTopicAsync();
+        var token = Secrets.NewToken();
+        var response = await this.Service().SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
         var summary = new Summary() { Body = "Overview", IsDraft = false, IsPublic = true };
         var node = new SummaryNode() { Text = "CI is slow" };
 
@@ -80,43 +84,32 @@ public class ResponseOwnershipTests : DatabaseTest
         var service = this.Service();
 
         await reactions.ToggleAsync(topic, node.Id, token, ReactionKind.Agree, this.Cancellation);
-        await service.WithdrawAsync(topic, posted[0], this.Cancellation);
-        await service.SubmitAsync(topic, token, "One more thing.", "Anna", this.Cancellation);
+        await service.WithdrawAsync(topic, response, this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: token, body: "One more thing.", author: "Anna", this.Cancellation);
 
         var tally = (await reactions.TallyAsync(summary.Id, token, this.Cancellation))[node.Id];
 
         Assert.Contains(ReactionKind.Agree, tally.Mine);
-        Assert.HasCount(3, await service.ListOwnAsync(topic, token, this.Cancellation));
+
+        var own = await service.FindOwnAsync(topic, token, this.Cancellation);
+
+        Assert.AreEqual("One more thing.", own?.Current.Body);
     }
 
     [TestMethod]
-    public async Task Another_token_cannot_reach_someone_elses_responses()
+    public async Task A_token_finds_neither_someone_elses_response_nor_its_own_on_another_topic()
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var (topic, _, posted) = await this.ThreePostedAsync();
-        var service = this.Service();
-        var stranger = Secrets.NewToken();
-
-        Assert.IsEmpty(await service.ListOwnAsync(topic, stranger, this.Cancellation));
-
-        foreach (var response in posted)
-        {
-            Assert.IsNull(await service.FindOwnAsync(topic.Id, response.Id, stranger, this.Cancellation));
-        }
-    }
-
-    [TestMethod]
-    public async Task A_token_owns_nothing_on_another_topic()
-    {
-        using var activity = TestTelemetry.Source.Start();
-
-        var (_, token, posted) = await this.ThreePostedAsync();
+        var topic = await this.OpenTopicAsync();
         var other = await this.OpenTopicAsync();
+        var token = Secrets.NewToken();
         var service = this.Service();
 
-        Assert.IsEmpty(await service.ListOwnAsync(other, token, this.Cancellation));
-        Assert.IsNull(await service.FindOwnAsync(other.Id, posted[0].Id, token, this.Cancellation));
+        await service.SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
+
+        Assert.IsNull(await service.FindOwnAsync(topic, Secrets.NewToken(), this.Cancellation));
+        Assert.IsNull(await service.FindOwnAsync(other, token, this.Cancellation));
     }
 
     private ResponseService Service()
@@ -132,22 +125,5 @@ public class ResponseOwnershipTests : DatabaseTest
         await mDb.SaveChangesAsync(this.Cancellation);
 
         return topic;
-    }
-
-    /// <summary>An open topic with three responses posted under one token, in posting order.</summary>
-    private async Task<(Topic Topic, string Token, IReadOnlyList<Response> Posted)> ThreePostedAsync()
-    {
-        var topic = await this.OpenTopicAsync();
-        var token = Secrets.NewToken();
-        var service = this.Service();
-
-        IReadOnlyList<Response> posted =
-        [
-            await service.SubmitAsync(topic, token, "CI is slow.", "Anna", this.Cancellation),
-            await service.SubmitAsync(topic, token, "Reviews take a day.", "Anna", this.Cancellation),
-            await service.SubmitAsync(topic, token, "Pairing worked.", "Anna", this.Cancellation),
-        ];
-
-        return (topic, token, posted);
     }
 }

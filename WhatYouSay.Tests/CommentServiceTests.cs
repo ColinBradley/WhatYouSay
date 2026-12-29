@@ -117,19 +117,17 @@ public class CommentServiceTests : DatabaseTest
     }
 
     [TestMethod]
-    public async Task A_comment_lists_every_live_response_its_author_gave_once()
+    public async Task Each_comment_carries_its_authors_live_response_and_not_a_withdrawn_one()
     {
         using var activity = TestTelemetry.Source.Start();
 
         var (topic, summary, node, token) = await this.SeededAsync();
         var hash = Secrets.HashToken(token);
-        var first = topic.Responses.Single();
-
-        var later = Revised(NewResponse(topic, hash), "Reviews are slow too.", sSubmitted.AddHours(2));
+        var live = topic.Responses.Single();
         var withdrawn = Revised(NewResponse(topic, hash), "Never mind.", sSubmitted.AddHours(1));
 
         withdrawn.IsDeleted = true;
-        mDb.Responses.AddRange(later, withdrawn);
+        mDb.Responses.Add(withdrawn);
         await mDb.SaveChangesAsync(this.Cancellation);
 
         var service = this.Service();
@@ -139,16 +137,11 @@ public class CommentServiceTests : DatabaseTest
 
         var comments = await service.ListAsync(topic, summary.Id, null, true, this.Cancellation);
 
-        // Two comments, each listing both live responses, rather than a row per response.
         Assert.HasCount(2, comments);
 
         foreach (var comment in comments)
         {
-            Assert.AreSequenceEqual(
-                [later.Id, first.Id],
-                comment.CommenterResponses.Select(r => r.ResponseId).ToArray());
-
-            Assert.AreEqual("Reviews are slow too.", comment.CommenterResponses[0].Body);
+            Assert.AreEqual(live.Id, comment.CommenterResponses.Single().ResponseId);
         }
     }
 

@@ -35,11 +35,11 @@ public class ResponseServiceTests : DatabaseTest
 
         var submitted = await service.SubmitAsync(topic, token, "Thai please", "Anna", this.Cancellation);
 
-        var found = await service.FindOwnAsync(topic.Id, submitted.Id, token, this.Cancellation);
+        var found = await service.FindOwnAsync(topic, token, this.Cancellation);
 
         Assert.IsNotNull(found);
         Assert.AreEqual("Thai please", found.Current.Body);
-        Assert.IsNull(await service.FindOwnAsync(topic.Id, submitted.Id, Secrets.NewToken(), this.Cancellation));
+        Assert.IsNull(await service.FindOwnAsync(topic, Secrets.NewToken(), this.Cancellation));
     }
 
     [TestMethod]
@@ -117,7 +117,7 @@ public class ResponseServiceTests : DatabaseTest
 
         Assert.AreEqual(1, await mDb.Responses.CountAsync(this.Cancellation));
         Assert.IsEmpty(await service.ListAsync(topic, this.Cancellation));
-        Assert.IsNull(await service.FindOwnAsync(topic.Id, response.Id, token, this.Cancellation));
+        Assert.IsNull(await service.FindOwnAsync(topic, token, this.Cancellation));
     }
 
     [TestMethod]

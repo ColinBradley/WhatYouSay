@@ -19,7 +19,7 @@ else
             </Status>
         </PageHeader>
 
-        @if (this.SavedMessage() is { } saved)
+        @if (mError is null && this.SavedMessage() is { } saved)
         {
             <div class="notice good banner flash" role="status">@saved</div>
         }
@@ -36,6 +36,11 @@ else
             @if (mEditing is not null)
             {
                 <input type="hidden" name="ResponseId" value="@mEditing.Id" />
+            }
+
+            @if (this.IsReplacing)
+            {
+                <input type="hidden" name="IsReplacing" value="true" />
             }
 
             @if (mLockedReason is not null)
@@ -87,18 +92,36 @@ else
                         Save changes
                     </button>
 
-                    <ConfirmButton Label="Withdraw this response"
-                                   Question="Withdraw this response? Any summary that quotes it loses the quote, and you cannot undo it."
-                                   Name="Intent" Value="withdraw" />
-
-                    <a class="push-end" href="@($"/topics/{Code}/respond")">Write a new response</a>
+                    @if (this.IsReplacing)
+                    {
+                        @* Withdrawing would remove the stored response, while the form shows the unsent one. *@
+                        <a href="@($"/topics/{Code}/respond")">Keep my earlier response</a>
+                    }
+                    else
+                    {
+                        <ConfirmButton Label="Withdraw this response"
+                                       Question="Withdraw this response? Any summary that quotes it loses the quote, and you cannot undo it."
+                                       Name="Intent" Value="withdraw" />
+                    }
                 }
             </div>
         </form>
 
+        @if (this.IsReplacing)
+        {
+            <section class="stack wide">
+                <h2>Your earlier response</h2>
+
+                <article class="panel stack wide">
+                    <p class="verbatim">@mEditing!.Current.Body</p>
+                    <Byline Author="@mEditing.Author" At="@mEditing.SubmittedAt" IsEdited="@mEditing.IsEdited" />
+                </article>
+            </section>
+        }
+
         @* Static SSR ends here, so the responder cookie is written while there is still a
            response to write it to. *@
-        <RespondFeed TopicId="@mTopic.Id" Code="@Code" ReactorToken="@mToken" EditingId="@mEditing?.Id"
+        <RespondFeed TopicId="@mTopic.Id" Code="@Code" ReactorToken="@mToken"
                      @rendermode="InteractiveServer" />
     </div>
 }

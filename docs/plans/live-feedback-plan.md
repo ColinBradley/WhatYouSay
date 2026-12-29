@@ -78,6 +78,8 @@ Before presenting, the owner starts the client, confirms the correct work/person
 
 ### Response ordering, identity and reactions
 
+This section's support for several contributions was later withdrawn, as [LF-3](#lf-3--multiple-contributions-and-disclosed-chronological-ordering) records.
+
 Support several contributions from the same browser, owned by the same existing topic cookie. An explicit edit targets one response; posting another question creates another response. Withdrawing one contribution must not clear the cookie and lose ownership of the others or reset reaction deduplication.
 
 Separate whether names are collected from whether timing/order is collected. New topics, including anonymous ones, can use newest-first ordering with a visible pre-submit notice. Anonymous means no name is requested or stored; a live display is not a promise to hide when an answer arrived. Preserve the legacy no-timing policy on existing anonymous topics, and do not reconstruct their historical order from row IDs or invent timestamps. Fix a topic's collection policy once feedback exists, as with identity today.
@@ -173,6 +175,8 @@ The current comment-to-own-response join assumes one response and would duplicat
 **Validation:** The same browser can post several questions and edit/withdraw only its own selected contribution. Its cookie and reactions survive withdrawing one response. Another browser cannot edit those responses. Comments remain single entries with several own responses. New anonymous responses have no author and sort newest first under the disclosed policy; legacy anonymous topics still collect no timing metadata. Editing does not move an old response to the top.
 
 **Finish when:** Participation feels like adding feedback throughout a session, while explicit editing still works.
+
+**Changed later:** A responder now has one response at a time on a topic, by the maintainer's decision on 2026-12-28. `SubmitAsync` refuses a second one, and the respond page opens the existing one for editing. Withdrawing it allows a new one. A unique index enforces the limit, and `FindOwnAsync` replaces `ListOwnAsync`. The notes below describe the original work.
 
 **Implementation notes:**
 
@@ -391,7 +395,7 @@ These do not block the plan. Resolve them before their work item starts and reco
 
 Do not reinterpret existing topics as publicly live or change their anonymity collection policy during migration. Enable the new workflow explicitly on an existing rehearsal topic, then use a fresh topic created with the presentation settings and participant notices. Keep reviewed/manual use available throughout.
 
-The workflow is complete when a presenter can set up their topic and account before a session, project the page, receive several responses per participant and live emoji feedback, and see summaries keep updating through sustained input without closing, freezing or republishing. Verify stopping/restarting a runner and reloading/reconnecting clients without losing accepted summaries, human contributions or ownership cookies.
+The workflow is complete when a presenter can set up their topic and account before a session, project the page, receive a response per participant and live emoji feedback, and see summaries keep updating through sustained input without closing, freezing or republishing. Verify stopping/restarting a runner and reloading/reconnecting clients without losing accepted summaries, human contributions or ownership cookies.
 
 Provider eligibility and limits still come from the presenter's plan and workplace configuration. The website has no shared provider account. Scale beyond one application process would require cross-instance notifications and a different SQLite/deployment assessment; that is not needed for the initial self-hosted event deployment unless the rehearsal measurements show otherwise.
 

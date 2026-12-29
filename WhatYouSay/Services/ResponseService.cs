@@ -16,7 +16,7 @@ public class ResponseService
 
     /// <summary>
     /// Stores a new response owned by <paramref name="responderToken"/>.
-    /// One token may own any number of responses on a topic, so pass the token from the
+    /// Refused while the token owns a live response on the topic, so pass the token from the
     /// responder's existing cookie where there is one. Only the token's hash is stored.
     /// </summary>
     public async Task<Response> SubmitAsync(
@@ -36,6 +36,25 @@ public class ResponseService
             throw new InvalidOperationException("This topic is no longer accepting responses.");
         }
 
+        var hash = Secrets.HashToken(responderToken);
+
+        // SQLite gives the write lock to one transaction at a time,
+        // so the later of two submissions sent together finds the earlier one and is refused.
+        // Without the lock, the unique index would make its save fail instead.
+        await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
+
+        var hasResponded = await mDb.Responses.AnyAsync(
+            r => r.TopicId == topic.Id && r.AuthTokenHash == hash && !r.IsDeleted,
+            cancellationToken);
+
+        if (hasResponded)
+        {
+            activity.RecordFailure("already_responded");
+
+            throw new InvalidOperationException(
+                "You have already responded to this topic. You can edit that response instead.");
+        }
+
         var response = new Response()
         {
             // Deliberately v4 and not CreateVersion7. A v7 Guid embeds a Unix timestamp,
@@ -44,13 +63,14 @@ public class ResponseService
             Id = Guid.NewGuid(),
             TopicId = topic.Id,
             Author = topic.IsAnonymous ? null : NullIfBlank(author),
-            AuthTokenHash = Secrets.HashToken(responderToken),
+            AuthTokenHash = hash,
         };
 
         response.Revise(body, Now(topic));
         mDb.Responses.Add(response);
 
         await mDb.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         WhatYouSayTelemetry.ResponseSubmitted(topic);
 
@@ -58,10 +78,10 @@ public class ResponseService
     }
 
     /// <summary>
-    /// The live responses that <paramref name="responderToken"/> owns on the topic, in the
-    /// topic's listing order. Each comes with its revisions loaded.
+    /// The live response that <paramref name="responderToken"/> owns on the topic, with its
+    /// revisions loaded. Null when there is none.
     /// </summary>
-    public async Task<IReadOnlyList<Response>> ListOwnAsync(
+    public async Task<Response?> FindOwnAsync(
         Topic topic,
         string responderToken,
         CancellationToken cancellationToken = default
@@ -71,32 +91,10 @@ public class ResponseService
 
         var hash = Secrets.HashToken(responderToken);
 
-        var query = mDb.Responses
-            .Include(r => r.Revisions)
-            .Where(r => r.TopicId == topic.Id && r.AuthTokenHash == hash && !r.IsDeleted);
-
-        return await InListingOrder(query, topic).ToListAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// One of the responder's own responses, with its revisions loaded. Returns null unless
-    /// the response is live, belongs to the topic and is owned by <paramref name="responderToken"/>.
-    /// </summary>
-    public async Task<Response?> FindOwnAsync(
-        Guid topicId,
-        Guid responseId,
-        string responderToken,
-        CancellationToken cancellationToken = default
-    )
-    {
-        using var activity = WhatYouSayTelemetry.Source.Start();
-
-        var hash = Secrets.HashToken(responderToken);
-
         return await mDb.Responses
             .Include(r => r.Revisions)
             .FirstOrDefaultAsync(
-                r => r.Id == responseId && r.TopicId == topicId && r.AuthTokenHash == hash && !r.IsDeleted,
+                r => r.TopicId == topic.Id && r.AuthTokenHash == hash && !r.IsDeleted,
                 cancellationToken);
     }
 
@@ -131,7 +129,7 @@ public class ResponseService
     }
 
     /// <summary>
-    /// Withdraws one response, leaving the responder's other responses as they were.
+    /// Withdraws a response. The responder can then submit another.
     /// Allowed on a closed topic too, so that people keep control of what they wrote.
     /// </summary>
     public async Task WithdrawAsync(

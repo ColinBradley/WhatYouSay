@@ -64,6 +64,15 @@ public class WhatYouSayContext : DbContext
 
             response.HasIndex(r => r.AuthTokenHash);
 
+            // Declared because the partial index below can't stand in for it.
+            response.HasIndex(r => r.TopicId);
+
+            // At most one live response per responder on a topic.
+            // A withdrawn one is left out, so its author can respond again.
+            response.HasIndex(r => new { r.TopicId, r.AuthTokenHash })
+                .IsUnique()
+                .HasFilter("\"IsDeleted\" = 0");
+
             response.HasOne(r => r.Topic)
                 .WithMany(s => s.Responses)
                 .HasForeignKey(r => r.TopicId)

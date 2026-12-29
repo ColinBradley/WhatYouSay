@@ -165,8 +165,6 @@ public class CommentService
             .ToListAsync(cancellationToken);
 
         // An admin reading an objection wants the commenter's own words beside it.
-        // The responses are read in a second query rather than joined, because a commenter
-        // may own several and a join would repeat the comment for each.
         var commenters = comments.Select(c => c.AuthorTokenHash).Distinct().ToList();
 
         var owned = await ResponseService.InListingOrder(
