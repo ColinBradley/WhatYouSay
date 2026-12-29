@@ -227,7 +227,7 @@ Keep existing reviewed endpoints usable. Old clients without revision IDs may co
 
 **Note from LF-4:** `ReactionService.TallyResponsesAsync` gives counts for every live response, but nothing in the summariser API reports them yet. A response reaction writes only a `ResponseReactions` row, so input-revision tracking has to move on those writes too.
 
-**Note from LF-3:** `/responses` lists newest first on timed topics, so a response arriving between pages shifts every later page by one. Each comment carries its commenter's response, with its id, as `commenterResponse`.
+**Note from LF-3:** `/responses` lists newest first on timed topics, so a response arriving between pages shifts every later page by one. A person can leave any number of comments. Each comment carries that person's one response to the topic, with its id, as `commenterResponse`.
 
 **Note from LF-2:** The existing endpoints already cite any live response's current revision, frozen or not. The existing `POST` already creates the live summary on a live topic, guarded by the unique index (`live_summary_exists`), and `PUT` takes `basedOnRevision`, required on the live summary. The live-write operation can reuse `Summary.Revision`, `IsLive` and those rejections. `GET /summaries/{id}/comments` still includes comments on archived nodes, with the node's text.
 
