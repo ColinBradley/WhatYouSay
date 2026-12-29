@@ -22,7 +22,7 @@ else
             <section id="@ResponsesSection" class="panel stack wide">
                 <h2>Responses</h2>
 
-                <form @onsubmit="SaveSettingsAsync" class="stack wide">
+                <form @onsubmit="SaveSettingsAsync" class="stack wide" data-unsaved="@(mSettings != mStoredSettings)">
                     <label class="check">
                         <input type="checkbox" id="accepting" @bind="mSettings.AcceptsResponses" />
 
@@ -70,7 +70,7 @@ else
                     the public can see. Saving changes a page that is already open.
                 </p>
 
-                <form @onsubmit="SavePresentationAsync" class="stack wide">
+                <form @onsubmit="SavePresentationAsync" class="stack wide" data-unsaved="@(mPresentation != mStoredPresentation)">
                     <label class="check">
                         <input type="checkbox" @bind="mPresentation.JoinPanel" />
                         QR code for joining
@@ -158,7 +158,7 @@ else
                     </p>
                 }
 
-                <form @onsubmit="SaveSummarySettingsAsync" class="stack wide">
+                <form @onsubmit="SaveSummarySettingsAsync" class="stack wide" data-unsaved="@(mSummary != mStoredSummary)">
                     <fieldset class="stack wide">
                         <legend>Updates from the summariser</legend>
 

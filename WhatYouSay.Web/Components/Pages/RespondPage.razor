@@ -24,7 +24,8 @@ else
             <div class="notice good banner flash" role="status">@saved</div>
         }
 
-        <form method="post" @formname="respond" @onsubmit="SubmitAsync" class="fields">
+        <form method="post" @formname="respond" @onsubmit="SubmitAsync" class="fields"
+              data-guards-work data-unsaved="@(mError is not null && !string.IsNullOrWhiteSpace(this.Body))">
             <AntiforgeryToken />
 
             @if (this.FormHeading() is { } heading)
