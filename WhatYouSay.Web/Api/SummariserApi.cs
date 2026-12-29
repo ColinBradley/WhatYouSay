@@ -289,7 +289,7 @@ public static class SummariserApi
                     {
                         Author = comment.Author,
                         Body = comment.Body,
-                        CommenterResponseIds = [.. comment.CommenterResponses.Select(r => r.ResponseId)],
+                        CommenterResponseId = comment.CommenterResponse?.ResponseId,
                     }),
                 ],
                 Children = [.. node.Children.Select(Node)],
@@ -570,14 +570,13 @@ public static class SummariserApi
                 NodeText = comment.NodeText,
                 Body = comment.Body,
                 Author = comment.Author,
-                CommenterResponses =
-                [
-                    .. comment.CommenterResponses.Select(response => new CommenterResponseInfo()
+                CommenterResponse = comment.CommenterResponse is { } response
+                    ? new CommenterResponseInfo()
                     {
                         ResponseId = response.ResponseId,
                         Body = response.Body,
-                    }),
-                ],
+                    }
+                    : null,
             }),
         ];
 

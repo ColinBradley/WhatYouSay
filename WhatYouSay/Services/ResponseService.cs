@@ -168,7 +168,7 @@ public class ResponseService
     /// A topic that records no timing orders by the random id alone, because insertion order
     /// would otherwise leak through the SQLite rowid.
     /// </summary>
-    internal static IOrderedQueryable<Response> InListingOrder(IQueryable<Response> query, Topic topic)
+    private static IOrderedQueryable<Response> InListingOrder(IQueryable<Response> query, Topic topic)
     {
         if (!topic.RecordsTiming)
         {

@@ -64,20 +64,12 @@
                 </button>
             </div>
 
-            @if (comment.CommenterResponses.Count > 0)
+            @if (comment.CommenterResponse is { } response)
             {
                 <details>
-                    <summary class="fine">
-                        What @(comment.Author ?? "they") wrote
-                        @(comment.CommenterResponses.Count == 1 ? null : $"({comment.CommenterResponses.Count} responses)")
-                    </summary>
+                    <summary class="fine">What @(comment.Author ?? "they") wrote</summary>
 
-                    <div class="stack">
-                        @foreach (var response in comment.CommenterResponses)
-                        {
-                            <p class="verbatim fine">@response.Body</p>
-                        }
-                    </div>
+                    <p class="verbatim fine">@response.Body</p>
                 </details>
             }
             else

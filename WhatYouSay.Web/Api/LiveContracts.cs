@@ -142,10 +142,10 @@ public record LiveComment
     public required string Body { get; init; }
 
     /// <summary>
-    /// The commenter's own live responses, by id. The comment concerns its node, not any one
-    /// of these responses.
+    /// The id of the commenter's own live response. Null when the commenter has none.
+    /// The comment concerns its node, not this response.
     /// </summary>
-    public required IReadOnlyList<Guid> CommenterResponseIds { get; init; }
+    public required Guid? CommenterResponseId { get; init; }
 }
 
 public record ModelBrief

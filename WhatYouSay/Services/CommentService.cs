@@ -5,7 +5,7 @@ using WhatYouSay.Telemetry;
 
 namespace WhatYouSay.Services;
 
-/// <summary>One comment, with the commenter's own responses to the topic.</summary>
+/// <summary>One comment, with the commenter's own response to the topic.</summary>
 public record NodeCommentView
 {
     public required int Id { get; init; }
@@ -23,13 +23,13 @@ public record NodeCommentView
     public required bool IsMine { get; init; }
 
     /// <summary>
-    /// The commenter's live responses to the topic, in the topic's listing order. Empty when
-    /// the commenter has none. A comment concerns its node, not any one of these responses.
+    /// The commenter's live response to the topic. Null when the commenter has none.
+    /// The comment concerns its node, not this response.
     /// </summary>
-    public required IReadOnlyList<CommenterResponse> CommenterResponses { get; init; }
+    public required CommenterResponse? CommenterResponse { get; init; }
 }
 
-/// <summary>The current wording of one response by the author of a comment.</summary>
+/// <summary>The current wording of a response by the author of a comment.</summary>
 public record CommenterResponse
 {
     public required Guid ResponseId { get; init; }
@@ -167,11 +167,10 @@ public class CommentService
         // An admin reading an objection wants the commenter's own words beside it.
         var commenters = comments.Select(c => c.AuthorTokenHash).Distinct().ToList();
 
-        var owned = await ResponseService.InListingOrder(
-                mDb.Responses.Where(r => r.TopicId == topic.Id
-                    && !r.IsDeleted
-                    && commenters.Contains(r.AuthTokenHash)),
-                topic)
+        var byCommenter = await mDb.Responses
+            .Where(r => r.TopicId == topic.Id
+                && !r.IsDeleted
+                && commenters.Contains(r.AuthTokenHash))
             .Select(r => new
             {
                 r.AuthTokenHash,
@@ -184,9 +183,7 @@ public class CommentService
                         .First(),
                 },
             })
-            .ToListAsync(cancellationToken);
-
-        var byCommenter = owned.ToLookup(o => o.AuthTokenHash, o => o.Response);
+            .ToDictionaryAsync(o => o.AuthTokenHash, o => o.Response, cancellationToken);
 
         return
         [
@@ -199,7 +196,7 @@ public class CommentService
                 Author = c.Author,
                 IsHidden = c.IsHidden,
                 IsMine = mineHash != null && c.AuthorTokenHash == mineHash,
-                CommenterResponses = [.. byCommenter[c.AuthorTokenHash]],
+                CommenterResponse = byCommenter.GetValueOrDefault(c.AuthorTokenHash),
             }),
         ];
     }

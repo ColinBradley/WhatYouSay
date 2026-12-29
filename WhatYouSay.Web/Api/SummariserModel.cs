@@ -13,7 +13,7 @@ public static class SummariserModel
     /// Raise it whenever the instructions, the schema or the snapshot's shape change. It is
     /// part of the snapshot's ETag, so a runner holding an older snapshot reads the new one.
     /// </summary>
-    public const int ContractVersion = 1;
+    public const int ContractVersion = 2;
 
     /// <summary>The system prompt for one generation. The snapshot's <c>input</c> is the user message.</summary>
     public const string Instructions =
@@ -33,7 +33,8 @@ public static class SummariserModel
                       has an id, a revision number, its current body and reaction counts.
           summary     The live summary as it stands, or null when there is none yet. Each
                       node has an id, the quotes it cites, reaction counts, and comments
-                      from readers. A comment lists the commenter's own responses by id.
+                      from readers. A comment names the commenter's own response by id,
+                      or null when they have none.
 
         THE ANSWER
 
