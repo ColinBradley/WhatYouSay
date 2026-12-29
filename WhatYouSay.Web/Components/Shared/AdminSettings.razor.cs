@@ -35,10 +35,10 @@ public partial class AdminSettings : IDisposable
     /// <summary>The presentation as the last load found it.</summary>
     private PresentationForm mStoredPresentation = new();
 
-    private GuidanceForm mGuidance = new();
+    private SummaryForm mSummary = new();
 
-    /// <summary>The guidance as the last load found it.</summary>
-    private GuidanceForm mStoredGuidance = new();
+    /// <summary>The summary settings as the last load found them.</summary>
+    private SummaryForm mStoredSummary = new();
 
     private string? mError;
 
@@ -46,8 +46,6 @@ public partial class AdminSettings : IDisposable
     private string? mErrorSection;
 
     private string? mNewToken;
-
-    private string? mPrompt;
 
     private string? mRunnerSetup;
 
@@ -106,11 +104,18 @@ public partial class AdminSettings : IDisposable
     private string SiteUrl =>
         this.Address.Resolve(string.Empty, this.Navigation.BaseUri).AbsoluteUri.TrimEnd('/');
 
+    /// <summary>
+    /// The prompt that carries the new token. Made afresh each time, because it also describes the
+    /// topic's settings, which can change while it is shown.
+    /// </summary>
+    private string? Prompt =>
+        mNewToken is null ? null : SummariserPrompt.For(mTopic!, this.SiteUrl, mNewToken);
+
     /// <summary>Why the presentation page cannot show responses, or null when it can.</summary>
     private string? PrivateReason =>
         mTopic!.AreResponsesPublic
             ? null
-            : "Responses are not public. Switch on \"Show the raw responses beside the summary\" first.";
+            : """Responses are not public. Switch on "Show the raw responses beside the summary" first.""";
 
     private string? PauseReason =>
         (this.IsLive, mLiveSummary) switch
@@ -152,10 +157,9 @@ public partial class AdminSettings : IDisposable
             StoredSettings = mStoredSettings,
             Presentation = mPresentation,
             StoredPresentation = mStoredPresentation,
-            Guidance = mGuidance,
-            StoredGuidance = mStoredGuidance,
+            Summary = mSummary,
+            StoredSummary = mStoredSummary,
             NewToken = mNewToken,
-            Prompt = mPrompt,
         });
 
         return Task.CompletedTask;
@@ -169,10 +173,9 @@ public partial class AdminSettings : IDisposable
             mStoredSettings = unsaved.StoredSettings;
             mPresentation = unsaved.Presentation;
             mStoredPresentation = unsaved.StoredPresentation;
-            mGuidance = unsaved.Guidance;
-            mStoredGuidance = unsaved.StoredGuidance;
+            mSummary = unsaved.Summary;
+            mStoredSummary = unsaved.StoredSummary;
             mNewToken = unsaved.NewToken;
-            mPrompt = unsaved.Prompt;
         }
     }
 
@@ -223,15 +226,15 @@ public partial class AdminSettings : IDisposable
     {
         var settings = SettingsForm.From(topic);
         var presentation = PresentationForm.From(topic);
-        var guidance = GuidanceForm.From(topic);
+        var summary = SummaryForm.From(topic, this.IsPaused);
 
         mSettings = mSettings.Rebase(mStoredSettings, settings);
         mPresentation = mPresentation.Rebase(mStoredPresentation, presentation);
-        mGuidance = mGuidance.Rebase(mStoredGuidance, guidance);
+        mSummary = mSummary.Rebase(mStoredSummary, summary);
 
         mStoredSettings = settings;
         mStoredPresentation = presentation;
-        mStoredGuidance = guidance;
+        mStoredSummary = summary;
 
         if (!mCanChangeIdentityAndTiming)
         {
@@ -246,23 +249,12 @@ public partial class AdminSettings : IDisposable
             mPresentation.Responses = presentation.Responses;
             mPresentation.Highlight = presentation.Highlight;
         }
-    }
 
-    private Task SetAcceptingAsync(bool accepting)
-    {
-        return this.RunAsync(ResponsesSection, (admin, topic) => admin.SetAcceptingResponsesAsync(topic, accepting));
-    }
-
-    private Task SetPausedAsync(bool paused)
-    {
-        return mLiveSummary is { } live
-            ? this.RunAsync(SummarySection, (admin, topic) => admin.SetAgentEditableAsync(topic, live.Id, !paused))
-            : Task.CompletedTask;
-    }
-
-    private Task SetPolicyAsync(SummaryPolicy policy)
-    {
-        return this.RunAsync(SummarySection, (admin, topic) => admin.SetSummaryPolicyAsync(topic, policy));
+        if (this.PauseReason is not null)
+        {
+            // Likewise, the form disables pausing now.
+            mSummary.IsPaused = summary.IsPaused;
+        }
     }
 
     private async Task SaveSettingsAsync()
@@ -273,10 +265,11 @@ public partial class AdminSettings : IDisposable
 
             await admin.UpdateSettingsAsync(
                 topic,
-                saving.IsPubliclyListed,
-                saving.AreResponsesPublic,
-                saving.Identity,
-                saving.RecordsTiming);
+                isAcceptingResponses: saving.AcceptsResponses,
+                isPubliclyListed: saving.IsPubliclyListed,
+                areResponsesPublic: saving.AreResponsesPublic,
+                identity: saving.Identity,
+                recordsTiming: saving.RecordsTiming);
 
             // Stored now, so the next load takes the stored values instead of seeing unsaved changes.
             mStoredSettings = saving;
@@ -310,22 +303,24 @@ public partial class AdminSettings : IDisposable
         }
     }
 
-    private async Task SaveGuidanceAsync()
+    private async Task SaveSummarySettingsAsync()
     {
         if (await this.RunAsync(SummarySection, async (admin, topic) =>
         {
-            var saving = mGuidance with { };
+            var saving = mSummary with { };
 
-            await admin.UpdateGuidanceAsync(
+            await admin.UpdateSummarySettingsAsync(
                 topic,
-                saving.ExpectedFeedback,
-                saving.SummarisingInstructions,
-                saving.LengthTarget);
+                saving.Policy,
+                saving.IsPaused,
+                expectedFeedback: saving.ExpectedFeedback,
+                summarisingInstructions: saving.SummarisingInstructions,
+                summaryLengthTarget: saving.LengthTarget);
 
-            mStoredGuidance = saving;
+            mStoredSummary = saving;
         }))
         {
-            mToast?.Show("Guidance saved.");
+            mToast?.Show("Summary settings saved.");
         }
     }
 
@@ -334,7 +329,6 @@ public partial class AdminSettings : IDisposable
         await this.RunAsync(ConnectSection, async (admin, topic) =>
         {
             mNewToken = await admin.RegenerateSummariserTokenAsync(topic);
-            mPrompt = SummariserPrompt.For(topic, this.SiteUrl, mNewToken);
         });
     }
 
@@ -353,6 +347,8 @@ public partial class AdminSettings : IDisposable
             var topic = await this.RequireTopicAsync(scope.ServiceProvider);
 
             // A form saves every field in it, so this stops it undoing a change that no load has shown yet.
+            mTopic = topic;
+            mLiveSummary = await scope.ServiceProvider.GetRequiredService<SummaryService>().FindLiveAsync(topic.Id);
             this.TakeForms(topic);
 
             await action(scope.ServiceProvider.GetRequiredService<TopicAdminService>(), topic);

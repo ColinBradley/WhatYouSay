@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using WhatYouSay.Data;
+using WhatYouSay.Services;
 
 namespace WhatYouSay.Tests;
 
@@ -69,6 +70,17 @@ public abstract class DatabaseTest : IDisposable
             CreatedAt = DateTimeOffset.UtcNow,
         };
     }
+
+    /// <summary>Opens or closes a topic, leaving its other settings as they are.</summary>
+    protected Task SetAcceptingAsync(Topic topic, bool accepting) =>
+        new TopicAdminService(mDb).UpdateSettingsAsync(
+            topic,
+            isAcceptingResponses: accepting,
+            isPubliclyListed: topic.IsPubliclyListed,
+            areResponsesPublic: topic.AreResponsesPublic,
+            identity: topic.ResponseIdentity,
+            recordsTiming: topic.RecordsTiming,
+            this.Cancellation);
 
     /// <summary>Gives a response built in a test its first wording, as submitting would.</summary>
     protected static Response Revised(Response response, string body, DateTimeOffset? at = null)
