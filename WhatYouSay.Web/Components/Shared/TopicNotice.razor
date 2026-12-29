@@ -10,7 +10,7 @@
             </span>
         </div>
     }
-    else if (this.View.Own.Count == 0)
+    else if (this.View.Own is null)
     {
         <div class="notice accent">
             You haven&rsquo;t responded yet. <a href="@this.RespondPath">Add your response</a> while this topic is open.
@@ -19,14 +19,7 @@
     else
     {
         <div class="notice good">
-            @if (this.View.Own is [var only])
-            {
-                <text>Your response has been recorded. You can <a href="@($"{this.RespondPath}?edit={only.Id}")">edit it</a> until this topic closes.</text>
-            }
-            else
-            {
-                <text>Your responses have been recorded. You can <a href="@this.RespondPath">edit them</a> until this topic closes.</text>
-            }
+            Your response has been recorded. You can <a href="@this.RespondPath">edit it</a> until this topic closes.
         </div>
     }
 }

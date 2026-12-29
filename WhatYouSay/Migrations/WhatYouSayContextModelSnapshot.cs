@@ -15,7 +15,7 @@ partial class WhatYouSayContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228151359_RemoveFreezing";
+    public override string LastMigrationId => "20261229134810_OneResponsePerResponder";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -122,6 +122,10 @@ partial class WhatYouSayContextModelSnapshot : ModelSnapshot
                 b.HasIndex("AuthTokenHash");
 
                 b.HasIndex("TopicId");
+
+                b.HasIndex("TopicId", "AuthTokenHash")
+                    .IsUnique()
+                    .HasFilter("\"IsDeleted\" = 0");
 
                 b.ToTable("Responses", t =>
                     {

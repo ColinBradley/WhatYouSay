@@ -9,10 +9,6 @@ public partial class Byline
     [Parameter]
     public string? Author { get; set; }
 
-    /// <summary>False in a list of the reader's own responses, where the name would only repeat.</summary>
-    [Parameter]
-    public bool ShowsAuthor { get; set; } = true;
-
     /// <summary>Null when the topic records no timing.</summary>
     [Parameter]
     public DateTimeOffset? At { get; set; }

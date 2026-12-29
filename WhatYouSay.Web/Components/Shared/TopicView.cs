@@ -21,10 +21,10 @@ public sealed record TopicView
     public IReadOnlyList<Response> Responses { get; init; } = [];
 
     /// <summary>
-    /// The viewer's own live responses, in listing order, whether the topic's responses are
-    /// public or not. Empty unless the feed was asked for them.
+    /// The viewer's own live response, whether the topic's responses are public or not.
+    /// Null when there is none, or when the feed wasn't asked for it.
     /// </summary>
-    public IReadOnlyList<Response> Own { get; init; } = [];
+    public Response? Own { get; init; }
 
     /// <summary>
     /// The references in the summary on show, by response, so each response can find the ones

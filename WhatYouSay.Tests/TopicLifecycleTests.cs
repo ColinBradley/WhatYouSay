@@ -15,7 +15,7 @@ public class TopicLifecycleTests : DatabaseTest
 
         var (topic, token) = await this.OpenTopicAsync();
         var responses = new ResponseService(mDb);
-        var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
+        var own = (await responses.FindOwnAsync(topic, token, this.Cancellation))!;
         var original = own.Current.Body;
 
         await this.SetAcceptingAsync(topic, false);
@@ -41,7 +41,7 @@ public class TopicLifecycleTests : DatabaseTest
 
         await this.SetAcceptingAsync(topic, false);
 
-        var own = (await responses.ListOwnAsync(topic, token, this.Cancellation)).Single();
+        var own = (await responses.FindOwnAsync(topic, token, this.Cancellation))!;
 
         await responses.WithdrawAsync(topic, own, this.Cancellation);
 

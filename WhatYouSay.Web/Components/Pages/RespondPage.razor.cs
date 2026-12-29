@@ -67,13 +67,6 @@ public partial class RespondPage
     [SupplyParameterFromQuery(Name = "saved")]
     public string? Saved { get; set; }
 
-    /// <summary>
-    /// The id of the response to open for editing. A string rather than a Guid, so a mangled
-    /// link reaches the page and is reported there instead of failing to bind.
-    /// </summary>
-    [SupplyParameterFromQuery(Name = "edit")]
-    public string? Edit { get; set; }
-
     protected override async Task OnInitializedAsync()
     {
         mTopic = await this.Topics.FindByCodeAsync(this.Code);
@@ -98,27 +91,19 @@ public partial class RespondPage
         mToken = ResponderCookie.Read(this.HttpContext, mTopic.Id) ?? Secrets.NewToken();
         ResponderCookie.Write(this.HttpContext, mTopic.Id, mToken);
 
-        // A post names its response in a form field. A link to edit names it in the query
-        // string, because an older topic may hold several responses from one browser.
-        var selected = this.ResponseId ?? (Guid.TryParse(this.Edit, out var id) ? id : null);
-
-        if (selected is { } responseId)
-        {
-            mEditing = await this.Responses.FindOwnAsync(mTopic.Id, responseId, mToken);
-        }
+        var own = await this.Responses.FindOwnAsync(mTopic, mToken);
 
         if (HttpMethods.IsGet(this.HttpContext.Request.Method))
         {
-            if (this.Edit is not null && mEditing is null)
-            {
-                mError = NotYours;
-            }
-
-            // A post never falls back, because it would then save over a response it didn't name.
-            mEditing ??= (await this.Responses.ListOwnAsync(mTopic, mToken)).FirstOrDefault();
-
-            this.Body = mEditing?.Current.Body;
-            this.Author = mEditing?.Author;
+            mEditing = own;
+            this.Body = own?.Current.Body;
+            this.Author = own?.Author;
+        }
+        else if (own?.Id == this.ResponseId)
+        {
+            // The post may come from a page that is out of date, about a response since withdrawn.
+            // It must not change the response that took its place.
+            mEditing = own;
         }
 
         mLockedReason = (mTopic.IsAcceptingResponses, mEditing) switch
@@ -172,9 +157,7 @@ public partial class RespondPage
         }
         catch (InvalidOperationException) when (topic.IsAcceptingResponses)
         {
-            // Older topics can hold several responses from one browser. Only a sole response
-            // is clearly the one to replace.
-            if (await this.Responses.ListOwnAsync(topic, mToken) is not [var existing])
+            if (await this.Responses.FindOwnAsync(topic, mToken) is not { } existing)
             {
                 throw;
             }
@@ -218,7 +201,7 @@ public partial class RespondPage
 
         await this.Responses.EditAsync(topic, mEditing, this.Body!, this.Author);
 
-        this.Reload(topic, "edited", mEditing.Id);
+        this.Reload(topic, "edited");
     }
 
     private async Task WithdrawAsync(Topic topic)
@@ -238,15 +221,11 @@ public partial class RespondPage
     /// <summary>
     /// Publishes a saved change, then redirects to show its outcome. The outcome travels in the
     /// query string because the post redirects, which is what stops a refresh resubmitting it.
-    /// The page then opens the response that <paramref name="edited"/> names, or the responder's
-    /// newest when it is null.
     /// </summary>
-    private void Reload(Topic topic, string outcome, Guid? edited = null)
+    private void Reload(Topic topic, string outcome)
     {
         this.Live.Publish(topic.Id);
-        var opened = edited is null ? null : $"&edit={edited}";
-
-        this.Navigation.NavigateTo($"/topics/{this.Code}/respond?saved={outcome}{opened}");
+        this.Navigation.NavigateTo($"/topics/{this.Code}/respond?saved={outcome}");
     }
 
     private bool Validate(Topic topic)

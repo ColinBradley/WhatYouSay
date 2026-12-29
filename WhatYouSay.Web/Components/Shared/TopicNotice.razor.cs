@@ -5,7 +5,7 @@ namespace WhatYouSay.Web.Components.Shared;
 /// <summary>
 /// Tells the topic page's viewer what to do next, or what the topic is waiting for.
 /// Renders nothing once the topic has closed and has a summary.
-/// Sits inside a <see cref="TopicFeed"/> that loads the viewer's own responses.
+/// Sits inside a <see cref="TopicFeed"/> that loads the viewer's own response.
 /// </summary>
 public partial class TopicNotice
 {

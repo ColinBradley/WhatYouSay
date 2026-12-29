@@ -176,7 +176,7 @@ The current comment-to-own-response join assumes one response and would duplicat
 
 **Finish when:** Participation feels like adding feedback throughout a session, while explicit editing still works.
 
-**Changed later:** A responder now has one response at a time on a topic, by the maintainer's decision on 2026-12-28. `SubmitAsync` refuses a second one, and the respond page opens the existing one for editing. Withdrawing it allows a new one. Topics that already hold several from one responder keep them, and each stays editable. The notes below describe the original work.
+**Changed later:** A responder now has one response at a time on a topic, by the maintainer's decision on 2026-12-28. `SubmitAsync` refuses a second one, and the respond page opens the existing one for editing. Withdrawing it allows a new one. A unique index enforces the limit, and `FindOwnAsync` replaces `ListOwnAsync`. The notes below describe the original work.
 
 **Implementation notes:**
 

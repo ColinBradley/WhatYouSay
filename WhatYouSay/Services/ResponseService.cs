@@ -39,7 +39,8 @@ public class ResponseService
         var hash = Secrets.HashToken(responderToken);
 
         // SQLite gives the write lock to one transaction at a time,
-        // so two submissions sent together can't both find that there is no response yet.
+        // so the later of two submissions sent together finds the earlier one and is refused.
+        // Without the lock, the unique index would make its save fail instead.
         await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
 
         var hasResponded = await mDb.Responses.AnyAsync(
@@ -77,11 +78,10 @@ public class ResponseService
     }
 
     /// <summary>
-    /// The live responses that <paramref name="responderToken"/> owns on the topic, in the
-    /// topic's listing order. Each comes with its revisions loaded.
-    /// There is more than one only on a topic from before responders were limited to one.
+    /// The live response that <paramref name="responderToken"/> owns on the topic, with its
+    /// revisions loaded. Null when there is none.
     /// </summary>
-    public async Task<IReadOnlyList<Response>> ListOwnAsync(
+    public async Task<Response?> FindOwnAsync(
         Topic topic,
         string responderToken,
         CancellationToken cancellationToken = default
@@ -91,32 +91,10 @@ public class ResponseService
 
         var hash = Secrets.HashToken(responderToken);
 
-        var query = mDb.Responses
-            .Include(r => r.Revisions)
-            .Where(r => r.TopicId == topic.Id && r.AuthTokenHash == hash && !r.IsDeleted);
-
-        return await InListingOrder(query, topic).ToListAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// One of the responder's own responses, with its revisions loaded. Returns null unless
-    /// the response is live, belongs to the topic and is owned by <paramref name="responderToken"/>.
-    /// </summary>
-    public async Task<Response?> FindOwnAsync(
-        Guid topicId,
-        Guid responseId,
-        string responderToken,
-        CancellationToken cancellationToken = default
-    )
-    {
-        using var activity = WhatYouSayTelemetry.Source.Start();
-
-        var hash = Secrets.HashToken(responderToken);
-
         return await mDb.Responses
             .Include(r => r.Revisions)
             .FirstOrDefaultAsync(
-                r => r.Id == responseId && r.TopicId == topicId && r.AuthTokenHash == hash && !r.IsDeleted,
+                r => r.TopicId == topic.Id && r.AuthTokenHash == hash && !r.IsDeleted,
                 cancellationToken);
     }
 
@@ -151,7 +129,7 @@ public class ResponseService
     }
 
     /// <summary>
-    /// Withdraws one response, leaving the responder's other responses as they were.
+    /// Withdraws a response. The responder can then submit another.
     /// Allowed on a closed topic too, so that people keep control of what they wrote.
     /// </summary>
     public async Task WithdrawAsync(

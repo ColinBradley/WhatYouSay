@@ -56,7 +56,7 @@ public partial class TopicFeed : IDisposable
     [Parameter]
     public bool IncludesSummary { get; set; } = true;
 
-    /// <summary>Whether to load the viewer's own responses into <see cref="TopicView.Own"/>.</summary>
+    /// <summary>Whether to load the viewer's own response into <see cref="TopicView.Own"/>.</summary>
     [Parameter]
     public bool IncludesOwn { get; set; }
 
@@ -232,11 +232,11 @@ public partial class TopicFeed : IDisposable
         {
             view = view with
             {
-                Own = await responses.ListOwnAsync(topic, this.ReactorToken),
+                Own = await responses.FindOwnAsync(topic, this.ReactorToken),
             };
         }
 
-        if (view.Responses.Count > 0 || view.Own.Count > 0)
+        if (view.Responses.Count > 0)
         {
             view = view with
             {

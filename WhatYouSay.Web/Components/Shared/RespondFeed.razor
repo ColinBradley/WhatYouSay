@@ -1,42 +1,5 @@
 <TopicFeed TopicId="@this.TopicId" Code="@this.Code" ReactorToken="@this.ReactorToken"
-           IncludesSummary="false" IncludesOwn="true" Context="view">
-    @* The form already shows the only response most people have. *@
-    @if (view.Own.Any(response => response.Id != this.EditingId))
-    {
-        <section class="stack wide">
-            <h2>Your responses</h2>
-
-            <div class="panels">
-                @foreach (var response in view.Own)
-                {
-                    var blocked = this.OpenBlockedReason(response);
-
-                    // The form only lets a response be withdrawn once the topic has closed.
-                    var action = view.Topic.IsAcceptingResponses ? "Edit" : "Withdraw";
-
-                    <article @key="response.Id" class="panel stack wide">
-                        <p class="verbatim">@response.Current.Body</p>
-
-                        <ReactionCounts Tally="@view.TallyFor(response)" />
-
-                        <div class="controls">
-                            <Byline ShowsAuthor="false" At="@response.SubmittedAt" IsEdited="@response.IsEdited" />
-
-                            @if (blocked is null)
-                            {
-                                <a class="push-end" href="@($"/topics/{this.Code}/respond?edit={response.Id}")">@action</a>
-                            }
-                            else
-                            {
-                                <button class="bare push-end" type="button" disabled title="@blocked">@action</button>
-                            }
-                        </div>
-                    </article>
-                }
-            </div>
-        </section>
-    }
-
+           IncludesSummary="false" Context="view">
     @if (view.ResponsesArePublic)
     {
         <ResponsePane />
