@@ -64,6 +64,29 @@ public class EscapedQuoteAnalyzerTests
         Assert.HasCount(1, flagged);
     }
 
+    [TestMethod]
+    [DataRow("""
+        "say hi;
+        """, DisplayName = "no closing quote")]
+    [DataRow("""
+        "say \"hi\";
+        """, DisplayName = "only escaped quotes")]
+    [DataRow("""
+        $"say \"{1}\";
+        """, DisplayName = "interpolated")]
+    [DataRow("""
+        @"say ""hi;
+        """, DisplayName = "verbatim")]
+    public async Task Ignores_a_string_that_is_still_being_typed(string rest)
+    {
+        var flagged = await AnalyzerRunner.FlaggedInUnfinishedAsync(
+            new EscapedQuoteAnalyzer(),
+            $$"""class Subject { object Value = {{rest}}""",
+            this.TestContext.CancellationToken);
+
+        Assert.IsEmpty(flagged);
+    }
+
     private Task<IReadOnlyList<string>> FlaggedAsync(string member)
     {
         return AnalyzerRunner.FlaggedAsync(

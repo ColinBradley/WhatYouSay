@@ -43,6 +43,12 @@ public sealed class EscapedQuoteAnalyzer : DiagnosticAnalyzer
     {
         var token = ((LiteralExpressionSyntax)context.Node).Token;
 
+        // While someone is typing a string, its closing quote can be missing.
+        if (token.ContainsDiagnostics)
+        {
+            return;
+        }
+
         if (!token.IsKind(SyntaxKind.StringLiteralToken) && !token.IsKind(SyntaxKind.Utf8StringLiteralToken))
         {
             return;
@@ -57,6 +63,12 @@ public sealed class EscapedQuoteAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeInterpolated(SyntaxNodeAnalysisContext context)
     {
         var node = (InterpolatedStringExpressionSyntax)context.Node;
+
+        if (node.ContainsDiagnostics)
+        {
+            return;
+        }
+
         var isVerbatim = node.StringStartToken.IsKind(SyntaxKind.InterpolatedVerbatimStringStartToken);
 
         if (!isVerbatim && !node.StringStartToken.IsKind(SyntaxKind.InterpolatedStringStartToken))
