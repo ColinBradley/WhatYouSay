@@ -74,14 +74,28 @@ public class TopicLifecycleTests : DatabaseTest
         mDb.Topics.Add(topic);
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        await this.Admin().UpdateSettingsAsync(topic, true, false, false, ResponseIdentity.Anonymous, true, this.Cancellation);
+        await this.Admin().UpdateSettingsAsync(
+            topic,
+            isAcceptingResponses: true,
+            isPubliclyListed: false,
+            areResponsesPublic: false,
+            identity: ResponseIdentity.Anonymous,
+            recordsTiming: true,
+            this.Cancellation);
 
         Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
 
         await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "Said in confidence", null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => this.Admin().UpdateSettingsAsync(topic, true, false, false, ResponseIdentity.Required, true, this.Cancellation));
+            () => this.Admin().UpdateSettingsAsync(
+                topic,
+                isAcceptingResponses: true,
+                isPubliclyListed: false,
+                areResponsesPublic: false,
+                identity: ResponseIdentity.Required,
+                recordsTiming: true,
+                this.Cancellation));
 
         Assert.AreEqual(ResponseIdentity.Anonymous, topic.ResponseIdentity);
     }

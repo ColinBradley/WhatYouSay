@@ -94,7 +94,7 @@ public partial class AdminSummariesPage
 
         return mTopic?.SummaryPolicy == SummaryPolicy.Live
             ? null
-            : "Review is on, so there is no live summary. Choose \"Publish updates live\" on the admin page first.";
+            : """Review is on, so there is no live summary. Choose "Publish updates live" on the admin page first.""";
     }
 
     /// <summary>What to ask before deleting a summary. Says so when readers would lose it.</summary>

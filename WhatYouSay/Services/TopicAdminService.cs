@@ -346,7 +346,11 @@ public class TopicAdminService
         await using var transaction = await mDb.Database.BeginTransactionAsync(cancellationToken);
 
         await this.UpdateGuidanceAsync(
-            topic, expectedFeedback, summarisingInstructions, summaryLengthTarget, cancellationToken);
+            topic,
+            expectedFeedback: expectedFeedback,
+            summarisingInstructions: summarisingInstructions,
+            summaryLengthTarget: summaryLengthTarget,
+            cancellationToken);
 
         await this.SetSummaryPolicyAsync(topic, policy, cancellationToken);
 
