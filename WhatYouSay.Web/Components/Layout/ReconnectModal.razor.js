@@ -8,6 +8,9 @@ retryButton.addEventListener("click", retry);
 const resumeButton = document.getElementById("components-resume-button");
 resumeButton.addEventListener("click", resume);
 
+const updatesStopped = document.getElementById("updates-stopped");
+updatesStopped.querySelector("button").addEventListener("click", () => location.reload());
+
 function handleReconnectStateChanged(event) {
     if (event.detail.state === "show") {
         reconnectModal.showModal();
@@ -16,7 +19,7 @@ function handleReconnectStateChanged(event) {
     } else if (event.detail.state === "failed") {
         document.addEventListener("visibilitychange", retryWhenDocumentBecomesVisible);
     } else if (event.detail.state === "rejected") {
-        location.reload();
+        reload();
     }
 }
 
@@ -34,7 +37,7 @@ async function retry() {
             // We'll reload the page so the user can continue using the app as quickly as possible.
             const resumeSuccessful = await Blazor.resumeCircuit();
             if (!resumeSuccessful) {
-                location.reload();
+                reload();
             } else {
                 reconnectModal.close();
             }
@@ -49,7 +52,7 @@ async function resume() {
     try {
         const successful = await Blazor.resumeCircuit();
         if (!successful) {
-            location.reload();
+            reload();
         }
     } catch {
         reconnectModal.classList.replace("components-reconnect-paused", "components-reconnect-resume-failed");
@@ -60,4 +63,34 @@ async function retryWhenDocumentBecomesVisible() {
     if (document.visibilityState === "visible") {
         await retry();
     }
+}
+
+// Closes the dialog first, because someone with unsaved work may choose to stay on the page.
+function reload() {
+    reconnectModal.close();
+    reconnectModal.removeAttribute("class");
+    loadPagesInFull();
+
+    addEventListener("beforeunload", (event) => {
+        if (event.defaultPrevented) {
+            // Still running a moment later means that they stayed. The page can't reconnect any more.
+            setTimeout(() => updatesStopped.hidden = false, 500);
+        }
+    }, { once: true });
+
+    location.reload();
+}
+
+// Blazor changes pages without a full load, so nothing interactive on the next one would start either.
+function loadPagesInFull() {
+    const { pathname, search } = location;
+
+    document.body.setAttribute("data-disconnected", "");
+    document.body.setAttribute("data-enhance-nav", "false");
+
+    addEventListener("popstate", () => {
+        if (location.pathname !== pathname || location.search !== search) {
+            location.reload();
+        }
+    });
 }
