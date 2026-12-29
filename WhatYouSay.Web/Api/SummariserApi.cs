@@ -72,7 +72,7 @@ public static class SummariserApi
         activity.RecordFailure(reason);
         WebTelemetry.RequestRefused(reason);
 
-        return Refuse(refusal, code, session.ScopedCode);
+        return Refuse(refusal, code: code, scopedCode: session.ScopedCode);
     }
 
     private static string Reason(SummariserRefusal refusal) =>
@@ -123,7 +123,7 @@ public static class SummariserApi
         WebTelemetry.BriefingServed(topic);
 
         return TypedResults.Text(
-            SummariserBriefing.For(topic, baseUrl, counts.Responses, counts.Summaries, live?.Id)
+            SummariserBriefing.For(topic, baseUrl, responseCount: counts.Responses, summaryCount: counts.Summaries, live?.Id)
         );
     }
 
@@ -174,7 +174,9 @@ public static class SummariserApi
 
         var read = await inputs.ReadAsync(topic, KnownVersions(http.Request), cancellationToken);
 
-        http.Response.Headers.ETag = $"\"{ETagPrefix}{read.Version}\"";
+        http.Response.Headers.ETag = $"""
+            "{ETagPrefix}{read.Version}"
+            """;
 
         if (read.Input is not { } input)
         {
@@ -195,7 +197,7 @@ public static class SummariserApi
     /// <summary>The versions named by the request's If-None-Match, ignoring tags this API did not issue.</summary>
     private static List<string> KnownVersions(HttpRequest request)
     {
-        var prefix = $"\"{ETagPrefix}";
+        var prefix = '"' + ETagPrefix;
 
         return
         [
@@ -751,12 +753,12 @@ public static class SummariserApi
             var draft = await request.ReadFromJsonAsync<SummaryDraft>(cancellationToken);
 
             return draft is null
-                ? (null, Malformed("/", "The request body was empty. Send the whole summary."))
+                ? (null, Malformed(path: "/", message: "The request body was empty. Send the whole summary."))
                 : (draft, null);
         }
         catch (JsonException failure)
         {
-            return (null, Malformed(Pointer(failure.Path), Explain(failure.Message)));
+            return (null, Malformed(path: Pointer(failure.Path), message: Explain(failure.Message)));
         }
     }
 

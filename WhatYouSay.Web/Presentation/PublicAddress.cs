@@ -38,7 +38,7 @@ public sealed record PublicAddress
             || url.Fragment.Length > 0)
         {
             throw new InvalidOperationException(
-                $"{SettingName} must be an absolute http or https address with no query, such as https://feedback.example.com. It is \"{value}\".");
+                $"""{SettingName} must be an absolute http or https address with no query, such as https://feedback.example.com. It is "{value}".""");
         }
 
         return new PublicAddress()

@@ -18,12 +18,14 @@ Guidance that only applies to one part of the tree lives beside it, and is loade
 | `WhatYouSay` | Entities, `WhatYouSayContext`, migrations, `Auth`, seed data |
 | `WhatYouSay.Web` | Blazor Server front end and the summariser REST API |
 | `WhatYouSay.Tests` | References `WhatYouSay` only, never the web project |
+| `WhatYouSay.Analyzers` | The repository's own code style rules, as Roslyn analyzers. `Directory.Build.props` applies them to the other projects and to the file-based apps. |
+| `WhatYouSay.Analyzers.Tests` | Runs the analyzers over small pieces of source |
 | `runner` | `runner.cs`, the presenter's live summary runner: a .NET 10 file-based app with no package references, which the web project embeds and serves at `/runner.cs`. Not in the solution, so check it with `dotnet build runner/runner.cs`. It must also build outside the repo. |
 | `ux-testing` | Scenarios and personas for testing the site, and `session-log.cs`, the file-based app that agents log with. Not in the solution, so check it with `dotnet build ux-testing/session-log.cs`. |
 
 ## Code style
 
-`.editorconfig` enforces the mechanical parts as build errors via `EnforceCodeStyleInBuild`.
+`.editorconfig` enforces the mechanical parts as build errors via `EnforceCodeStyleInBuild`, and `WhatYouSay.Analyzers` adds rules that no existing analyzer covers.
 
 - Blank line between every property.
 - Prefix instance members with `this.` — but not fields.
@@ -34,8 +36,6 @@ Guidance that only applies to one part of the tree lives beside it, and is loade
 - An expression body always starts on the line after the `=>`. No exceptions.
 - A wrapped parameter list closes on its own line, at the declaration's indent.
 - Object initializers keep the constructor parentheses: `new Thing() { ... }`, never `new Thing { ... }`.
-- Name the arguments in a call that passes several of the same type: `Save(topic, isOpen: true, isListed: false)`.
-- A string that contains quotes is a raw string, `"""Choose "Save" first."""`, rather than one with escapes.
 - Trailing commas everywhere they are legal: object, collection and array initializers, collection expressions, switch expressions, enums.
 - Prefer `required` properties with `init` over constructor parameters, including on records. Positional records get miswired silently when several parameters share a type.
 - Favour immutable types wherever they fit: `record` for data, `init` over `set`, `readonly` fields, `ImmutableArray<T>` or `FrozenSet<T>` for static tables, `IReadOnlyList<T>` on anything a caller should not mutate. EF entities and Blazor `[SupplyParameterFromForm]` / `[Inject]` properties are the exceptions — both need settable properties.

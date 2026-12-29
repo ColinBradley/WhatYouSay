@@ -124,14 +124,14 @@ public class SummaryService
 
         if (replacing is not null && summary is null)
         {
-            throw this.Reject(topic, "unknown_summary", "/", $"No summary {replacing} on this topic.");
+            throw this.Reject(topic, reason: "unknown_summary", path: "/", message: $"No summary {replacing} on this topic.");
         }
 
         var live = summary is null
             && topic.SummaryPolicy == SummaryPolicy.Live
             && !await mDb.Summaries.AnyAsync(s => s.TopicId == topic.Id && s.IsLive, cancellationToken);
 
-        return await this.SaveAsync(topic, draft, createdBy, summary, live, false, cancellationToken);
+        return await this.SaveAsync(topic, draft, createdBy, summary, live: live, requireNamedRevisions: false, cancellationToken);
     }
 
     /// <summary>
@@ -157,9 +157,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "summaries_reviewed",
-                "/",
-                "This topic has review switched on, so it has no live summary and nothing was "
+                reason: "summaries_reviewed",
+                path: "/",
+                message: "This topic has review switched on, so it has no live summary and nothing was "
                 + "saved. Write a draft for the admin to review instead.");
         }
 
@@ -167,9 +167,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "input_revision_required",
-                "/inputRevision",
-                "A live write says which input it was generated from. Send the inputRevision of "
+                reason: "input_revision_required",
+                path: "/inputRevision",
+                message: "A live write says which input it was generated from. Send the inputRevision of "
                 + "the snapshot you read.");
         }
 
@@ -180,9 +180,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "stale_revision",
-                "/basedOnRevision",
-                $"This draft is based on revision {basedOn} of the live summary, but the topic has "
+                reason: "stale_revision",
+                path: "/basedOnRevision",
+                message: $"This draft is based on revision {basedOn} of the live summary, but the topic has "
                 + "no live summary now, so nothing was saved. Read the topic again.");
         }
 
@@ -190,14 +190,14 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "live_summary_exists",
-                "/basedOnRevision",
-                $"The topic already has live summary {summary.Id}, at revision {summary.Revision}, "
+                reason: "live_summary_exists",
+                path: "/basedOnRevision",
+                message: $"The topic already has live summary {summary.Id}, at revision {summary.Revision}, "
                 + "so nothing was saved. Read the topic again and revise that summary, sending its "
                 + "revision as basedOnRevision.");
         }
 
-        return await this.SaveAsync(topic, draft, "agent", summary, true, true, cancellationToken);
+        return await this.SaveAsync(topic, draft, "agent", summary, live: true, requireNamedRevisions: true, cancellationToken);
     }
 
     /// <summary>
@@ -286,18 +286,18 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "stale_revision",
-                "/basedOnRevision",
-                $"Summary {summary.Id} changed while this draft was being saved, so nothing was "
+                reason: "stale_revision",
+                path: "/basedOnRevision",
+                message: $"Summary {summary.Id} changed while this draft was being saved, so nothing was "
                 + "saved. GET it again and redo your changes against what is there now.");
         }
         catch (DbUpdateException) when (creating && summary.IsLive)
         {
             throw this.Reject(
                 topic,
-                "live_summary_exists",
-                "/",
-                "Another write created this topic's live summary first, so nothing was saved. "
+                reason: "live_summary_exists",
+                path: "/",
+                message: "Another write created this topic's live summary first, so nothing was saved. "
                 + "Read the topic again to find it, and revise that summary instead.");
         }
 
@@ -377,7 +377,7 @@ public class SummaryService
             {
                 // Validation has already refused a reference that names no live revision.
                 var revision = evidence.Find(referenceDraft)!;
-                var location = QuoteLocator.Locate(revision.Body, referenceDraft.Quote)!.Value;
+                var location = QuoteLocator.Locate(body: revision.Body, quote: referenceDraft.Quote)!.Value;
 
                 node.References.Add(new SummaryNodeReference()
                 {
@@ -403,9 +403,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "summary_not_agent_editable",
-                "/",
-                summary.IsLive
+                reason: "summary_not_agent_editable",
+                path: "/",
+                message: summary.IsLive
                     ? "An admin has paused summariser updates to the live summary, so nothing was "
                         + "saved. Try again once they resume them."
                     : "That summary is not open to the summariser. An admin can hand it back, or "
@@ -416,9 +416,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "summary_not_agent_editable",
-                "/",
-                "That summary is published, and only the live summary can change while people "
+                reason: "summary_not_agent_editable",
+                path: "/",
+                message: "That summary is published, and only the live summary can change while people "
                 + "read it. Create a new summary instead.");
         }
 
@@ -426,9 +426,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "revision_required",
-                "/basedOnRevision",
-                "This is the live summary, which people can edit while you work. Send the "
+                reason: "revision_required",
+                path: "/basedOnRevision",
+                message: "This is the live summary, which people can edit while you work. Send the "
                 + "revision you read as basedOnRevision, so a change made since then is not "
                 + "overwritten.");
         }
@@ -437,9 +437,9 @@ public class SummaryService
         {
             throw this.Reject(
                 topic,
-                "stale_revision",
-                "/basedOnRevision",
-                $"Summary {summary.Id} is at revision {summary.Revision}, but this draft is based "
+                reason: "stale_revision",
+                path: "/basedOnRevision",
+                message: $"Summary {summary.Id} is at revision {summary.Revision}, but this draft is based "
                 + $"on revision {basedOn}. It has changed since you read it, so nothing was saved. "
                 + "GET it again and redo your changes against what is there now.");
         }
@@ -476,9 +476,9 @@ public class SummaryService
 
         throw this.Reject(
             topic,
-            "input_revision_out_of_range",
-            "/inputRevision",
-            $"Input revision {claimed} is outside {applied} to {current}. The summary already "
+            reason: "input_revision_out_of_range",
+            path: "/inputRevision",
+            message: $"Input revision {claimed} is outside {applied} to {current}. The summary already "
             + $"reflects input revision {applied}, and the topic is at {current}. Send the "
             + "inputRevision of the snapshot you generated from.");
     }
@@ -497,7 +497,7 @@ public class SummaryService
     {
         if (draft.Nodes.Count == 0)
         {
-            throw this.Reject(topic, "empty_summary", "/nodes", "A summary needs at least one node.");
+            throw this.Reject(topic, reason: "empty_summary", path: "/nodes", message: "A summary needs at least one node.");
         }
 
         var evidence = await this.EvidenceAsync(topic, draft, cancellationToken);
@@ -568,7 +568,7 @@ public class SummaryService
                     {
                         Path = $"{path}/references",
                         Reason = "branch_without_citation",
-                        Message = $"Nothing cites \"{Trim(node.Text!)}\", it has nothing under it, "
+                        Message = $"""Nothing cites "{Trim(node.Text!)}", it has nothing under it, """
                             + "and nothing above it cites a response either. Every branch has to "
                             + "end in something somebody actually wrote.",
                     });
@@ -641,9 +641,9 @@ public class SummaryService
                 {
                     Path = $"{path}/responseId",
                     Reason = "unknown_response",
-                    Message = $"\"{Trim(node.Text!)}\" cites response {reference.ResponseId}, which "
-                        + "is not a live response on this topic. It may have been withdrawn, or "
-                        + "hidden by the admin.",
+                    Message = $"""
+                        "{Trim(node.Text!)}" cites response {reference.ResponseId}, which is not a live response on this topic. It may have been withdrawn, or hidden by the admin.
+                        """,
                 });
 
                 return;
@@ -655,9 +655,9 @@ public class SummaryService
                 {
                     Path = $"{path}/revision",
                     Reason = "revision_required",
-                    Message = $"\"{Trim(node.Text!)}\" cites response {reference.ResponseId} without "
-                        + "saying which revision the quote is copied from. Send the revision the "
-                        + "response had in the input you read.",
+                    Message = $"""
+                        "{Trim(node.Text!)}" cites response {reference.ResponseId} without saying which revision the quote is copied from. Send the revision the response had in the input you read.
+                        """,
                 });
 
                 return;
@@ -669,27 +669,28 @@ public class SummaryService
                 {
                     Path = $"{path}/revision",
                     Reason = "unknown_revision",
-                    Message = $"\"{Trim(node.Text!)}\" cites revision {reference.Revision} of response "
-                        + $"{reference.ResponseId}, which has no such revision.",
+                    Message = $"""
+                        "{Trim(node.Text!)}" cites revision {reference.Revision} of response {reference.ResponseId}, which has no such revision.
+                        """,
                 });
 
                 return;
             }
 
-            if (QuoteLocator.Locate(revision.Body, reference.Quote) is not null)
+            if (QuoteLocator.Locate(body: revision.Body, quote: reference.Quote) is not null)
             {
                 return;
             }
 
-            var mismatch = QuoteLocator.Diagnose(revision.Body, reference.Quote);
+            var mismatch = QuoteLocator.Diagnose(body: revision.Body, quote: reference.Quote);
 
             failures.Add(new GroundingFailure()
             {
                 Path = $"{path}/quote",
                 Reason = "quote_not_found",
-                Message = $"\"{Trim(node.Text!)}\" quotes \"{Trim(reference.Quote)}\", which does "
-                    + $"not occur in revision {revision.Number} of response {reference.ResponseId}. "
-                    + "Quotes must be copied exactly from the response text.",
+                Message = $"""
+                    "{Trim(node.Text!)}" quotes "{Trim(reference.Quote)}", which does not occur in revision {revision.Number} of response {reference.ResponseId}. Quotes must be copied exactly from the response text.
+                    """,
                 Nearest = mismatch.Nearest,
                 Detail = mismatch.Detail,
             });
@@ -793,7 +794,7 @@ public class SummaryService
         WhatYouSayTelemetry.SummaryRejected(topic, reason);
         Activity.Current.RecordFailure(reason);
 
-        return new SummaryGroundingException(reason, Explain(failures), failures);
+        return new SummaryGroundingException(reason: reason, message: Explain(failures), failures);
     }
 
     /// <summary>One readable message covering every failure, for callers without the list.</summary>
@@ -820,8 +821,9 @@ public class SummaryService
                 : $"{failure.Message} {failure.Detail}";
         }
 
-        return $"{failure.Message} {failure.Detail} The response actually says: "
-            + $"\"{failure.Nearest}\"";
+        return $"""
+            {failure.Message} {failure.Detail} The response actually says: "{failure.Nearest}"
+            """;
     }
 
     private static string Trim(string value)

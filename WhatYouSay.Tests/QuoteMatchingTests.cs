@@ -16,7 +16,7 @@ public class QuoteMatchingTests
     [TestMethod]
     public void An_exact_quote_still_matches_exactly()
     {
-        var location = QuoteLocator.Locate(Body, "22 minutes");
+        var location = QuoteLocator.Locate(body: Body, quote: "22 minutes");
 
         Assert.IsNotNull(location);
         Assert.AreEqual("22 minutes", Body[location.Value.StartIndex..location.Value.EndIndex]);
@@ -29,7 +29,7 @@ public class QuoteMatchingTests
     [DataRow("flaky tests.\nPeople have started", "a line break where the body has one")]
     public void Presentation_is_forgiven(string quote, string why)
     {
-        Assert.IsNotNull(QuoteLocator.Locate(Body, quote), why);
+        Assert.IsNotNull(QuoteLocator.Locate(body: Body, quote: quote), why);
     }
 
     [TestMethod]
@@ -38,7 +38,7 @@ public class QuoteMatchingTests
     [DataRow("People have stopped batching commits", "the opposite claim")]
     public void Substance_is_not(string quote, string why)
     {
-        Assert.IsNull(QuoteLocator.Locate(Body, quote), why);
+        Assert.IsNull(QuoteLocator.Locate(body: Body, quote: quote), why);
     }
 
     /// <summary>
@@ -48,10 +48,10 @@ public class QuoteMatchingTests
     [TestMethod]
     public void A_forgiven_quote_resolves_to_the_bodys_own_characters()
     {
-        var location = QuoteLocator.Locate(Body, "ci is slow - a full run")!.Value;
+        var location = QuoteLocator.Locate(body: Body, quote: "ci is slow - a full run")!.Value;
         var stored = Body[location.StartIndex..location.EndIndex];
 
         Assert.AreEqual("CI is slow — a full run", stored);
-        Assert.IsTrue(QuoteLocator.Matches(Body, stored, location.StartIndex, location.EndIndex));
+        Assert.IsTrue(QuoteLocator.Matches(body: Body, quote: stored, startIndex: location.StartIndex, endIndex: location.EndIndex));
     }
 }

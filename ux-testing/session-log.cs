@@ -23,7 +23,7 @@ if (args is not [var folder, var browserOutput])
     return 1;
 }
 
-var log = SessionLog.Open(folder, browserOutput);
+var log = SessionLog.Open(folder: folder, browserOutput: browserOutput);
 var utf8 = new UTF8Encoding(false);
 
 using var input = new StreamReader(Console.OpenStandardInput(), utf8);
@@ -202,7 +202,7 @@ internal sealed class SessionLog
     /// <summary>Opens the folder's log, with the entries from any earlier visit.</summary>
     public static SessionLog Open(string folder, string browserOutput)
     {
-        var log = new SessionLog(folder, browserOutput);
+        var log = new SessionLog(folder: folder, browserOutput: browserOutput);
 
         if (File.Exists(log.LinesPath))
         {
@@ -254,7 +254,7 @@ internal sealed class SessionLog
         if (files.FirstOrDefault(f => !File.Exists(Path.Combine(mBrowserOutput, f))) is { } missing)
         {
             throw new RefusedException(
-                $"There is no screenshot named \"{missing}\". Take one without choosing a file name, then give the name that the browser reports.");
+                $"""There is no screenshot named "{missing}". Take one without choosing a file name, then give the name that the browser reports.""");
         }
 
         var kept = Directory.CreateDirectory(Path.Combine(mFolder, "screenshots")).FullName;
@@ -332,7 +332,7 @@ internal static class LogPage
         if (entries.OfType<TaskFinished>().SingleOrDefault() is { } finish)
         {
             page.Append(CultureInfo.InvariantCulture, $"- **Agent thinks it finished:** {finish.Finished}. {Clean(finish.Reason)}\n");
-            AppendItem(page, "- ", "Result", finish.Result);
+            AppendItem(page, prefix: "- ", name: "Result", text: finish.Result);
             AppendScreenshots(page, "- ", finish.Screenshots);
         }
         else
@@ -370,25 +370,25 @@ internal static class LogPage
             {
                 case ActionPlanned action:
                     page.Append(CultureInfo.InvariantCulture, $"**{action.Kind}:** {Clean(action.Action)}\n");
-                    AppendItem(page, nested, "Wanted", action.Wanted);
-                    AppendItem(page, nested, "Evidence", action.Evidence);
-                    AppendItem(page, nested, "Expected", action.Expected);
+                    AppendItem(page, prefix: nested, name: "Wanted", text: action.Wanted);
+                    AppendItem(page, prefix: nested, name: "Evidence", text: action.Evidence);
+                    AppendItem(page, prefix: nested, name: "Expected", text: action.Expected);
 
                     if (entries.Skip(index).OfType<ActionDone>().FirstOrDefault() is { } done)
                     {
-                        AppendItem(page, nested, Describe(done.Outcome), done.Happened);
+                        AppendItem(page, prefix: nested, name: Describe(done.Outcome), text: done.Happened);
                         AppendScreenshots(page, nested, done.Screenshots);
                     }
                     else
                     {
-                        AppendItem(page, nested, "Happened", "Not recorded");
+                        AppendItem(page, prefix: nested, name: "Happened", text: "Not recorded");
                     }
 
                     break;
 
                 case AmbiguityMet ambiguity:
                     page.Append(CultureInfo.InvariantCulture, $"**Ambiguity, {Describe(ambiguity.Kind)}:** {Clean(ambiguity.Unsure)}\n");
-                    AppendItem(page, nested, "Page says", ambiguity.PageSays);
+                    AppendItem(page, prefix: nested, name: "Page says", text: ambiguity.PageSays);
                     AppendScreenshots(page, nested, ambiguity.Screenshots);
 
                     break;
@@ -577,65 +577,65 @@ internal static class LogTools
         return
         [
             Tool(
-                "start_task",
-                "Start a task. Call this before anything else.",
-                [Required("task", "The task, in the words you were given.")]),
+                name: "start_task",
+                description: "Start a task. Call this before anything else.",
+                [Required(name: "task", description: "The task, in the words you were given.")]),
             Tool(
-                "before_action",
-                "Record what you are about to do, before you do it. Call it for every press, every page you open and every form you fill in, then act, then call after_action. Looking, scrolling and moving between controls need no record.",
+                name: "before_action",
+                description: "Record what you are about to do, before you do it. Call it for every press, every page you open and every form you fill in, then act, then call after_action. Looking, scrolling and moving between controls need no record.",
                 [
                     Choice<ActionKind>(
-                        "kind",
-                        "press: click, tap or use a key on a control. open: go to an address or go back. fill: fill in or choose something in one or more fields, without sending them. outside: something away from the browser, such as sending a message. other: anything else."),
-                    Required("action", "What you will do, naming the control or address as the page shows it."),
-                    Required("evidence", "The words or control on the page that led you to this. Quote them."),
-                    Required("expected", "What you expect to see afterwards."),
-                    Optional("wanted", "What you want to achieve, if the task leaves that to you."),
-                    Number("fields", "For fill only, and always given: how many fields you will fill in."),
+                        name: "kind",
+                        description: "press: click, tap or use a key on a control. open: go to an address or go back. fill: fill in or choose something in one or more fields, without sending them. outside: something away from the browser, such as sending a message. other: anything else."),
+                    Required(name: "action", description: "What you will do, naming the control or address as the page shows it."),
+                    Required(name: "evidence", description: "The words or control on the page that led you to this. Quote them."),
+                    Required(name: "expected", description: "What you expect to see afterwards."),
+                    Optional(name: "wanted", description: "What you want to achieve, if the task leaves that to you."),
+                    Number(name: "fields", description: "For fill only, and always given: how many fields you will fill in."),
                 ]),
             Tool(
-                "after_action",
-                "Record what your last action did, once you have looked at the page again.",
+                name: "after_action",
+                description: "Record what your last action did, once you have looked at the page again.",
                 [
                     Choice<Outcome>(
-                        "outcome",
-                        "expected: what you expected happened. unexpected: something else happened. nothing: nothing visible changed. error: an error appeared."),
-                    Required("happened", "What changed on the page."),
+                        name: "outcome",
+                        description: "expected: what you expected happened. unexpected: something else happened. nothing: nothing visible changed. error: an error appeared."),
+                    Required(name: "happened", description: "What changed on the page."),
                     .. Screenshots("Only when the outcome isn't expected."),
                 ]),
             Tool(
-                "ambiguity",
-                "Record a point where the page leaves you unsure. Call it when the doubt arises, even if you then guess right.",
+                name: "ambiguity",
+                description: "Record a point where the page leaves you unsure. Call it when the doubt arises, even if you then guess right.",
                 [
                     Choice<AmbiguityKind>(
-                        "kind",
-                        "next: what to do next, because several controls seem to fit or none does. control: what a control will do. now: whether something is loading, waiting for someone else or not working. when: when something will happen. finished: whether it worked, or whether the task is finished."),
-                    Required("unsure", "What you are unsure of, with the possibilities you see."),
-                    Required("page_says", "What the page does say about it. Quote it, or say that it says nothing."),
+                        name: "kind",
+                        description: "next: what to do next, because several controls seem to fit or none does. control: what a control will do. now: whether something is loading, waiting for someone else or not working. when: when something will happen. finished: whether it worked, or whether the task is finished."),
+                    Required(name: "unsure", description: "What you are unsure of, with the possibilities you see."),
+                    Required(name: "page_says", description: "What the page does say about it. Quote it, or say that it says nothing."),
                     .. Screenshots("Attach one."),
                 ]),
             Tool(
-                "looks_broken",
-                "Record something that looks broken, such as cut-off or overlapping text.",
+                name: "looks_broken",
+                description: "Record something that looks broken, such as cut-off or overlapping text.",
                 [
-                    Required("what", "What looks broken, and where."),
+                    Required(name: "what", description: "What looks broken, and where."),
                     .. Screenshots("Attach one."),
                 ]),
             Tool(
-                "finish_task",
-                "End the task, whether you finished it or gave up.",
+                name: "finish_task",
+                description: "End the task, whether you finished it or gave up.",
                 [
-                    Choice<Completion>("finished", "Whether you think you finished it."),
-                    Required("reason", "How you know, or why you gave up."),
-                    Optional("result", "Anything the task asked you to find out or pass on, exactly as you found it."),
+                    Choice<Completion>(name: "finished", description: "Whether you think you finished it."),
+                    Required(name: "reason", description: "How you know, or why you gave up."),
+                    Optional(name: "result", description: "Anything the task asked you to find out or pass on, exactly as you found it."),
                     .. Screenshots("Attach one if you gave up."),
                 ]),
             Tool(
-                "note",
-                "Record anything else that got in your way, such as something you wanted to do and couldn't, or a feature you looked for and didn't find.",
+                name: "note",
+                description: "Record anything else that got in your way, such as something you wanted to do and couldn't, or a feature you looked for and didn't find.",
                 [
-                    Required("trying_to", "What you were trying to do at the time."),
-                    Required("note", "What you noticed."),
+                    Required(name: "trying_to", description: "What you were trying to do at the time."),
+                    Required(name: "note", description: "What you noticed."),
                 ]),
         ];
     }
@@ -688,7 +688,7 @@ internal static class LogTools
 
         if (kind == ActionKind.Fill != fields is not null)
         {
-            throw new RefusedException("Give \"fields\" when the kind is fill, and only then.");
+            throw new RefusedException("""Give "fields" when the kind is fill, and only then.""");
         }
 
         return new ActionPlanned()
@@ -730,7 +730,7 @@ internal static class LogTools
 
     private static Parameter Optional(string name, string description)
     {
-        return Required(name, description) with { IsRequired = false };
+        return Required(name: name, description: description) with { IsRequired = false };
     }
 
     private static Parameter Number(string name, string description)
@@ -776,7 +776,7 @@ internal static class LogTools
                     ["description"] = $"{when} Give the file name that the browser reported when you took the screenshot. Give two for a before and after, when the change is the point.",
                 },
             },
-            Optional("look_at", "What to look at in the screenshots. Always given with them."),
+            Optional(name: "look_at", description: "What to look at in the screenshots. Always given with them."),
         ];
     }
 
@@ -809,7 +809,9 @@ internal sealed class Arguments
 
     public string Required(string name)
     {
-        return this.Optional(name) ?? throw new RefusedException($"\"{name}\" is missing.");
+        return this.Optional(name) ?? throw new RefusedException($"""
+            "{name}" is missing.
+            """);
     }
 
     /// <summary>Returns null when the argument is missing or blank.</summary>
@@ -820,7 +822,9 @@ internal sealed class Arguments
             return null;
         }
 
-        var text = McpServer.Text(node) ?? throw new RefusedException($"\"{name}\" must be text.");
+        var text = McpServer.Text(node) ?? throw new RefusedException($"""
+            "{name}" must be text.
+            """);
 
         return string.IsNullOrWhiteSpace(text) ? null : text;
     }
@@ -832,7 +836,9 @@ internal sealed class Arguments
 
         return Names<T>().Contains(text)
             ? Enum.Parse<T>(text, ignoreCase: true)
-            : throw new RefusedException($"\"{name}\" must be one of: {string.Join(", ", Names<T>())}.");
+            : throw new RefusedException($"""
+                "{name}" must be one of: {string.Join(", ", Names<T>())}.
+                """);
     }
 
     /// <summary>Returns null when the argument is missing.</summary>
@@ -842,7 +848,9 @@ internal sealed class Arguments
         {
             null => null,
             JsonValue value when value.TryGetValue<int>(out var count) && count > 0 => count,
-            _ => throw new RefusedException($"\"{name}\" must be a whole number above zero."),
+            _ => throw new RefusedException($"""
+                "{name}" must be a whole number above zero.
+                """),
         };
     }
 
@@ -863,13 +871,15 @@ internal sealed class Arguments
 
         if (files is not { Count: 1 or 2 } || files.Any(string.IsNullOrWhiteSpace))
         {
-            throw new RefusedException("\"screenshots\" must be a list of one or two file names.");
+            throw new RefusedException("""
+                "screenshots" must be a list of one or two file names.
+                """);
         }
 
         return new ScreenshotSet()
         {
             Files = files!,
-            LookAt = lookAt ?? throw new RefusedException("Say what to look at in the screenshots, in \"look_at\"."),
+            LookAt = lookAt ?? throw new RefusedException("""Say what to look at in the screenshots, in "look_at"."""),
         };
     }
 }

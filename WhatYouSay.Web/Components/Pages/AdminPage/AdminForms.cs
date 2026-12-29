@@ -35,11 +35,11 @@ internal sealed record SettingsForm
     {
         return new SettingsForm()
         {
-            AcceptsResponses = UnsavedOr(this.AcceptsResponses, before.AcceptsResponses, now.AcceptsResponses),
-            AreResponsesPublic = UnsavedOr(this.AreResponsesPublic, before.AreResponsesPublic, now.AreResponsesPublic),
-            IsPubliclyListed = UnsavedOr(this.IsPubliclyListed, before.IsPubliclyListed, now.IsPubliclyListed),
-            Identity = UnsavedOr(this.Identity, before.Identity, now.Identity),
-            RecordsTiming = UnsavedOr(this.RecordsTiming, before.RecordsTiming, now.RecordsTiming),
+            AcceptsResponses = UnsavedOr(chosen: this.AcceptsResponses, before: before.AcceptsResponses, now: now.AcceptsResponses),
+            AreResponsesPublic = UnsavedOr(chosen: this.AreResponsesPublic, before: before.AreResponsesPublic, now: now.AreResponsesPublic),
+            IsPubliclyListed = UnsavedOr(chosen: this.IsPubliclyListed, before: before.IsPubliclyListed, now: now.IsPubliclyListed),
+            Identity = UnsavedOr(chosen: this.Identity, before: before.Identity, now: now.Identity),
+            RecordsTiming = UnsavedOr(chosen: this.RecordsTiming, before: before.RecordsTiming, now: now.RecordsTiming),
         };
     }
 
@@ -78,11 +78,11 @@ internal sealed record PresentationForm
     {
         return new PresentationForm()
         {
-            JoinPanel = SettingsForm.UnsavedOr(this.JoinPanel, before.JoinPanel, now.JoinPanel),
-            Highlight = SettingsForm.UnsavedOr(this.Highlight, before.Highlight, now.Highlight),
-            Responses = SettingsForm.UnsavedOr(this.Responses, before.Responses, now.Responses),
-            Overview = SettingsForm.UnsavedOr(this.Overview, before.Overview, now.Overview),
-            NoteTree = SettingsForm.UnsavedOr(this.NoteTree, before.NoteTree, now.NoteTree),
+            JoinPanel = SettingsForm.UnsavedOr(chosen: this.JoinPanel, before: before.JoinPanel, now: now.JoinPanel),
+            Highlight = SettingsForm.UnsavedOr(chosen: this.Highlight, before: before.Highlight, now: now.Highlight),
+            Responses = SettingsForm.UnsavedOr(chosen: this.Responses, before: before.Responses, now: now.Responses),
+            Overview = SettingsForm.UnsavedOr(chosen: this.Overview, before: before.Overview, now: now.Overview),
+            NoteTree = SettingsForm.UnsavedOr(chosen: this.NoteTree, before: before.NoteTree, now: now.NoteTree),
         };
     }
 }
@@ -118,12 +118,12 @@ internal sealed record SummaryForm
     {
         return new SummaryForm()
         {
-            Policy = SettingsForm.UnsavedOr(this.Policy, before.Policy, now.Policy),
-            IsPaused = SettingsForm.UnsavedOr(this.IsPaused, before.IsPaused, now.IsPaused),
-            ExpectedFeedback = SettingsForm.UnsavedOr(this.ExpectedFeedback, before.ExpectedFeedback, now.ExpectedFeedback),
+            Policy = SettingsForm.UnsavedOr(chosen: this.Policy, before: before.Policy, now: now.Policy),
+            IsPaused = SettingsForm.UnsavedOr(chosen: this.IsPaused, before: before.IsPaused, now: now.IsPaused),
+            ExpectedFeedback = SettingsForm.UnsavedOr(chosen: this.ExpectedFeedback, before: before.ExpectedFeedback, now: now.ExpectedFeedback),
             SummarisingInstructions = SettingsForm.UnsavedOr(
-                this.SummarisingInstructions, before.SummarisingInstructions, now.SummarisingInstructions),
-            LengthTarget = SettingsForm.UnsavedOr(this.LengthTarget, before.LengthTarget, now.LengthTarget),
+                chosen: this.SummarisingInstructions, before: before.SummarisingInstructions, now: now.SummarisingInstructions),
+            LengthTarget = SettingsForm.UnsavedOr(chosen: this.LengthTarget, before: before.LengthTarget, now: now.LengthTarget),
         };
     }
 }

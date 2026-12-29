@@ -110,8 +110,10 @@ public class SummaryServiceTests : DatabaseTest
         {
             Assert.IsTrue(
                 QuoteLocator.Matches(
-                    reference.Revision.Body, reference.Quote, reference.StartIndex, reference.EndIndex),
-                $"Quote does not sit at its recorded offsets: \"{reference.Quote}\"");
+                    body: reference.Revision.Body, quote: reference.Quote, startIndex: reference.StartIndex, endIndex: reference.EndIndex),
+                $"""
+                Quote does not sit at its recorded offsets: "{reference.Quote}"
+                """);
         }
     }
 
@@ -138,7 +140,7 @@ public class SummaryServiceTests : DatabaseTest
 
             if (node.Children.Count == 0)
             {
-                Assert.IsTrue(grounded, $"Nothing cites \"{node.Text}\" or anything above it.");
+                Assert.IsTrue(grounded, $"""Nothing cites "{node.Text}" or anything above it.""");
 
                 return;
             }

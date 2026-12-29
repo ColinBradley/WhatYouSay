@@ -225,7 +225,7 @@ public class SummaryGroundingTests : DatabaseTest
         mDb.Topics.Add(topic);
         await mDb.SaveChangesAsync(this.Cancellation);
 
-        await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        await new ResponseService(mDb).SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
 
         var response = await mDb.Responses.SingleAsync(this.Cancellation);
 

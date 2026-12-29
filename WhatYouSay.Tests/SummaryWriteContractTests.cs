@@ -151,7 +151,7 @@ public class SummaryWriteContractTests : DatabaseTest
             new SummaryDraft()
             {
                 Body = "Overview",
-                Nodes = [Cites(response, "Reviews lag", "22 minutes")],
+                Nodes = [Cites(response, text: "Reviews lag", quote: "22 minutes")],
             },
             "agent",
             summary.Id,
@@ -198,7 +198,7 @@ public class SummaryWriteContractTests : DatabaseTest
         var (topic, response, summary) = await this.DraftedAsync();
         var other = await this.Service().SaveDraftAsync(
             topic,
-            new SummaryDraft() { Body = "Other", Nodes = [Cites(response, "Separate", "22 minutes")] },
+            new SummaryDraft() { Body = "Other", Nodes = [Cites(response, text: "Separate", quote: "22 minutes")] },
             "agent",
             null,
             this.Cancellation);
@@ -349,7 +349,7 @@ public class SummaryWriteContractTests : DatabaseTest
             new SummaryDraft()
             {
                 Body = "Overview",
-                Nodes = [Heading("Tooling", Cites(anna.Id, "CI is slow", "22 minutes"))],
+                Nodes = [Heading("Tooling", Cites(anna.Id, text: "CI is slow", quote: "22 minutes"))],
             },
             "agent",
             null,

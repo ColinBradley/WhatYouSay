@@ -228,20 +228,21 @@ public class SummaryEditService
         var revision = await SummaryService.CurrentRevisions(mDb, topic)
             .FirstOrDefaultAsync(v => v.ResponseId == responseId, cancellationToken)
             ?? throw Reject(
-                "unknown_response",
-                $"/nodes/{nodeId}/references/responseId",
-                $"Response {responseId} is not a live response on this topic.");
+                reason: "unknown_response",
+                path: $"/nodes/{nodeId}/references/responseId",
+                message: $"Response {responseId} is not a live response on this topic.");
 
-        if (QuoteLocator.Locate(revision.Body, quote) is not { } location)
+        if (QuoteLocator.Locate(body: revision.Body, quote: quote) is not { } location)
         {
-            var mismatch = QuoteLocator.Diagnose(revision.Body, quote);
+            var mismatch = QuoteLocator.Diagnose(body: revision.Body, quote: quote);
 
             throw new SummaryGroundingException(
-                "quote_not_found",
-                mismatch.Nearest is null
+                reason: "quote_not_found",
+                message: mismatch.Nearest is null
                     ? $"That quote does not occur in the response. {mismatch.Detail}"
-                    : $"That quote does not occur in the response. {mismatch.Detail} The response "
-                        + $"actually says: \"{mismatch.Nearest}\"",
+                    : $"""
+                        That quote does not occur in the response. {mismatch.Detail} The response actually says: "{mismatch.Nearest}"
+                        """,
                 [
                     new GroundingFailure()
                     {
@@ -353,8 +354,8 @@ public class SummaryEditService
     private static SummaryGroundingException Reject(string reason, string path, string message)
     {
         return new SummaryGroundingException(
-            reason,
-            message,
+            reason: reason,
+            message: message,
             [new GroundingFailure() { Path = path, Reason = reason, Message = message }]);
     }
 }

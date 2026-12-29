@@ -26,10 +26,10 @@ public class ArchivedNodeTests : DatabaseTest
         var dropped = live.Nodes.Single(n => n.Text == "CI is slow");
         var reader = Secrets.NewToken();
 
-        await new CommentService(mDb).AddAsync(topic, dropped.Id, reader, "Not quite what I meant.", "Anna", this.Cancellation);
+        await new CommentService(mDb).AddAsync(topic, dropped.Id, commenterToken: reader, body: "Not quite what I meant.", author: "Anna", this.Cancellation);
         await new ReactionService(mDb).ToggleAsync(topic, dropped.Id, reader, ReactionKind.Agree, this.Cancellation);
 
-        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites("On-call hurts", tom, "fourteen pages")));
+        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites(text: "On-call hurts", tom, quote: "fourteen pages")));
 
         await using var fresh = this.NewContext();
 
@@ -56,13 +56,13 @@ public class ArchivedNodeTests : DatabaseTest
         var dropped = live.Nodes.Single(n => n.Text == "CI is slow");
         var reader = Secrets.NewToken();
 
-        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites("On-call hurts", tom, "fourteen pages")));
+        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites(text: "On-call hurts", tom, quote: "fourteen pages")));
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => new ReactionService(mDb).ToggleAsync(topic, dropped.Id, reader, ReactionKind.Agree, this.Cancellation));
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => new CommentService(mDb).AddAsync(topic, dropped.Id, reader, "Too late", null, this.Cancellation));
+            () => new CommentService(mDb).AddAsync(topic, dropped.Id, commenterToken: reader, body: "Too late", author: null, this.Cancellation));
     }
 
     [TestMethod]
@@ -74,7 +74,7 @@ public class ArchivedNodeTests : DatabaseTest
         var heading = live.Nodes.Single(n => n.Text == "Tooling");
         var dropped = live.Nodes.Single(n => n.Text == "CI is slow");
 
-        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites("On-call hurts", tom, "fourteen pages")));
+        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites(text: "On-call hurts", tom, quote: "fourteen pages")));
 
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => this.ReviseAsync(topic, live, Carry(heading.Id, new NodeDraft() { Id = dropped.Id })));
@@ -96,7 +96,7 @@ public class ArchivedNodeTests : DatabaseTest
         var dropped = live.Nodes.Single(n => n.Text == "CI is slow");
 
         var revised = await this.ReviseAsync(
-            topic, live, Carry(heading.Id, Cites("On-call hurts", tom, "fourteen pages")));
+            topic, live, Carry(heading.Id, Cites(text: "On-call hurts", tom, quote: "fourteen pages")));
 
         Assert.DoesNotContain(n => n.Id == dropped.Id, revised.Nodes);
         Assert.HasCount(1, revised.Roots.Single().Children);
@@ -123,7 +123,7 @@ public class ArchivedNodeTests : DatabaseTest
         var heading = live.Nodes.Single(n => n.Text == "Tooling");
         var dropped = live.Nodes.Single(n => n.Text == "CI is slow");
 
-        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites("On-call hurts", tom, "fourteen pages")));
+        await this.ReviseAsync(topic, live, Carry(heading.Id, Cites(text: "On-call hurts", tom, quote: "fourteen pages")));
         await new SummaryEditService(mDb).DeleteNodeAsync(topic, live.Id, heading.Id, this.Cancellation);
 
         await using var fresh = this.NewContext();
@@ -177,7 +177,7 @@ public class ArchivedNodeTests : DatabaseTest
 
         var live = await new SummaryService(mDb).SaveDraftAsync(
             topic,
-            Draft(new NodeDraft() { Text = "Tooling", Children = [Cites("CI is slow", anna.Id, "22 minutes")] }),
+            Draft(new NodeDraft() { Text = "Tooling", Children = [Cites(text: "CI is slow", anna.Id, quote: "22 minutes")] }),
             "agent",
             null,
             this.Cancellation);

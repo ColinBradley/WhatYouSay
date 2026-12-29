@@ -82,8 +82,8 @@ public partial class ResponseHighlight : IDisposable
         {
             // Null when the browser could not say, which counts as nothing listed.
             var listed = await this.JS.TryInvokeModuleAsync<Guid[]>(
-                "./Components/Pages/PresentPage/ResponseHighlight.razor.js",
-                "listedResponses") ?? [];
+                module: "./Components/Pages/PresentPage/ResponseHighlight.razor.js",
+                identifier: "listedResponses") ?? [];
 
             if (stopping.IsCancellationRequested)
             {
@@ -91,8 +91,8 @@ public partial class ResponseHighlight : IDisposable
             }
 
             mCurrentId = mRotation.Next(
-                [.. this.View.Responses.Select(response => response.Id)],
-                listed,
+                responses: [.. this.View.Responses.Select(response => response.Id)],
+                listed: listed,
                 this.Current?.Id);
 
             this.StateHasChanged();

@@ -22,7 +22,7 @@ public class InputRevisionTests : DatabaseTest
         var topic = await this.TopicAsync();
         var before = await this.InputRevisionAsync(topic);
 
-        await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
 
         Assert.IsGreaterThan(before, await this.InputRevisionAsync(topic));
     }
@@ -33,10 +33,10 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var before = await this.InputRevisionAsync(topic);
 
-        await this.Responses().EditAsync(topic, anna, "CI is slow.", "Anna", this.Cancellation);
+        await this.Responses().EditAsync(topic, anna, body: "CI is slow.", author: "Anna", this.Cancellation);
 
         Assert.IsGreaterThan(before, await this.InputRevisionAsync(topic));
     }
@@ -47,10 +47,10 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var before = await this.InputRevisionAsync(topic);
 
-        await this.Responses().EditAsync(topic, anna, AnnaSaid, "Anna", this.Cancellation);
+        await this.Responses().EditAsync(topic, anna, body: AnnaSaid, author: "Anna", this.Cancellation);
 
         Assert.AreEqual(before, await this.InputRevisionAsync(topic));
     }
@@ -62,13 +62,13 @@ public class InputRevisionTests : DatabaseTest
 
         var topic = await this.TopicAsync();
         var token = Secrets.NewToken();
-        var anna = await this.Responses().SubmitAsync(topic, token, AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: token, body: AnnaSaid, author: "Anna", this.Cancellation);
         var before = await this.InputRevisionAsync(topic);
 
         await this.Responses().WithdrawAsync(topic, anna, this.Cancellation);
         var between = await this.InputRevisionAsync(topic);
 
-        await this.Responses().SubmitAsync(topic, token, "Deploys are slow too.", "Anna", this.Cancellation);
+        await this.Responses().SubmitAsync(topic, responderToken: token, body: "Deploys are slow too.", author: "Anna", this.Cancellation);
 
         Assert.AreEqual(1, await mDb.Responses.CountAsync(r => !r.IsDeleted, this.Cancellation));
         Assert.IsGreaterThan(before, between);
@@ -81,7 +81,7 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var before = await this.InputRevisionAsync(topic);
 
         await new TopicAdminService(mDb).DeleteResponseAsync(topic, anna.Id, this.Cancellation);
@@ -95,7 +95,7 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var reactions = new ReactionService(mDb);
         var reactor = Secrets.NewToken();
         var before = await this.InputRevisionAsync(topic);
@@ -118,10 +118,10 @@ public class InputRevisionTests : DatabaseTest
         var admin = new TopicAdminService(mDb);
         var before = await this.InputRevisionAsync(topic);
 
-        await admin.UpdateGuidanceAsync(topic, "Questions", "Group by team", null, this.Cancellation);
+        await admin.UpdateGuidanceAsync(topic, expectedFeedback: "Questions", summarisingInstructions: "Group by team", summaryLengthTarget: null, this.Cancellation);
         var changed = await this.InputRevisionAsync(topic);
 
-        await admin.UpdateGuidanceAsync(topic, "Questions", " Group by team ", "", this.Cancellation);
+        await admin.UpdateGuidanceAsync(topic, expectedFeedback: "Questions", summarisingInstructions: " Group by team ", summaryLengthTarget: "", this.Cancellation);
 
         Assert.IsGreaterThan(before, changed);
         Assert.AreEqual(changed, await this.InputRevisionAsync(topic));
@@ -133,7 +133,7 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var live = await this.WriteLiveAsync(topic, anna);
         var node = live.Nodes.Single();
         var reader = Secrets.NewToken();
@@ -144,10 +144,10 @@ public class InputRevisionTests : DatabaseTest
         await new ReactionService(mDb).ToggleAsync(topic, node.Id, reader, ReactionKind.Disagree, this.Cancellation);
         var reacted = await this.InputRevisionAsync(topic);
 
-        var comment = await comments.AddAsync(topic, node.Id, reader, "Not slow on main.", null, this.Cancellation);
+        var comment = await comments.AddAsync(topic, node.Id, commenterToken: reader, body: "Not slow on main.", author: null, this.Cancellation);
         var commented = await this.InputRevisionAsync(topic);
 
-        await comments.SetHiddenAsync(topic, comment, null, true, true, this.Cancellation);
+        await comments.SetHiddenAsync(topic, comment, null, hidden: true, asAdmin: true, this.Cancellation);
 
         Assert.IsGreaterThan(before, reacted);
         Assert.IsGreaterThan(reacted, commented);
@@ -160,14 +160,14 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync(SummaryPolicy.Reviewed);
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var draft = await this.Summaries().SaveDraftAsync(
-            topic, Draft(null, null, Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(inputRevision: null, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
         var node = draft.Nodes.Single();
         var before = await this.InputRevisionAsync(topic);
 
         await new ReactionService(mDb).ToggleAsync(topic, node.Id, Secrets.NewToken(), ReactionKind.Agree, this.Cancellation);
-        await new CommentService(mDb).AddAsync(topic, node.Id, Secrets.NewToken(), "Agreed.", null, this.Cancellation);
+        await new CommentService(mDb).AddAsync(topic, node.Id, commenterToken: Secrets.NewToken(), body: "Agreed.", author: null, this.Cancellation);
 
         Assert.AreEqual(before, await this.InputRevisionAsync(topic));
     }
@@ -182,21 +182,21 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var before = await this.InputRevisionAsync(topic);
 
         var live = await this.WriteLiveAsync(topic, anna);
         var first = live.Nodes.Single();
 
         await new ReactionService(mDb).ToggleAsync(topic, first.Id, Secrets.NewToken(), ReactionKind.Agree, this.Cancellation);
-        await new CommentService(mDb).AddAsync(topic, first.Id, Secrets.NewToken(), "Yes.", null, this.Cancellation);
+        await new CommentService(mDb).AddAsync(topic, first.Id, commenterToken: Secrets.NewToken(), body: "Yes.", author: null, this.Cancellation);
 
         var withFeedback = await this.InputRevisionAsync(topic);
 
         // Leaving the first node out archives it, with its reaction and comment.
         await this.Summaries().SaveLiveAsync(
             topic,
-            Draft(withFeedback, live.Revision, Cites("Runs fail often", anna, "fails often")),
+            Draft(inputRevision: withFeedback, basedOnRevision: live.Revision, Cites(text: "Runs fail often", anna, quote: "fails often")),
             this.Cancellation);
 
         var edits = new SummaryEditService(mDb);
@@ -207,7 +207,7 @@ public class InputRevisionTests : DatabaseTest
         await admin.SetAgentEditableAsync(topic, live.Id, false, this.Cancellation);
         await admin.SetAgentEditableAsync(topic, live.Id, true, this.Cancellation);
         await this.Summaries().SaveDraftAsync(
-            topic, Draft(null, null, Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(inputRevision: null, basedOnRevision: null, Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         Assert.IsGreaterThan(before, withFeedback);
         Assert.AreEqual(withFeedback, await this.InputRevisionAsync(topic));
@@ -220,12 +220,12 @@ public class InputRevisionTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var topic = await this.TopicAsync();
-        var anna = await this.Responses().SubmitAsync(topic, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        var anna = await this.Responses().SubmitAsync(topic, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
         var live = await this.WriteLiveAsync(topic, anna);
         var node = live.Nodes.Single();
 
         await new ReactionService(mDb).ToggleAsync(topic, node.Id, Secrets.NewToken(), ReactionKind.Agree, this.Cancellation);
-        await new CommentService(mDb).AddAsync(topic, node.Id, Secrets.NewToken(), "Yes.", null, this.Cancellation);
+        await new CommentService(mDb).AddAsync(topic, node.Id, commenterToken: Secrets.NewToken(), body: "Yes.", author: null, this.Cancellation);
 
         var withFeedback = await this.InputRevisionAsync(topic);
 
@@ -250,7 +250,7 @@ public class InputRevisionTests : DatabaseTest
         var other = await this.TopicAsync();
         var before = await this.InputRevisionAsync(topic);
 
-        await this.Responses().SubmitAsync(other, Secrets.NewToken(), AnnaSaid, "Anna", this.Cancellation);
+        await this.Responses().SubmitAsync(other, responderToken: Secrets.NewToken(), body: AnnaSaid, author: "Anna", this.Cancellation);
 
         Assert.AreEqual(before, await this.InputRevisionAsync(topic));
     }
@@ -290,7 +290,7 @@ public class InputRevisionTests : DatabaseTest
         var input = await this.InputRevisionAsync(topic);
 
         return await this.Summaries().SaveLiveAsync(
-            topic, Draft(input, null, Cites("CI is slow", response, "22 minutes")), this.Cancellation);
+            topic, Draft(inputRevision: input, basedOnRevision: null, Cites(text: "CI is slow", response, quote: "22 minutes")), this.Cancellation);
     }
 
     private static SummaryDraft Draft(int? inputRevision, int? basedOnRevision, params NodeDraft[] nodes)

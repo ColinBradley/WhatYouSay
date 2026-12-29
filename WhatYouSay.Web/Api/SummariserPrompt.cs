@@ -26,8 +26,8 @@ public static class SummariserPrompt
 
     private static string Opening(Topic topic) =>
         topic.SummaryPolicy == SummaryPolicy.Live
-            ? $"Please update the live summary of the topic \"{topic.Title}\", which lives in WhatYouSay."
-            : $"Please write me a summary of the topic \"{topic.Title}\", which lives in WhatYouSay.";
+            ? $"""Please update the live summary of the topic "{topic.Title}", which lives in WhatYouSay."""
+            : $"""Please write me a summary of the topic "{topic.Title}", which lives in WhatYouSay.""";
 
     private static string Publishing(SummaryPolicy policy) =>
         policy == SummaryPolicy.Live

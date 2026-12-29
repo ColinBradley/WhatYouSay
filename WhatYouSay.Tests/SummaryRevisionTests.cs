@@ -61,7 +61,7 @@ public class SummaryRevisionTests : DatabaseTest
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => new SummaryService(mDb).SaveDraftAsync(
                 topic,
-                Draft(Cites("Something else entirely", anna, "fails often")) with { BasedOnRevision = 1 },
+                Draft(Cites(text: "Something else entirely", anna, quote: "fails often")) with { BasedOnRevision = 1 },
                 "agent",
                 live.Id,
                 this.Cancellation));
@@ -87,7 +87,7 @@ public class SummaryRevisionTests : DatabaseTest
 
         var saved = await new SummaryService(mDb).SaveDraftAsync(
             topic,
-            Draft(Cites("CI fails often", anna, "fails often")) with { BasedOnRevision = 2 },
+            Draft(Cites(text: "CI fails often", anna, quote: "fails often")) with { BasedOnRevision = 2 },
             "agent",
             live.Id,
             this.Cancellation);
@@ -104,7 +104,7 @@ public class SummaryRevisionTests : DatabaseTest
 
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => new SummaryService(mDb).SaveDraftAsync(
-                topic, Draft(Cites("CI fails often", anna, "fails often")), "agent", live.Id, this.Cancellation));
+                topic, Draft(Cites(text: "CI fails often", anna, quote: "fails often")), "agent", live.Id, this.Cancellation));
 
         Assert.AreEqual("revision_required", rejection.Reason);
     }
@@ -131,7 +131,7 @@ public class SummaryRevisionTests : DatabaseTest
         var rejection = await Assert.ThrowsExactlyAsync<SummaryGroundingException>(
             () => new SummaryService(mDb).SaveDraftAsync(
                 topic,
-                Draft(Cites("Something else entirely", anna, "fails often")) with { BasedOnRevision = 1 },
+                Draft(Cites(text: "Something else entirely", anna, quote: "fails often")) with { BasedOnRevision = 1 },
                 "agent",
                 live.Id,
                 this.Cancellation));
@@ -195,7 +195,7 @@ public class SummaryRevisionTests : DatabaseTest
         await mDb.SaveChangesAsync(this.Cancellation);
 
         var live = await new SummaryService(mDb).SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna.Id, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna.Id, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         return (topic, anna.Id, live);
     }

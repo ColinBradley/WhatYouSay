@@ -21,7 +21,7 @@ public class LiveSummaryTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var created = await this.Admin().CreateAsync(
-            "Retro", "Prompt", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "Prompt", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         Assert.AreEqual(SummaryPolicy.Live, created.Topic.SummaryPolicy);
         Assert.AreEqual(SummaryPolicy.Reviewed, NewTopic(ResponseIdentity.Required).SummaryPolicy);
@@ -35,7 +35,7 @@ public class LiveSummaryTests : DatabaseTest
         var (topic, anna, _) = await this.LiveTopicAsync();
 
         var summary = await this.Summaries().SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         Assert.IsTrue(summary.IsLive);
         Assert.IsTrue(summary.IsVisibleToPublic);
@@ -59,13 +59,13 @@ public class LiveSummaryTests : DatabaseTest
         var service = this.Summaries();
 
         var first = await service.SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         var kept = first.Nodes.Single(n => n.Text == "CI is slow");
 
         var second = await service.SaveDraftAsync(
             topic,
-            Draft(Carry(kept.Id), Cites("On-call hurts", tom, "fourteen pages")) with { BasedOnRevision = 1 },
+            Draft(Carry(kept.Id), Cites(text: "On-call hurts", tom, quote: "fourteen pages")) with { BasedOnRevision = 1 },
             "agent",
             first.Id,
             this.Cancellation);
@@ -93,7 +93,7 @@ public class LiveSummaryTests : DatabaseTest
         await mDb.SaveChangesAsync(this.Cancellation);
 
         var summary = await this.Summaries().SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         Assert.IsFalse(summary.IsLive);
         Assert.IsFalse(summary.IsVisibleToPublic);
@@ -114,10 +114,10 @@ public class LiveSummaryTests : DatabaseTest
         var service = this.Summaries();
 
         var live = await service.SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         var other = await service.SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         Assert.IsTrue(live.IsLive);
         Assert.IsFalse(other.IsLive);
@@ -134,10 +134,10 @@ public class LiveSummaryTests : DatabaseTest
         var service = this.Summaries();
 
         var live = await service.SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         var later = await service.SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         await this.Admin().SetSummaryVisibilityAsync(topic, later.Id, true, this.Cancellation);
 
@@ -154,7 +154,7 @@ public class LiveSummaryTests : DatabaseTest
         var (topic, anna, _) = await this.LiveTopicAsync();
 
         var live = await this.Summaries().SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         await new SummaryEditService(mDb).SetBodyAsync(topic, live.Id, "Edited by hand", this.Cancellation);
 
@@ -170,7 +170,7 @@ public class LiveSummaryTests : DatabaseTest
         var (topic, anna, _) = await this.LiveTopicAsync();
 
         var live = await this.Summaries().SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => this.Admin().SetSummaryVisibilityAsync(topic, live.Id, false, this.Cancellation));
@@ -185,7 +185,7 @@ public class LiveSummaryTests : DatabaseTest
 
         var (topic, anna, _) = await this.LiveTopicAsync();
         var service = this.Summaries();
-        var draft = Draft(Cites("CI is slow", anna, "22 minutes"));
+        var draft = Draft(Cites(text: "CI is slow", anna, quote: "22 minutes"));
 
         var live = await service.SaveDraftAsync(topic, draft, "agent", null, this.Cancellation);
 
@@ -211,7 +211,7 @@ public class LiveSummaryTests : DatabaseTest
 
         var (topic, anna, _) = await this.LiveTopicAsync();
         var service = this.Summaries();
-        var draft = Draft(Cites("CI is slow", anna, "22 minutes"));
+        var draft = Draft(Cites(text: "CI is slow", anna, quote: "22 minutes"));
 
         var live = await service.SaveDraftAsync(topic, draft, "agent", null, this.Cancellation);
 
@@ -240,7 +240,7 @@ public class LiveSummaryTests : DatabaseTest
 
         var (topic, anna, _) = await this.LiveTopicAsync();
         var live = await this.Summaries().SaveDraftAsync(
-            topic, Draft(Cites("CI is slow", anna, "22 minutes")), "agent", null, this.Cancellation);
+            topic, Draft(Cites(text: "CI is slow", anna, quote: "22 minutes")), "agent", null, this.Cancellation);
 
         await this.SaveSettingsAsync(topic, SummaryPolicy.Live, true, "Retro notes");
 
@@ -266,7 +266,7 @@ public class LiveSummaryTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var (topic, anna, _) = await this.LiveTopicAsync();
-        var draft = Draft(Cites("CI is slow", anna, "22 minutes"));
+        var draft = Draft(Cites(text: "CI is slow", anna, quote: "22 minutes"));
         var live = await this.Summaries().SaveDraftAsync(topic, draft, "agent", null, this.Cancellation);
 
         await using (var racer = this.NewContext())

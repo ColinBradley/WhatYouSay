@@ -100,9 +100,9 @@ public static class SeedData
     /// <summary>Named responses with overlapping themes and a causal chain. Closed, so it can be summarised.</summary>
     private static Topic Retro() =>
         Build(
-            "spr47ab", "dev-retro",
-            "Sprint 47 retro",
-            "What went well, what didn't, and what should we change for sprint 48? Be as blunt as you like.",
+            code: "spr47ab", summariserToken: "dev-retro",
+            title: "Sprint 47 retro",
+            description: "What went well, what didn't, and what should we change for sprint 48? Be as blunt as you like.",
             ResponseIdentity.Required,
             acceptingResponses: false,
             [
@@ -123,9 +123,9 @@ public static class SeedData
     /// <summary>The small case: five responses, one of them a single word.</summary>
     private static Topic Takeaway() =>
         Build(
-            "lunch42", "dev-lunch",
-            "Friday team lunch — what are we getting?",
-            "Shout if you have a preference or an allergy. Ordering at 11.30.",
+            code: "lunch42", summariserToken: "dev-lunch",
+            title: "Friday team lunch — what are we getting?",
+            description: "Shout if you have a preference or an allergy. Ordering at 11.30.",
             ResponseIdentity.Optional,
             acceptingResponses: true,
             [
@@ -142,9 +142,9 @@ public static class SeedData
     /// </summary>
     private static Topic CompanyWide() =>
         Build(
-            "allco26", "dev-company",
-            "What should we change about how we work in 2026?",
-            "Anonymous and unfiltered. Anything about how we work, what gets in your way, or what you'd keep exactly as it is.",
+            code: "allco26", summariserToken: "dev-company",
+            title: "What should we change about how we work in 2026?",
+            description: "Anonymous and unfiltered. Anything about how we work, what gets in your way, or what you'd keep exactly as it is.",
             ResponseIdentity.Anonymous,
             acceptingResponses: false,
             [
@@ -209,9 +209,9 @@ public static class SeedData
     /// <summary>Single-author case. Author is a date rather than a person.</summary>
     private static Topic Diary() =>
         Build(
-            "diary08", "dev-diary",
-            "August journal",
-            "Daily notes. What happened, how it felt, what I noticed.",
+            code: "diary08", summariserToken: "dev-diary",
+            title: "August journal",
+            description: "Daily notes. What happened, how it felt, what I noticed.",
             ResponseIdentity.Optional,
             acceptingResponses: true,
             [
@@ -328,12 +328,12 @@ public static class SeedData
     {
         var nodes = summary.Nodes;
 
-        Comment(0, "A full CI run takes",
-            "I said a green build is not reliable because of flaky tests, not that the 22 minutes "
+        Comment(0, nodeTextPrefix: "A full CI run takes",
+            body: "I said a green build is not reliable because of flaky tests, not that the 22 minutes "
             + "is the problem. Those are different complaints.");
 
-        Comment(2, "A first review comment arrives",
-            "This reads like I was complaining about the reviewers. I was complaining about the "
+        Comment(2, nodeTextPrefix: "A first review comment arrives",
+            body: "This reads like I was complaining about the reviewers. I was complaining about the "
             + "queue.");
 
         React(1, "A full CI run takes", ReactionKind.Agree);
@@ -433,9 +433,11 @@ public static class SeedData
             var response = topic.Responses[responseIndex];
 
             // A typo in a seed quote fails loudly here rather than rendering wrong.
-            var location = QuoteLocator.Locate(response.Current.Body, quote)
+            var location = QuoteLocator.Locate(body: response.Current.Body, quote: quote)
                 ?? throw new InvalidOperationException(
-                    $"Seed quote not found in response {responseIndex}: \"{quote}\"");
+                    $"""
+                    Seed quote not found in response {responseIndex}: "{quote}"
+                    """);
 
             node.References.Add(new SummaryNodeReference()
             {

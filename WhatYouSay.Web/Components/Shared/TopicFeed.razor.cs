@@ -124,7 +124,7 @@ public partial class TopicFeed : IDisposable
 
         if (await this.RunAsync((services, topic) =>
                 services.GetRequiredService<CommentService>()
-                    .AddAsync(topic, nodeId, this.ReactorToken, body, this.AuthorName())))
+                    .AddAsync(topic, nodeId, commenterToken: this.ReactorToken, body: body, author: this.AuthorName())))
         {
             mDrafts.Remove(nodeId);
         }
@@ -134,7 +134,7 @@ public partial class TopicFeed : IDisposable
     {
         return this.RunAsync((services, topic) =>
             services.GetRequiredService<CommentService>()
-                .SetHiddenAsync(topic, commentId, this.ReactorToken, hidden, this.IsAdmin));
+                .SetHiddenAsync(topic, commentId, this.ReactorToken, hidden: hidden, asAdmin: this.IsAdmin));
     }
 
     /// <summary>The name on your own comment, so a second one does not ask for it again.</summary>

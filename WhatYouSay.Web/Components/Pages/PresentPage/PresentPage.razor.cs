@@ -54,7 +54,7 @@ public partial class PresentPage
 
         using var activity = WebTelemetry.Source.Start().SetTopic(mTopic);
 
-        mJoinUrl = this.Address.Resolve($"topics/{mTopic.Code}/respond", this.Navigation.BaseUri).AbsoluteUri;
+        mJoinUrl = this.Address.Resolve(path: $"topics/{mTopic.Code}/respond", requestBase: this.Navigation.BaseUri).AbsoluteUri;
         mShowsFallbackWarning = !this.Address.IsConfigured && await this.Session.CanAdministerAsync(mTopic.Id);
 
         // On arrival, because response cards take reactions here as they do on the topic page.

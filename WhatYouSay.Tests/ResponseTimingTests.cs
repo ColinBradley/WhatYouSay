@@ -24,7 +24,7 @@ public class ResponseTimingTests : DatabaseTest
         foreach (var identity in Enum.GetValues<ResponseIdentity>())
         {
             var created = await admin.CreateAsync(
-                "Retro", "How did it go?", "pw", identity, false, false, this.Cancellation);
+                title: "Retro", prompt: "How did it go?", adminPassword: "pw", identity, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
             Assert.AreEqual(ResponseTiming.Recorded, created.Topic.ResponseTiming);
         }
@@ -36,10 +36,10 @@ public class ResponseTimingTests : DatabaseTest
         using var activity = TestTelemetry.Source.Start();
 
         var created = await new TopicAdminService(mDb).CreateAsync(
-            "Retro", "How did it go?", "pw", ResponseIdentity.Anonymous, false, false, this.Cancellation);
+            title: "Retro", prompt: "How did it go?", adminPassword: "pw", ResponseIdentity.Anonymous, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var response = await new ResponseService(mDb)
-            .SubmitAsync(created.Topic, Secrets.NewToken(), "Meetings, mostly", "Colin", this.Cancellation);
+            .SubmitAsync(created.Topic, responderToken: Secrets.NewToken(), body: "Meetings, mostly", author: "Colin", this.Cancellation);
 
         Assert.IsNull(response.Author);
         Assert.IsNotNull(response.SubmittedAt);
@@ -71,7 +71,7 @@ public class ResponseTimingTests : DatabaseTest
         var added = await this.AddAsync(topic, ("older", sMorning), ("newer", sMorning.AddMinutes(5)));
         var (older, newer) = (added[0], added[1]);
 
-        await new ResponseService(mDb).EditAsync(topic, older, "older, reworded", null, this.Cancellation);
+        await new ResponseService(mDb).EditAsync(topic, older, body: "older, reworded", author: null, this.Cancellation);
 
         await using var fresh = this.NewContext();
 
@@ -118,10 +118,10 @@ public class ResponseTimingTests : DatabaseTest
 
         var token = Secrets.NewToken();
         var responses = new ResponseService(mDb);
-        var response = await responses.SubmitAsync(topic, token, "CI is slow", "Anna", this.Cancellation);
+        var response = await responses.SubmitAsync(topic, responderToken: token, body: "CI is slow", author: "Anna", this.Cancellation);
 
-        await responses.EditAsync(topic, response, "CI is very slow", "Anna", this.Cancellation);
-        await new CommentService(mDb).AddAsync(topic, node.Id, token, "Not quite.", "Anna", this.Cancellation);
+        await responses.EditAsync(topic, response, body: "CI is very slow", author: "Anna", this.Cancellation);
+        await new CommentService(mDb).AddAsync(topic, node.Id, commenterToken: token, body: "Not quite.", author: "Anna", this.Cancellation);
         await new ReactionService(mDb).ToggleAsync(topic, node.Id, token, ReactionKind.Agree, this.Cancellation);
 
         Assert.AreEqual("Anna", response.Author);
@@ -137,7 +137,7 @@ public class ResponseTimingTests : DatabaseTest
 
         var admin = new TopicAdminService(mDb);
         var created = await admin.CreateAsync(
-            "Retro", "How did it go?", "pw", ResponseIdentity.Required, false, false, this.Cancellation);
+            title: "Retro", prompt: "How did it go?", adminPassword: "pw", ResponseIdentity.Required, isPubliclyListed: false, areResponsesPublic: false, this.Cancellation);
 
         var topic = created.Topic;
 
@@ -163,7 +163,7 @@ public class ResponseTimingTests : DatabaseTest
 
         // A withdrawn response still fixes the setting, because it was given under it.
         var responses = new ResponseService(mDb);
-        var response = await responses.SubmitAsync(topic, Secrets.NewToken(), "CI is slow", "Anna", this.Cancellation);
+        var response = await responses.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "CI is slow", author: "Anna", this.Cancellation);
 
         await responses.WithdrawAsync(topic, response, this.Cancellation);
 
@@ -249,7 +249,7 @@ public class ResponseTimingTests : DatabaseTest
 
         // Nothing gains a time, including a response that arrives after the upgrade.
         var later = await new ResponseService(db)
-            .SubmitAsync(anonymous, Secrets.NewToken(), "Standups", null, this.Cancellation);
+            .SubmitAsync(anonymous, responderToken: Secrets.NewToken(), body: "Standups", author: null, this.Cancellation);
 
         Assert.IsNull(later.SubmittedAt);
         Assert.IsTrue(await db.ResponseRevisions

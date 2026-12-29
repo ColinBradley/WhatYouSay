@@ -6,4 +6,12 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
+  <!-- Checks the other projects with this repository's own analyzers. -->
+  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('WhatYouSay.Analyzers'))">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)WhatYouSay.Analyzers/WhatYouSay.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

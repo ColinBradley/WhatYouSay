@@ -83,7 +83,7 @@ internal static class Cli
 
         try
         {
-            store = CheckpointStore.Open(settings.StatePath, settings.Site, settings.Topic);
+            store = CheckpointStore.Open(path: settings.StatePath, settings.Site, topic: settings.Topic);
         }
         catch (IOException)
         {
@@ -95,7 +95,7 @@ internal static class Cli
 
         using (store)
         {
-            var model = new ClaudeCode(settings.ClaudePath, settings.Model, settings.Topic);
+            var model = new ClaudeCode(configuredPath: settings.ClaudePath, model: settings.Model, topic: settings.Topic);
 
             try
             {
@@ -345,7 +345,7 @@ internal sealed partial record Settings
             }
             else
             {
-                throw new SettingsException($"Unknown argument \"{arg}\".");
+                throw new SettingsException($"""Unknown argument "{arg}".""");
             }
         }
 
@@ -390,15 +390,15 @@ internal sealed partial record Settings
             },
             Model = NullIfBlank(options.GetValueOrDefault("--model") ?? config?.Model),
             Interval = TimeSpan.FromSeconds(
-                WholeNumber(options.GetValueOrDefault("--interval"), config?.Interval, 10, 2, "--interval")),
+                WholeNumber(argument: options.GetValueOrDefault("--interval"), config?.Interval, fallback: 10, minimum: 2, name: "--interval")),
             GenerationTimeout = TimeSpan.FromSeconds(
-                WholeNumber(options.GetValueOrDefault("--timeout"), config?.Timeout, 300, 10, "--timeout")),
-            EndsAt = EndTime(until, duration),
+                WholeNumber(argument: options.GetValueOrDefault("--timeout"), config?.Timeout, fallback: 300, minimum: 10, name: "--timeout")),
+            EndsAt = EndTime(until: until, duration: duration),
             ClaudePath = NullIfBlank(options.GetValueOrDefault("--claude") ?? config?.Claude),
             StatePath = Path.GetFullPath(
                 options.GetValueOrDefault("--state") ?? config?.State ?? $"whatyousay-runner.{topic.Trim()}.state.json"),
             MaxInputCharacters = WholeNumber(
-                options.GetValueOrDefault("--max-input-chars"), config?.MaxInputChars, 400_000, 1000, "--max-input-chars"),
+                argument: options.GetValueOrDefault("--max-input-chars"), config?.MaxInputChars, fallback: 400_000, minimum: 1000, name: "--max-input-chars"),
         };
     }
 
@@ -428,7 +428,7 @@ internal sealed partial record Settings
     {
         if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var site) || site.Scheme is not ("http" or "https"))
         {
-            throw new SettingsException($"--site must be an http or https address, such as https://feedback.example.com. It is \"{value}\".");
+            throw new SettingsException($"""--site must be an http or https address, such as https://feedback.example.com. It is "{value}".""");
         }
 
         // A trailing slash makes the API paths resolve under a site that lives below the root.
@@ -444,7 +444,7 @@ internal sealed partial record Settings
         {
             if (!int.TryParse(argument, NumberStyles.None, CultureInfo.InvariantCulture, out value))
             {
-                throw new SettingsException($"{name} must be a whole number. It is \"{argument}\".");
+                throw new SettingsException($"""{name} must be a whole number. It is "{argument}".""");
             }
         }
         else if (configured is { } c)
@@ -465,7 +465,7 @@ internal sealed partial record Settings
 
             if (!match.Success || duration.Trim().Length == 0)
             {
-                throw new SettingsException($"--duration must look like 90m, 2h or 1h30m. It is \"{duration}\".");
+                throw new SettingsException($"""--duration must look like 90m, 2h or 1h30m. It is "{duration}".""");
             }
 
             var hours = match.Groups[1].Success ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
@@ -494,7 +494,7 @@ internal sealed partial record Settings
                 : moment;
         }
 
-        throw new SettingsException($"--until must be a time such as 17:30, or a date and time. It is \"{until}\".");
+        throw new SettingsException($"""--until must be a time such as 17:30, or a date and time. It is "{until}".""");
     }
 
     private static string? NullIfBlank(string? value)
@@ -1144,7 +1144,7 @@ internal sealed class SiteClient : IDisposable
     {
         if (mTokens.Read() is not { } token)
         {
-            return $"No summariser token. Set {TokenSource.VariableName} to the topic's token, or put it in the config file as \"token\".";
+            return $"""No summariser token. Set {TokenSource.VariableName} to the topic's token, or put it in the config file as "token".""";
         }
 
         request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
@@ -1741,7 +1741,7 @@ internal static class SchemaCheck
     {
         var problems = new List<string>();
 
-        Check(schema, schema, value, string.Empty, problems);
+        Check(root: schema, schema: schema, value, string.Empty, problems);
 
         return problems;
     }
@@ -1769,7 +1769,7 @@ internal static class SchemaCheck
                 {
                     var found = new List<string>();
 
-                    Check(root, branch, value, path, found);
+                    Check(root: root, schema: branch, value, path, found);
 
                     return found;
                 })
@@ -1784,11 +1784,11 @@ internal static class SchemaCheck
         switch (value)
         {
             case JsonObject obj:
-                CheckObject(root, schema, obj, path, problems);
+                CheckObject(root: root, schema: schema, obj, path, problems);
                 break;
 
             case JsonArray array:
-                CheckArray(root, schema, array, path, problems);
+                CheckArray(root: root, schema: schema, array, path, problems);
                 break;
 
             case JsonValue scalar:
@@ -1807,7 +1807,7 @@ internal static class SchemaCheck
             {
                 if (!obj.ContainsKey(name))
                 {
-                    problems.Add($"{at}: \"{name}\" is required.");
+                    problems.Add($"""{at}: "{name}" is required.""");
                 }
             }
         }
@@ -1819,11 +1819,11 @@ internal static class SchemaCheck
         {
             if (properties.ValueKind == JsonValueKind.Object && properties.TryGetProperty(name, out var childSchema))
             {
-                Check(root, childSchema, child, $"{path}/{Escape(name)}", problems);
+                Check(root: root, schema: childSchema, child, $"{path}/{Escape(name)}", problems);
             }
             else if (closed)
             {
-                problems.Add($"{at}: \"{name}\" is not allowed here.");
+                problems.Add($"""{at}: "{name}" is not allowed here.""");
             }
         }
     }
@@ -1839,7 +1839,7 @@ internal static class SchemaCheck
         {
             for (var i = 0; i < array.Count; i++)
             {
-                Check(root, items, array[i], $"{path}/{i}", problems);
+                Check(root: root, schema: items, array[i], $"{path}/{i}", problems);
             }
         }
     }
@@ -2022,7 +2022,7 @@ internal sealed class LiveRunner
             case LiveRead.Changed changed:
                 mSnapshot = changed.Snapshot;
                 mETag = changed.ETag;
-                Log.Good($"Site: \"{mSnapshot.Title}\", {mSnapshot.ResponseCount} response(s), input revision {mSnapshot.InputRevision}.");
+                Log.Good($"""Site: "{mSnapshot.Title}", {mSnapshot.ResponseCount} response(s), input revision {mSnapshot.InputRevision}.""");
                 break;
 
             case LiveRead.Refused refused:
@@ -2106,7 +2106,7 @@ internal sealed class LiveRunner
             {
                 Instructions = "You are checking that a summariser works. Answer in the output schema, as briefly as it allows.",
                 Schema = schema.GetRawText(),
-                Message = "Preflight check. Answer with the body \"ok\" and one node whose text is \"ok\", with no references.",
+                Message = """Preflight check. Answer with the body "ok" and one node whose text is "ok", with no references.""",
                 Timeout = mSettings.GenerationTimeout,
             },
             this.Stopping);
@@ -2523,7 +2523,7 @@ internal sealed class LiveRunner
         mStaleInARow = 0;
 
         var failures = mStore.Current.Failures + 1;
-        var delay = Backoff(sFirstFailureDelay, sLongestFailureDelay, failures);
+        var delay = Backoff(first: sFirstFailureDelay, longest: sLongestFailureDelay, failures);
         var retryAt = DateTimeOffset.Now + delay;
 
         mStore.Save(mStore.Current with { Failures = failures, RetryAt = retryAt });
@@ -2538,7 +2538,7 @@ internal sealed class LiveRunner
         var failures = mStore.Current.Failures + 1;
         var retryAt = limited.RetryAt is { } reset && reset > DateTimeOffset.Now
             ? reset
-            : DateTimeOffset.Now + Backoff(sFirstLimitDelay, sLongestLimitDelay, failures);
+            : DateTimeOffset.Now + Backoff(first: sFirstLimitDelay, longest: sLongestLimitDelay, failures);
 
         mStore.Save(mStore.Current with { Failures = failures, RetryAt = retryAt });
         Log.Error($"{mModel.Name} hit a usage or rate limit: {limited.Message}");
@@ -2656,7 +2656,7 @@ internal sealed class LiveRunner
         return reason switch
         {
             "paused" => "An admin has paused the summariser. Waiting for them to resume it on the admin page.",
-            "reviewed" => "The topic requires review, so it has no live summary to update. Waiting for an admin to choose \"Publish updates live\" on the admin page.",
+            "reviewed" => """The topic requires review, so it has no live summary to update. Waiting for an admin to choose "Publish updates live" on the admin page.""",
             _ => $"The live summary cannot be written now ({reason ?? "no reason given"}). Waiting.",
         };
     }

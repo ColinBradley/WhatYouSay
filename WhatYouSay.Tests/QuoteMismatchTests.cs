@@ -14,7 +14,7 @@ public class QuoteMismatchTests
 
         // The single most common rejection, and invisible in a diff, so the character has
         // to be named or an agent retries with the same quote.
-        var mismatch = QuoteLocator.Diagnose(Body, "A full run isn’t 22 minutes");
+        var mismatch = QuoteLocator.Diagnose(body: Body, quote: "A full run isn’t 22 minutes");
 
         Assert.AreEqual("A full run isn't 22 minutes", mismatch.Nearest);
         Assert.IsTrue(mismatch.Detail.Contains("U+2019", StringComparison.Ordinal), mismatch.Detail);
@@ -26,7 +26,7 @@ public class QuoteMismatchTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var mismatch = QuoteLocator.Diagnose(Body, "22 minutes — it's worse.");
+        var mismatch = QuoteLocator.Diagnose(body: Body, quote: "22 minutes — it's worse.");
 
         Assert.AreEqual("22 minutes - it's worse.", mismatch.Nearest);
         Assert.IsTrue(mismatch.Detail.Contains("U+2014", StringComparison.Ordinal), mismatch.Detail);
@@ -37,7 +37,7 @@ public class QuoteMismatchTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var mismatch = QuoteLocator.Diagnose(Body, "it's worse. On-call was brutal.");
+        var mismatch = QuoteLocator.Diagnose(body: Body, quote: "it's worse. On-call was brutal.");
 
         // Nearest is exact response text, so pasting it back is a valid quote.
         Assert.AreEqual("it's worse.\r\nOn-call was brutal.", mismatch.Nearest);
@@ -49,7 +49,7 @@ public class QuoteMismatchTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var mismatch = QuoteLocator.Diagnose(Body, "A full run isn't 45 minutes");
+        var mismatch = QuoteLocator.Diagnose(body: Body, quote: "A full run isn't 45 minutes");
 
         Assert.IsNotNull(mismatch.Nearest);
         Assert.IsTrue(mismatch.Nearest!.StartsWith("A full run isn't", StringComparison.Ordinal));
@@ -61,7 +61,7 @@ public class QuoteMismatchTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var mismatch = QuoteLocator.Diagnose(Body, "the deployment pipeline needs replacing");
+        var mismatch = QuoteLocator.Diagnose(body: Body, quote: "the deployment pipeline needs replacing");
 
         Assert.IsNull(mismatch.Nearest);
         Assert.IsTrue(mismatch.Detail.Contains("resembles", StringComparison.Ordinal), mismatch.Detail);
@@ -72,7 +72,7 @@ public class QuoteMismatchTests
     {
         using var activity = TestTelemetry.Source.Start();
 
-        var mismatch = QuoteLocator.Diagnose(Body, "ci is slow.");
+        var mismatch = QuoteLocator.Diagnose(body: Body, quote: "ci is slow.");
 
         Assert.AreEqual("CI is slow.", mismatch.Nearest);
     }

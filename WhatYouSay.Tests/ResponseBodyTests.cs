@@ -28,7 +28,7 @@ public class ResponseBodyTests : DatabaseTest
         var topic = await this.OpenTopicAsync();
 
         await new ResponseService(mDb)
-            .SubmitAsync(topic, Secrets.NewToken(), "CI is slow.\r\nReviews are slower.", "Anna", this.Cancellation);
+            .SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "CI is slow.\r\nReviews are slower.", author: "Anna", this.Cancellation);
 
         var stored = await mDb.Responses.SingleAsync(this.Cancellation);
 
@@ -43,9 +43,9 @@ public class ResponseBodyTests : DatabaseTest
         var topic = await this.OpenTopicAsync();
         var service = new ResponseService(mDb);
 
-        var response = await service.SubmitAsync(topic, Secrets.NewToken(), "first", "Anna", this.Cancellation);
+        var response = await service.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "first", author: "Anna", this.Cancellation);
 
-        await service.EditAsync(topic, response, "one\r\ntwo\r\nthree", "Anna", this.Cancellation);
+        await service.EditAsync(topic, response, body: "one\r\ntwo\r\nthree", author: "Anna", this.Cancellation);
 
         Assert.AreEqual("one\ntwo\nthree", (await mDb.Responses.SingleAsync(this.Cancellation)).Current.Body);
     }
@@ -92,7 +92,7 @@ public class ResponseBodyTests : DatabaseTest
         Assert.AreEqual(normalised, response.Current.Body);
         Assert.AreEqual(normalised.IndexOf(Quote, StringComparison.Ordinal), reference.StartIndex);
         Assert.IsTrue(
-            QuoteLocator.Matches(response.Current.Body, reference.Quote, reference.StartIndex, reference.EndIndex),
+            QuoteLocator.Matches(body: response.Current.Body, quote: reference.Quote, startIndex: reference.StartIndex, endIndex: reference.EndIndex),
             "The repaired offsets should still select the quote.");
     }
 
