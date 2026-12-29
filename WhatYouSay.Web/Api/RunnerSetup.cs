@@ -53,7 +53,11 @@ public static class RunnerSetup
     private static string Policy(SummaryPolicy policy) =>
         policy == SummaryPolicy.Live
             ? string.Empty
-            : "\nThis topic requires review at the moment, and the runner only updates a live summary. Before the session, choose \"Publish updates live\" on the topic's admin page and save it.\n";
+            : """
+
+              This topic requires review at the moment, and the runner only updates a live summary. Before the session, choose "Publish updates live" on the topic's admin page and save it.
+
+              """;
 
     private static string Address(string siteUrl, bool isAddressConfigured) =>
         isAddressConfigured

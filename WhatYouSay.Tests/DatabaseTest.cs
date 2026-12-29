@@ -75,11 +75,11 @@ public abstract class DatabaseTest : IDisposable
     protected Task SetAcceptingAsync(Topic topic, bool accepting) =>
         new TopicAdminService(mDb).UpdateSettingsAsync(
             topic,
-            accepting,
-            topic.IsPubliclyListed,
-            topic.AreResponsesPublic,
-            topic.ResponseIdentity,
-            topic.RecordsTiming,
+            isAcceptingResponses: accepting,
+            isPubliclyListed: topic.IsPubliclyListed,
+            areResponsesPublic: topic.AreResponsesPublic,
+            identity: topic.ResponseIdentity,
+            recordsTiming: topic.RecordsTiming,
             this.Cancellation);
 
     /// <summary>Gives a response built in a test its first wording, as submitting would.</summary>

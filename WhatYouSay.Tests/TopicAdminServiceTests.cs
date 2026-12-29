@@ -86,7 +86,14 @@ public class TopicAdminServiceTests : DatabaseTest
 
         foreach (var identity in new[] { ResponseIdentity.Optional, ResponseIdentity.Anonymous, ResponseIdentity.Required })
         {
-            await service.UpdateSettingsAsync(topic, true, true, false, identity, true, this.Cancellation);
+            await service.UpdateSettingsAsync(
+                topic,
+                isAcceptingResponses: true,
+                isPubliclyListed: true,
+                areResponsesPublic: false,
+                identity: identity,
+                recordsTiming: true,
+                this.Cancellation);
             Assert.AreEqual(identity, topic.ResponseIdentity);
         }
     }
@@ -105,7 +112,14 @@ public class TopicAdminServiceTests : DatabaseTest
         await new ResponseService(mDb).SubmitAsync(topic, Secrets.NewToken(), "CI is slow", null, this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.UpdateSettingsAsync(topic, true, true, true, ResponseIdentity.Required, true, this.Cancellation));
+            () => service.UpdateSettingsAsync(
+                topic,
+                isAcceptingResponses: true,
+                isPubliclyListed: true,
+                areResponsesPublic: true,
+                identity: ResponseIdentity.Required,
+                recordsTiming: true,
+                this.Cancellation));
 
         // A refused save changes none of the settings.
         Assert.AreEqual(ResponseIdentity.Optional, topic.ResponseIdentity);

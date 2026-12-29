@@ -480,7 +480,13 @@ public class LiveSummaryTests : DatabaseTest
 
     private Task SaveSettingsAsync(Topic topic, SummaryPolicy policy, bool isPaused, string expectedFeedback) =>
         this.Admin().UpdateSummarySettingsAsync(
-            topic, policy, isPaused, expectedFeedback, null, null, this.Cancellation);
+            topic,
+            policy,
+            isPaused,
+            expectedFeedback: expectedFeedback,
+            summarisingInstructions: null,
+            summaryLengthTarget: null,
+            this.Cancellation);
 
     private TopicAdminService Admin()
     {

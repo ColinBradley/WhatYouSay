@@ -115,7 +115,7 @@ public partial class AdminSettings : IDisposable
     private string? PrivateReason =>
         mTopic!.AreResponsesPublic
             ? null
-            : "Responses are not public. Switch on \"Show the raw responses beside the summary\" first.";
+            : """Responses are not public. Switch on "Show the raw responses beside the summary" first.""";
 
     private string? PauseReason =>
         (this.IsLive, mLiveSummary) switch
@@ -265,11 +265,11 @@ public partial class AdminSettings : IDisposable
 
             await admin.UpdateSettingsAsync(
                 topic,
-                saving.AcceptsResponses,
-                saving.IsPubliclyListed,
-                saving.AreResponsesPublic,
-                saving.Identity,
-                saving.RecordsTiming);
+                isAcceptingResponses: saving.AcceptsResponses,
+                isPubliclyListed: saving.IsPubliclyListed,
+                areResponsesPublic: saving.AreResponsesPublic,
+                identity: saving.Identity,
+                recordsTiming: saving.RecordsTiming);
 
             // Stored now, so the next load takes the stored values instead of seeing unsaved changes.
             mStoredSettings = saving;
@@ -313,9 +313,9 @@ public partial class AdminSettings : IDisposable
                 topic,
                 saving.Policy,
                 saving.IsPaused,
-                saving.ExpectedFeedback,
-                saving.SummarisingInstructions,
-                saving.LengthTarget);
+                expectedFeedback: saving.ExpectedFeedback,
+                summarisingInstructions: saving.SummarisingInstructions,
+                summaryLengthTarget: saving.LengthTarget);
 
             mStoredSummary = saving;
         }))
