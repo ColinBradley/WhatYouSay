@@ -2,9 +2,10 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
+using WhatYouSay.Web.Components.Shared;
 using WhatYouSay.Web.Live;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.AdminSummaryEditPage;
 
 /// <summary>
 /// The summary editor. Interactive, because a tree editor posting a form per keystroke-sized
@@ -156,7 +157,7 @@ public partial class SummaryEditor : IAsyncDisposable
             return;
         }
 
-        var script = await this.JS.TryInvokeAsync<IJSObjectReference>("import", "./Components/Shared/SummaryEditor.razor.js");
+        var script = await this.JS.TryInvokeAsync<IJSObjectReference>("import", "./Components/Pages/AdminSummaryEditPage/SummaryEditor.razor.js");
 
         // Someone can leave the page during any of these calls.
         if (script is not null && !mIsDisposed)

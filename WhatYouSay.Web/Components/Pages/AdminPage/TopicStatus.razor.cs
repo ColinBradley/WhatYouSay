@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 using WhatYouSay.Services;
 using WhatYouSay.Web.Live;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.AdminPage;
 
 /// <summary>
 /// Whether a topic is open, kept up to date. For a static page. An interactive component that

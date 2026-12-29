@@ -1,6 +1,5 @@
 @using WhatYouSay.Data
 @using WhatYouSay.Services
-@using WhatYouSay.Web.Components.Pages
 
 @if (mMissing)
 {
@@ -42,7 +41,7 @@ else
                     <button @onclick="() => SetPublishedAsync(true)">Publish</button>
                 }
 
-                <ConfirmButton Label="Delete" Question="@AdminSummariesPage.DeleteQuestion(mSummary)"
+                <ConfirmButton Label="Delete" Question="@AdminSummariesPage.AdminSummariesPage.DeleteQuestion(mSummary)"
                                OnConfirm="DeleteSummaryAsync" />
             </Actions>
 

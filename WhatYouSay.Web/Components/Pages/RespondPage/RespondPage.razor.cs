@@ -6,7 +6,7 @@ using WhatYouSay.Web.Auth;
 using WhatYouSay.Web.Components.Shared;
 using WhatYouSay.Web.Live;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.RespondPage;
 
 public partial class RespondPage
 {

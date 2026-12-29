@@ -8,7 +8,7 @@ using WhatYouSay.Web.Components.Shared;
 using WhatYouSay.Web.Presentation;
 using WhatYouSay.Web.Telemetry;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.SummaryPage;
 
 /// <summary>
 /// The static shell around <see cref="TopicReader"/>. Mints the responder token and writes its

@@ -1,6 +1,6 @@
 using WhatYouSay.Data;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.AdminPage;
 
 /// <summary>What the admin has chosen in the settings form, saved or not.</summary>
 internal sealed record SettingsForm

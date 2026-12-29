@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using WhatYouSay.Services;
 
-namespace WhatYouSay.Web.Components.Pages;
+namespace WhatYouSay.Web.Components.Pages.Home;
 
 public partial class Home
 {

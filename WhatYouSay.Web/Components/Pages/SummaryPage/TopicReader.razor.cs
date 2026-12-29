@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.SummaryPage;
 
 /// <summary>
 /// The topic page's live body: the topic, its responses and its summary side by side.

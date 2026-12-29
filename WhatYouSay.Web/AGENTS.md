@@ -13,6 +13,7 @@ Blazor Server front end and the summariser REST API. General rules are in the ro
 - **Label a field, and give it no placeholder.** An example suggests what kind of topic the site is for, and it is for any kind.
 - **Show who wrote something with `Byline`, and a date or time with `LocalTime`.** The server doesn't know the reader's time zone, so never format a date for the page yourself. `AuthorName` is for a name inside a sentence or a list.
 - **JavaScript goes in a module that exports its functions**, one per feature. Put a component's own script beside it, in its `.razor.js`, and import it from the component. One that has to work before a circuit starts, or on a static page, is loaded by `App.razor` instead.
+- **Each page has a folder in `Components/Pages`, named after the page.** A component that only one page uses goes in the folder of that page. `Components/Shared` is for components that several pages use, and for general ones such as `Toast`.
 - Component code lives in a `.razor.cs` partial class, not an `@code` block. Only leave code inline when it is a line or two.
 - In a component, properties come first, then the lifecycle methods in the order they run, starting with `OnInitializedAsync` and ending with disposal. Everything else follows, with related methods together.
 - Static SSR and form posts by default. `InteractiveServer` when refreshing the page is a bad idea, and for anything only an admin uses. Admin pages may require JavaScript.

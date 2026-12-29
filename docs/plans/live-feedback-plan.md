@@ -31,10 +31,10 @@ The motivating event has about 30 topics with roughly 50 participants each over 
 | [SummaryService](../../WhatYouSay/Services/SummaryService.cs) | Agent quotes currently require frozen responses. Freshness uses response count, so edits and reaction changes are missed. Writes have no expected summary revision. |
 | [SummaryEditService](../../WhatYouSay/Services/SummaryEditService.cs), [SummaryNodeReference](../../WhatYouSay/Data/SummaryNodeReference.cs) | Citations point at mutable response bodies. Human citation writes must adopt the same immutable evidence model as agent writes. |
 | [TopicAdminService](../../WhatYouSay/Services/TopicAdminService.cs) | Closing freezes responses, publishing disables agent editing, and neither is a suitable default for live use. |
-| [ResponseService](../../WhatYouSay/Services/ResponseService.cs), [RespondPage](../../WhatYouSay.Web/Components/Pages/RespondPage.razor.cs) | The public flow assumes one response per browser. A later submission edits that response, and every fresh submission currently mints a new token. |
+| [ResponseService](../../WhatYouSay/Services/ResponseService.cs), [RespondPage](../../WhatYouSay.Web/Components/Pages/RespondPage/RespondPage.razor.cs) | The public flow assumes one response per browser. A later submission edits that response, and every fresh submission currently mints a new token. |
 | [ReactionService](../../WhatYouSay/Services/ReactionService.cs) | Reactions target summary nodes only. Its fixed kinds and cookie-based deduplication are reusable for response reactions. |
 | [SummaryLiveUpdates](../../WhatYouSay.Web/Live/SummaryLiveUpdates.cs), [SummaryReader](../../WhatYouSay.Web/Components/Shared/SummaryReader.razor.cs) | Notifications address an existing summary ID. An open page cannot discover its first summary or a newly selected summary, and its overview is rendered outside the interactive reader. |
-| [SummaryReader markup](../../WhatYouSay.Web/Components/Shared/SummaryReader.razor), [SummaryEditor](../../WhatYouSay.Web/Components/Shared/SummaryEditor.razor), [app.css](../../WhatYouSay.Web/wwwroot/app.css) | The tree precedes the responses. There is no presentation route or QR code. |
+| [SummaryReader markup](../../WhatYouSay.Web/Components/Shared/SummaryReader.razor), [SummaryEditor](../../WhatYouSay.Web/Components/Pages/AdminSummaryEditPage/SummaryEditor.razor), [app.css](../../WhatYouSay.Web/wwwroot/app.css) | The tree precedes the responses. There is no presentation route or QR code. |
 
 ## Recommended design
 

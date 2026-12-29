@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using WhatYouSay.Services;
+using WhatYouSay.Web.Components.Shared;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.PresentPage;
 
 /// <summary>
 /// The presentation page's live body: the topic and the parts of it that the admin chose.

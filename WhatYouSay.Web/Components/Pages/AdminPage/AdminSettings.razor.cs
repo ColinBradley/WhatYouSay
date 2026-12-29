@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Components;
 using WhatYouSay.Data;
 using WhatYouSay.Services;
 using WhatYouSay.Web.Api;
+using WhatYouSay.Web.Components.Shared;
 using WhatYouSay.Web.Live;
 using WhatYouSay.Web.Presentation;
 
-namespace WhatYouSay.Web.Components.Shared;
+namespace WhatYouSay.Web.Components.Pages.AdminPage;
 
 /// <summary>
 /// The admin page's settings. Interactive, so saving one form never loses what is typed in
