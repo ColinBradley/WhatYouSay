@@ -176,7 +176,7 @@ The current comment-to-own-response join assumes one response and would duplicat
 
 **Finish when:** Participation feels like adding feedback throughout a session, while explicit editing still works.
 
-**Changed later:** A responder now has one response at a time on a topic, by the maintainer's decision on 2026-12-28. `SubmitAsync` refuses a second one, and the respond page opens the existing one for editing. Withdrawing it allows a new one. A unique index enforces the limit, and `FindOwnAsync` replaces `ListOwnAsync`. The notes below describe the original work.
+**Changed later:** A responder now has one response at a time on a topic, by the maintainer's decision on 2026-12-28. `SubmitAsync` refuses a second one, and the respond page opens the existing one for editing. Withdrawing it allows a new one. A unique index enforces the limit, and `FindOwnAsync` replaces `ListOwnAsync`. A comment carries its commenter's single response, or null: `NodeCommentView.CommenterResponse` in the code, `commenterResponse` from `/comments` and `commenterResponseId` in the live snapshot. The notes below describe the original work.
 
 **Implementation notes:**
 
@@ -227,7 +227,7 @@ Keep existing reviewed endpoints usable. Old clients without revision IDs may co
 
 **Note from LF-4:** `ReactionService.TallyResponsesAsync` gives counts for every live response, but nothing in the summariser API reports them yet. A response reaction writes only a `ResponseReactions` row, so input-revision tracking has to move on those writes too.
 
-**Note from LF-3:** `/responses` lists newest first on timed topics, so a response arriving between pages shifts every later page by one. Comments list the commenter's responses by id as `commenterResponses`.
+**Note from LF-3:** `/responses` lists newest first on timed topics, so a response arriving between pages shifts every later page by one. Each comment carries its commenter's response, with its id, as `commenterResponse`.
 
 **Note from LF-2:** The existing endpoints already cite any live response's current revision, frozen or not. The existing `POST` already creates the live summary on a live topic, guarded by the unique index (`live_summary_exists`), and `PUT` takes `basedOnRevision`, required on the live summary. The live-write operation can reuse `Summary.Revision`, `IsLive` and those rejections. `GET /summaries/{id}/comments` still includes comments on archived nodes, with the node's text.
 
@@ -252,7 +252,7 @@ Keep existing reviewed endpoints usable. Old clients without revision IDs may co
 
 **Contract for LF-8:**
 
-- `GET /api/topics/{code}/live` with `Authorization: Bearer <token>` returns the snapshot and an ETag of the form `"v1.<inputRevision>.<liveId or none>.<liveRevision>.<open or closed>"`. Sending it back as `If-None-Match` gets 304 with no body until something in the snapshot changes. `v1` is `SummariserModel.ContractVersion`.
+- `GET /api/topics/{code}/live` with `Authorization: Bearer <token>` returns the snapshot and an ETag of the form `"v2.<inputRevision>.<liveId or none>.<liveRevision>.<open or closed>"`. Sending it back as `If-None-Match` gets 304 with no body until something in the snapshot changes. The number after `v` is `SummariserModel.ContractVersion`.
 - The snapshot holds:
   - `inputRevision`, `isPending`, `isWritable`, and `notWritableReason` (`paused` or `reviewed`);
   - `liveSummary`: `id`, `revision` and `appliedInputRevision`, or null before the first write;

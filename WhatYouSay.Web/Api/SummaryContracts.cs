@@ -87,14 +87,13 @@ public record CommentInfo
     public required string? Author { get; init; }
 
     /// <summary>
-    /// Every live response the commenter gave to the topic, in the order <c>/responses</c>
-    /// lists them. Empty when they gave none. The comment concerns its node, not any one of
-    /// these responses.
+    /// The commenter's own live response to the topic. Null when the commenter has none.
+    /// The comment concerns its node, not this response.
     /// </summary>
-    public required IReadOnlyList<CommenterResponseInfo> CommenterResponses { get; init; }
+    public required CommenterResponseInfo? CommenterResponse { get; init; }
 }
 
-/// <summary>One of a commenter's own responses, by the id <c>/responses</c> gives it.</summary>
+/// <summary>A commenter's own response, by the id <c>/responses</c> gives it.</summary>
 public record CommenterResponseInfo
 {
     public required Guid ResponseId { get; init; }

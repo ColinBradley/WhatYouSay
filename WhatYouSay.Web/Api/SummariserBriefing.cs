@@ -199,8 +199,8 @@ public static class SummariserBriefing
 
               GET  {{api}}/summaries/{id}/comments
                    What the group said back about the current tree, in their own words,
-                   with every response each commenter gave listed beside their comment. A
-                   comment is about its node, not about any one of those responses.
+                   with each commenter's own response beside their comment, or null when
+                   they have none. A comment is about its node, not about that response.
 
             {{Shape}}
 

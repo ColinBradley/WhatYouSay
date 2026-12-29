@@ -25,7 +25,7 @@ public class CommentServiceTests : DatabaseTest
 
         Assert.AreEqual("That is not what I meant.", comment.Body);
         Assert.AreEqual("Ash", comment.Author);
-        Assert.AreEqual("CI is slow and it costs me an hour a day.", comment.CommenterResponses.Single().Body);
+        Assert.AreEqual("CI is slow and it costs me an hour a day.", comment.CommenterResponse?.Body);
     }
 
     [TestMethod]
@@ -40,7 +40,7 @@ public class CommentServiceTests : DatabaseTest
 
         var comment = (await this.Service().ListAsync(topic, summary.Id, null, false, this.Cancellation)).Single();
 
-        Assert.IsEmpty(comment.CommenterResponses);
+        Assert.IsNull(comment.CommenterResponse);
         Assert.AreEqual("Sam", comment.Author);
     }
 
@@ -141,12 +141,12 @@ public class CommentServiceTests : DatabaseTest
 
         foreach (var comment in comments)
         {
-            Assert.AreEqual(live.Id, comment.CommenterResponses.Single().ResponseId);
+            Assert.AreEqual(live.Id, comment.CommenterResponse?.ResponseId);
         }
     }
 
     [TestMethod]
-    public async Task A_commenters_responses_on_another_topic_are_not_listed()
+    public async Task A_commenters_response_on_another_topic_is_not_beside_their_comment()
     {
         using var activity = TestTelemetry.Source.Start();
 
@@ -160,7 +160,7 @@ public class CommentServiceTests : DatabaseTest
 
         var comment = (await this.Service().ListAsync(topic, summary.Id, null, false, this.Cancellation)).Single();
 
-        Assert.HasCount(1, comment.CommenterResponses);
+        Assert.AreEqual(topic.Responses.Single().Id, comment.CommenterResponse?.ResponseId);
     }
 
     [TestMethod]
@@ -179,7 +179,7 @@ public class CommentServiceTests : DatabaseTest
 
         // Without these the admin editor's comment panel never renders in development.
         Assert.IsNotEmpty(comments);
-        Assert.IsTrue(comments.All(c => c.CommenterResponses.Count > 0));
+        Assert.IsTrue(comments.All(c => c.CommenterResponse is not null));
     }
 
     private CommentService Service()
