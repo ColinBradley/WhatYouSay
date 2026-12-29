@@ -20,10 +20,10 @@ public class ResponseOwnershipTests : DatabaseTest
         var token = Secrets.NewToken();
         var service = this.Service();
 
-        await service.SubmitAsync(topic, token, "CI is slow.", "Anna", this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(
-            () => service.SubmitAsync(topic, token, "Reviews take a day.", "Anna", this.Cancellation));
+            () => service.SubmitAsync(topic, responderToken: token, body: "Reviews take a day.", author: "Anna", this.Cancellation));
 
         var own = await service.ListOwnAsync(topic, token, this.Cancellation);
 
@@ -40,9 +40,9 @@ public class ResponseOwnershipTests : DatabaseTest
         var token = Secrets.NewToken();
         var service = this.Service();
 
-        await service.SubmitAsync(topic, token, "CI is slow.", "Anna", this.Cancellation);
-        await service.SubmitAsync(topic, Secrets.NewToken(), "Reviews take a day.", "Tom", this.Cancellation);
-        await service.SubmitAsync(other, token, "Pairing worked.", "Anna", this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: Secrets.NewToken(), body: "Reviews take a day.", author: "Tom", this.Cancellation);
+        await service.SubmitAsync(other, responderToken: token, body: "Pairing worked.", author: "Anna", this.Cancellation);
 
         Assert.HasCount(2, await service.ListAsync(topic, this.Cancellation));
         Assert.HasCount(1, await service.ListAsync(other, this.Cancellation));
@@ -110,7 +110,7 @@ public class ResponseOwnershipTests : DatabaseTest
 
         var topic = await this.OpenTopicAsync();
         var token = Secrets.NewToken();
-        var response = await this.Service().SubmitAsync(topic, token, "CI is slow.", "Anna", this.Cancellation);
+        var response = await this.Service().SubmitAsync(topic, responderToken: token, body: "CI is slow.", author: "Anna", this.Cancellation);
         var summary = new Summary() { Body = "Overview", IsDraft = false, IsPublic = true };
         var node = new SummaryNode() { Text = "CI is slow" };
 
@@ -123,7 +123,7 @@ public class ResponseOwnershipTests : DatabaseTest
 
         await reactions.ToggleAsync(topic, node.Id, token, ReactionKind.Agree, this.Cancellation);
         await service.WithdrawAsync(topic, response, this.Cancellation);
-        await service.SubmitAsync(topic, token, "One more thing.", "Anna", this.Cancellation);
+        await service.SubmitAsync(topic, responderToken: token, body: "One more thing.", author: "Anna", this.Cancellation);
 
         var tally = (await reactions.TallyAsync(summary.Id, token, this.Cancellation))[node.Id];
 
@@ -187,9 +187,9 @@ public class ResponseOwnershipTests : DatabaseTest
 
         IReadOnlyList<Response> posted =
         [
-            NewResponse(topic, token, "CI is slow."),
-            NewResponse(topic, token, "Reviews take a day."),
-            NewResponse(topic, token, "Pairing worked."),
+            NewResponse(topic, token: token, body: "CI is slow."),
+            NewResponse(topic, token: token, body: "Reviews take a day."),
+            NewResponse(topic, token: token, body: "Pairing worked."),
         ];
 
         mDb.Responses.AddRange(posted);

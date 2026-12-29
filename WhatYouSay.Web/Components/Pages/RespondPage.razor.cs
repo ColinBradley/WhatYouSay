@@ -168,7 +168,7 @@ public partial class RespondPage
 
         try
         {
-            await this.Responses.SubmitAsync(topic, mToken, this.Body!, this.Author);
+            await this.Responses.SubmitAsync(topic, responderToken: mToken, body: this.Body!, author: this.Author);
         }
         catch (InvalidOperationException) when (topic.IsAcceptingResponses)
         {
